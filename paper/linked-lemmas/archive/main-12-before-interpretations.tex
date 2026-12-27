@@ -1,0 +1,1443 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd}
+\usepackage{booktabs,longtable}
+\usepackage{bussproofs}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\lab}{\mathrm{lab}}
+\newcommand{\HS}{\mathsf{HC}}
+\newcommand{\Dcat}{\mathbf{D}}
+\newcommand{\Rcat}{\mathbf{R}}
+\newcommand{\Int}{\mathsf{Int}}
+\newcommand{\up}[2]{#1{\restriction}#2}      % the linked lemmas
+\newcommand{\trunk}[2]{#1/#2}                % the trunk
+\newcommand{\Hl}{\mathcal{H}}
+\newcommand{\com}{\mathsf{com}}
+\newcommand{\sha}{\mathbin{\sqcup\mkern-3.2mu\sqcup}}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\newcommand{\Ch}{\mathrm{Ch}}
+\newcommand{\In}{\mathrm{In}}
+\newcommand{\Tops}{\mathrm{Top}}
+\newcommand{\mech}{\textup{[Lean]}}
+\setlength{\emergencystretch}{3em}
+\EnableBpAbbreviations
+\input{figures}
+
+\title{Linked Lemmas}
+\author{Gavin Thomson}
+\date{Draft, 26 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cutting a proof tree into lemmas and a trunk that uses them gives the coproduct of Connes and Kreimer. We extend it to proofs with \emph{linked rules}, whose applications in different branches are justified only together, as in systems of rules for intermediate logics. The cuts that do not separate linked rules again give a Hopf algebra. Its coproduct lists the factorisations of a proof along labelled interfaces, and for G\"odel logic no larger class of cuts, given by the positions of the rules, is sound. A lemma can now have several conclusions, and proves their hypersequent. We show that in each factor of the iterated coproduct Cut can be eliminated separately, except for Cuts on the formulas that connect it to other factors, and that the results fit together. We then interpret the operations of the Hopf algebra by typed $\lambda$-terms. The product is parallel composition, each linked cut is a substitution of programs, and all orders in which a program can be assembled give the same value. Linked rules are channels, and communication on them is local to one linked lemma. The steps of Cut elimination and the substitution theorems are checked in Lean.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A proof can be divided into lemmas and a \emph{trunk}, the part of the proof that uses them. For
+a proof tree this means cutting off some subtrees. The formal sum of all ways to do it,
+\[
+  \Delta(T)=\sum \text{lemmas}\otimes\text{trunk},
+\]
+is the coproduct of Connes and Kreimer \cite{ConnesKreimer98}, with rule applications as
+vertices. Cutting off lemmas from lemmas, or from the trunk, gives the same triples, so $\Delta$ is coassociative.
+
+Several logics between intuitionistic and classical logic are not captured by adding
+ordinary rules to the sequent calculus. One remedy is to add \emph{linked} rules: applications in different branches that are justified
+only together, by a rule further down \cite{Negri16,CiabattoniGenco18}. Here is the formula $(A\to B)\lor(B\to A)$ of G\"odel logic, with atoms $A,B$:
+\begin{equation}\label{eq:lin}
+\AXC{$B\seq B$}\RL{$s_1$}\UIC{$A\seq B$}\UIC{$\seq A\to B$}\UIC{$\seq (A\to B)\lor(B\to A)$}
+\AXC{$A\seq A$}\RL{$s_2$}\UIC{$B\seq A$}\UIC{$\seq B\to A$}\UIC{$\seq (A\to B)\lor(B\to A)$}
+\RL{$s$}\BIC{$\seq (A\to B)\lor(B\to A)$}\DisplayProof
+\end{equation}
+Neither $s_1$ nor $s_2$ is sound alone. If a cut takes the left occurrence and leaves the right one, the lemma
+it produces claims $A\seq B$ (\cref{fig:cuts}). If it takes both, the two trees prove
+\[
+  A\seq B\;\mid\;B\seq A ,
+\]
+which is derivable in the hypersequent calculus for G\"odel logic. This is a \emph{hypersequent} \cite{Avron91}, where the bar means ``or''.
+We call the pair of trees a \emph{linked lemma}.
+
+\begin{figure}[ht]
+\centering\figtwocuts
+\caption{Two cuts of the derivation \eqref{eq:lin}. Here $\Fm$ is $(A\to B)\lor(B\to A)$, and the dotted line is the link between the two rules of the instance $s$. The dashed line is the cut, and the lemma part is shaded.}
+\label{fig:cuts}
+\end{figure}
+
+This paper studies the decomposition
+\[
+  \Delta(T)=\sum\text{linked lemmas}\otimes\text{trunk}.
+\]
+A cut leaves labels at the places where it was made. They say which role of which linked rule a conclusion depends on, and this is more than the hypersequent says. Suppose that a linked lemma has the conclusions $\seq P$, $\seq Q$ and $\seq R$, the first two with role $1$ of an instance and the last one with role $2$. Its hypersequent says ``$P$ or $Q$ or $R$''. The labels say ``both $P$ and $Q$, or $R$'', and a trunk with the conclusion $(P\land Q)\lor R$ needs this (\cref{ex:labels}).
+
+\paragraph{Main results.} Let $T$ be a derivation of one sequent which is closed, that is, it has no open places, and each linked rule occurs with all its parts (\cref{def:closed}). A chain $\emptyset=D_0\subseteq D_1\subseteq\dots\subseteq D_n$ of linked cuts, where $D_n$ contains all rules of $T$, divides $T$ into factors $M_1,\dots,M_n$. The tensors $M_1\otimes\dots\otimes M_n$ are the terms of the iterated coproduct.
+\begin{enumerate}
+\item \emph{The coproduct is forced} (\cref{prop:cat,prop:intfun,thm:forced}). Its terms are the factorisations of $T$ in a category whose objects are labelled interfaces. An interface has a formula, and each factor proves the formula of its target from that of its source. For the system of G\"odel logic, the linked cuts are the largest class of cuts with this property that is given by the positions of the linked rules.
+\item \emph{Cut elimination in every factor} (\cref{thm:factor,thm:interfaces,cor:chain}). Fix the roles on which the assumptions of $M_j$ depend. Then there are new linked rules, such that each choice of their roles determines a choice of the other old roles, and all conclusions of $M_j$ promised by the old choices have derivations from the assumptions of $M_j$, in which every Cut is on the formula of an assumption. They depend only on $M_j$. If the Cut formulas of $M_j$ are separated from its assumptions (\cref{def:free}), no Cut is needed. The results for $M_1,\dots,M_n$ can be composed, in any order, to a closed derivation of the conclusion of $T$.
+\item \emph{A Curry--Howard interpretation} (\cref{thm:ch,thm:schedules,thm:local}). For each choice of roles, $T$ is a typed $\lambda$-term with names for the ends of channels. The product of $\Hl$ is parallel composition without common channels. Each linked cut writes the program as a substitution, and a chain of linked cuts is a way to assemble it in $n$ stages, always with the same value. Communication on a channel stays within one linked lemma.
+\item \emph{The structural rules for components} (\cref{prop:family,thm:linear,prop:ecneeded}). The labels keep what external weakening forgets. The conclusions of linked lemmas without bottoms in which no top is repeated are exactly the hypersequents derivable without weakening and contraction of components, and Cut elimination needs contraction.
+\end{enumerate}
+The Hopf algebra itself is defined in \cref{sec:cuts}. \Cref{sec:meaning} says what linked lemmas and trunks prove. \Cref{sec:cutelim,sec:terms,sec:shuffle} contain the main results, \cref{sec:sizes} bounds for the growth of derivations. In \cref{sec:sharing} linked lemmas may be used more than once.
+
+The steps of a derivation form a finite order, and the linked cuts are its down-sets. A coproduct on finite orders is used in the companion manuscript \cite{ThomsonP17} to study suspended computations. What we take from orders is standard, and is said in \cref{sec:orders}. The labels, the results on Cut elimination, the interpretation by terms and channels, and the coproduct with sharing have no counterpart there.
+
+Two different operations are called ``cut'' in this area. We write \emph{Cut} for the logical rule and \emph{cut} for the division of a tree.
+Statements marked \mech{} are checked in Lean, see \cref{app:lean}.
+
+\section{Derivations with linked rules}\label{sec:derivations}
+
+Let $\mathrm{Fm}$ be the set of formulas built from atoms and $\bot$ by $\land,\lor,\to$, and $X^*$ the set of finite lists over a set $X$. A \emph{sequent} is a pair $(\Gamma,C)\in\mathrm{Fm}^*\times\mathrm{Fm}$, written $\Gamma\seq C$. Let $\bigwedge()=\bot\to\bot$, $\bigwedge(A)=A$ and $\bigwedge(A,\Gamma)=A\land\bigwedge\Gamma$ for nonempty $\Gamma$, and similarly $\bigvee()=\bot$, $\bigvee(A)=A$ and $\bigvee(A,\Gamma)=A\lor\bigvee\Gamma$. The \emph{ordinary rules} are the axioms $a\seq a$ for atoms $a$ and $\bot\seq C$, the rules
+\begin{gather*}
+\frac{\Gamma\seq A\quad\Gamma\seq B}{\Gamma\seq A\land B}\qquad
+\frac{A,B,\Gamma\seq C}{A\land B,\Gamma\seq C}\qquad
+\frac{\Gamma\seq A_i}{\Gamma\seq A_1\lor A_2}\qquad
+\frac{A,\Gamma\seq C\quad B,\Gamma\seq C}{A\lor B,\Gamma\seq C}\\[1ex]
+\frac{A,\Gamma\seq B}{\Gamma\seq A\to B}\qquad
+\frac{\Gamma\seq A\quad B,\Gamma\seq C}{A\to B,\Gamma\seq C}\qquad
+\frac{\Gamma\seq A\quad A,\Gamma\seq C}{\Gamma\seq C}\ \text{Cut}
+\end{gather*}
+and the \emph{structural rule}, which passes from $\Gamma\seq C$ to $\Gamma'\seq C$ if every formula of $\Gamma$ occurs in $\Gamma'$. It combines weakening, contraction and exchange. In the rule Cut, $A$ is the \emph{Cut formula}.
+
+The following is, up to details, the notion of a 2-system of Ciabattoni and Genco \cite{CiabattoniGenco18}.
+
+\begin{definition}[System]\label{def:system}
+A \emph{system} is a tuple $\mathcal S=(V,R,\Psi,\mathcal P)$, where
+\begin{itemize}
+\item $V$ is a finite set of \emph{context variables}, and $R=\{1,\dots,k\}$ with $k\ge1$ is the set of \emph{roles};
+\item $\Psi$ assigns to each role $i$ a list $\Psi_i\in V^*$, such that each variable occurs in $\Psi_i$ for exactly one $i$;
+\item $\mathcal P$ assigns to each role $i$ a finite list $\mathcal P_i$ of \emph{premises} $(\Phi,\pm)\in V^*\times\{+,-\}$.
+\end{itemize}
+An \emph{instance} $s$ of $\mathcal S$ is given by a name and a function $\vartheta_s:V\to\mathrm{Fm}^*$, whose values are its \emph{parameters}. It extends to lists $\Phi\in V^*$ by concatenation. We write $\Phi$ also for $\vartheta_s(\Phi)$ if $s$ is clear. The instance $s$ has the following rules, for all $\Gamma$ and $C$:
+\begin{itemize}
+\item for each $i\in R$ the \emph{top} of role $i$. It derives $\Psi_i,\Gamma\seq C$ from the premises $\Phi,\Gamma\seq C$ for $(\Phi,+)$ in $\mathcal P_i$ and $\Phi\seq\bot$ for $(\Phi,-)$ in $\mathcal P_i$;
+\item the \emph{bottom}, which derives $\Gamma\seq C$ from the premises $(\Gamma\seq C)_{i\in R}$, one for each role.
+\end{itemize}
+\end{definition}
+
+We fix a set of systems. For each of them and all parameters there are infinitely many instances, with different names. An instance is \emph{new} if it does not occur in the derivations considered so far. We say that the parameters of $s$ are in a set $X$ of formulas if all formulas in the lists $\vartheta_s(v)$ are in $X$.
+
+\begin{example}\label{ex:com}
+The system $\com$ has $V=\{\Theta_1,\Theta_2\}$, $R=\{1,2\}$, $\Psi_i=(\Theta_i)$, $\mathcal P_1=((\Theta_2,+))$ and $\mathcal P_2=((\Theta_1,+))$. So its tops are
+\[
+\AXC{$\Theta_2,\Gamma\seq C$}\RL{$s_1$}\UIC{$\Theta_1,\Gamma\seq C$}\DisplayProof
+\qquad
+\AXC{$\Theta_1,\Gamma\seq C$}\RL{$s_2$}\UIC{$\Theta_2,\Gamma\seq C$}\DisplayProof
+\]
+In \eqref{eq:lin} the parameters are $\Theta_1=A$ and $\Theta_2=B$. The system for weak excluded middle has two roles with the
+same premise $\Theta_1,\Theta_2\seq\bot$, and $\Psi_i=\Theta_i$.
+\end{example}
+
+We cut derivations into pieces, so we need derivations with several conclusions and with open places. Leaves are drawn at the top, and ``above'' means nearer to the leaves.
+
+\begin{definition}[Linked derivation]\label{def:linked}
+A \emph{linked derivation} $T$ is a finite forest with a set $N(T)$ of nodes and a set $H(T)$ of \emph{holes}. Each node is an application of an ordinary rule, or of a top or the bottom of an instance. Its premises are ordered, and each of them is the conclusion of a node directly above it, or a hole. Every hole is a premise of exactly one node, and every node of at most one. A hole $h$ carries its sequent $S_h$ and a \emph{label} $\lab(h)$, a finite set of pairs $(s,i)$ of an instance and one of its roles. For $x,y\in N(T)\cup H(T)$ we write $x\ge y$ if $x$ is above or equal to $y$, and $x$ is \emph{above the $i$-th premise} of a node $b$ if $x\ge b_i$ for the node or hole $b_i$ which gives this premise. Let $\Tops_s(T)\subseteq N(T)$ be the set of the tops of $s$ in $T$, and $\In(T)$ the set of instances with a rule in $T$ or a place in the label of a hole. We require for each $s$:
+\begin{enumerate}
+\item $T$ contains the bottom of $s$ at most once;
+\item if $\Tops_s(T)\ne\emptyset$, then $s$ is in no label of a hole;
+\item if $T$ contains the bottom $b$ of $s$, then each top of $s$ of role $i$, and each hole $h$ with $(s,i)\in\lab(h)$, is above the $i$-th
+premise of $b$.
+\end{enumerate}
+An \emph{isomorphism} $T\to T'$ is a pair of bijections $\varphi:N(T)\cup H(T)\to N(T')\cup H(T')$ and $\iota:\In(T)\to\In(T')$, such that $\varphi$ preserves rules, sequents and the relation ``$x$ is the $i$-th premise of $y$'', $\iota(s)$ belongs to the same system and has the same parameters as $s$, a top or bottom of $s$ goes to one of $\iota(s)$ with the same role, and $\lab(\varphi(h))=\{(\iota(s),i)\mid(s,i)\in\lab(h)\}$. The trees of $T$ are not ordered. Linked derivations are taken up to isomorphism. The \emph{product} $T\cdot T'$ is the disjoint union, where the
+instances are renamed such that $\In(T)\cap\In(T')=\emptyset$. We call $T$ \emph{connected} if it is not empty and not a product of two nonempty linked derivations. The \emph{connected components} of $T$ are the connected linked derivations whose product is $T$. The \emph{roots} of $T$ are its lowest nodes, and its \emph{conclusions} are the sequents they derive.
+
+A \emph{derivation} of a sequent $S$ is a linked derivation with one root and the conclusion $S$, or a single hole with the sequent $S$.
+\end{definition}
+
+So a connected linked derivation can have several roots, which hang together only through instances. Tops of an instance may occur any number of
+times, and instances may be nested or interleaved.
+
+\begin{definition}[Label, open instance]\label{def:label}
+An instance $s\in\In(T)$ is \emph{open} in $T$ if its bottom is not in $T$. The \emph{label} of a node $x$ of $T$ is
+\[
+  \lab_T(x)=\{(s,i)\mid s\text{ is open in }T\text{ and there is }y\ge x\text{ with }(s,i)\in\lab^0(y)\},
+\]
+where $\lab^0(y)=\{(s,i)\}$ if $y$ is a top of $s$ of role $i$, $\lab^0(y)=\lab(y)$ if $y$ is a hole, and $\lab^0(y)=\emptyset$ otherwise.
+\end{definition}
+
+The label of a root lists the promises on which the tree above it still depends.
+
+\begin{definition}[Closed]\label{def:closed}
+A linked derivation is \emph{closed} if it has one root and no holes, none of its instances is open, and above each premise of each bottom there is a top of the same instance.
+\end{definition}
+
+\begin{definition}[Unused bottom]\label{def:unused}
+The bottom of $s$ is \emph{unused} in $T$ if for some role $i$ there is no $y$ above its $i$-th premise with $(s,i)\in\lab^0(y)$. To \emph{remove} it, replace the tree of the bottom by the tree above this premise, for the least such $i$.
+\end{definition}
+
+The conclusion does not change, and $s$ does not occur any more. Repeating this ends, since the derivation gets smaller. So the last condition in \cref{def:closed} is harmless.
+
+\begin{definition}[Choice of roles]\label{def:choice}
+A \emph{choice of roles} for a set $I$ of instances is a function $\sigma$ on $I$ such that $\sigma(s)$ is a role of $s$ for all $s\in I$. We write $\Ch(I)$ for the set of these functions and $\Ch(T)=\Ch(\In(T))$. A set $\ell$ of pairs $(s,i)$ \emph{agrees} with $\sigma$ if $\sigma(s)=i$ for all $(s,i)\in\ell$ with $s\in I$. A root, a conclusion or a hole agrees with $\sigma$ if its label does. If $\sigma$ and $\sigma'$ are choices of roles for disjoint sets, $\sigma\cup\sigma'$ is the choice for their union.
+\end{definition}
+
+\section{Linked cuts}\label{sec:cuts}
+
+\begin{definition}[Linked cut]\label{def:cut}
+A \emph{linked cut} of $T$ is a set $D\subseteq N(T)$ such that
+\begin{enumerate}
+\item if $x\in D$ and $y\in N(T)$ with $y\ge x$, then $y\in D$;
+\item for each instance $s$, $\Tops_s(T)\subseteq D$ or $\Tops_s(T)\cap D=\emptyset$.
+\end{enumerate}
+The \emph{lemma part} $\up{T}{D}$ consists of the nodes in $D$ and the holes of $T$ that are premises of them. The \emph{trunk} $\trunk{T}{D}$ consists of the other nodes and the holes that are premises of them. If a premise of the trunk was the conclusion of a root $x$ of $\up TD$, the trunk has a hole $h_x$ there, with the conclusion of $x$ as its sequent and $\lab(h_x)=\lab_{\up TD}(x)$. The connected components of $\up TD$ are the \emph{linked lemmas} of $D$.
+\end{definition}
+
+Condition 1 alone gives the cuts of Connes and Kreimer, which we call \emph{ordinary}. The labels say where the parts of the lemma belong. Putting its trees back into the holes with the same labels is \emph{grafting}, and restores $T$ (\cref{fig:graft}, see \cref{def:subst}).
+
+\begin{figure}[ht]
+\centering\figgraft
+\caption{One term $\up TD\otimes\trunk TD$ of the coproduct, from the cut in \cref{fig:cuts}(b). The holes of the trunk carry a sequent and a label. The arrows show the grafting that restores $T$.}
+\label{fig:graft}
+\end{figure}
+
+\begin{lemma}\label{lem:pieces}
+If $D$ is a linked cut of $T$, then $\up TD$ and $\trunk TD$ are linked derivations.
+\end{lemma}
+\begin{proof}
+For $\up TD$ this is clear. In $\trunk TD$, an instance in the label of a new hole either was in a label of $T$, so it has no tops in $T$, or it has a top in $D$, so all its tops are in $D$.
+This is (2) of \cref{def:linked}. For (3), let $(s,i)$ be in the label of a new hole at $x$, and let $s$ have a bottom $b\notin D$ in $T$. The label comes from a top or a hole of $T$ above or at $x$, and above the $i$-th premise of $b$. What is below a given place is a chain, so $b$ and $x$ are comparable. If $b$ were above
+$x$, then $b\in D$. So $x$ is above $b$, on the way from the $i$-th premise.
+\end{proof}
+
+\begin{lemma}[Cuts of cuts \mech]\label{lem:cutcut}
+Let $E\subseteq D\subseteq N(T)$. If $D$ is a linked cut of $T$, then $E$ is a linked cut of $\up TD$ iff it is one of $T$. If $E$ is a linked cut of $T$, then
+$D\setminus E$ is a linked cut of $\trunk TE$ iff $D$ is one of $T$.
+\end{lemma}
+\begin{proof}
+The first claim is immediate. For the second, let $D\setminus E$ be a linked cut of $\trunk TE$. Let $y$ be above $x\in D$. If $y\in E$ we are done. If $y\notin E$, then
+$x\notin E$, and $y\in D\setminus E$. The argument for tops is the same: if $t\in D$ and $t'\notin E$ are tops of one instance, then
+$t\notin E$. The converse is clear.
+\end{proof}
+
+\begin{lemma}[Labels \mech]\label{lem:labels}
+Let $E\subseteq D$ be linked cuts of $T$, and let $x$ be a root of $\up TD$. Then
+\[
+ \lab_{\up TD}(x)=\lab_{\up TE}(x)\ \text{ if }x\in E,\qquad
+ \lab_{\up TD}(x)=\lab_{\up{(\trunk TE)}{(D\setminus E)}}(x)\ \text{ if }x\notin E .
+\]
+\end{lemma}
+\begin{proof}
+Let $P(x)=\bigcup\{\lab^0(y)\mid y\in N(T)\cup H(T),\ y\ge x\}$, and for $A\subseteq N(T)$ let $B(A)$ be the set of instances whose bottom is in $A$. If $A$ is a linked cut and $x\in A$, then
+\begin{equation}\label{eq:lab}
+ \lab_{\up TA}(x)=\{(s,i)\in P(x)\mid s\notin B(A)\}.
+\end{equation}
+Let $x\in E$ and $(s,i)\in P(x)$, and let the bottom $b$ of $s$ be in $D$. There is $y\ge x$ with $(s,i)\in\lab^0(y)$, and $y\ge b$ by \cref{def:linked}(3). So $b$ and $x$ are comparable, and $b\ge x$ since $x$ is a root of $\up TD$. Hence $b\in E$. So $s\in B(D)$ iff $s\in B(E)$, and \eqref{eq:lab} gives the claim.
+
+Let $x\notin E$, let $y\ge x$ and $(s,i)\in\lab^0(y)$. If $y\ge z$ for a root $z$ of $\up TE$, then $z\ge x$, and by \eqref{eq:lab} the pair is in $\lab(h_z)=\lab_{\up TE}(z)$ iff $s\notin B(E)$. Otherwise $y$ is a node or hole of $\trunk TE$, and $s\notin B(E)$, since $y$ would be above the bottom of $s$. So the label of $x$ in $\up{(\trunk TE)}{(D\setminus E)}$ is $\{(s,i)\in P(x)\mid s\notin B(E)\cup B(D\setminus E)\}=\lab_{\up TD}(x)$.
+\end{proof}
+
+We recall some notions. A \emph{bialgebra} over $\mathbb Q$ is an algebra $H$ with algebra maps $\Delta:H\to H\otimes H$ and $\varepsilon:H\to\mathbb Q$, such that $(\Delta\otimes\mathrm{id})\Delta=(\mathrm{id}\otimes\Delta)\Delta$ and $(\varepsilon\otimes\mathrm{id})\Delta=\mathrm{id}=(\mathrm{id}\otimes\varepsilon)\Delta$. For linear maps $f,g$ from $H$ to an algebra with product $m$, their \emph{convolution} is $f*g=m(f\otimes g)\Delta$. Its unit is $\varepsilon$, followed by the unit of the algebra. A \emph{Hopf algebra} is a bialgebra in which $\mathrm{id}$ has an inverse $S$ for $*$, the \emph{antipode}. It exists if $H$ is graded and its part of degree $0$ is $\mathbb Q$, which is called \emph{graded connected}. A \emph{character} is an algebra map $\chi:H\to\mathbb Q$. Its inverse for $*$ is $\chi\circ S$. We write $\chi^{*n}$ for the $n$-th power.
+
+\begin{theorem}\label{thm:hopf}
+Let $\Hl$ be the vector space over $\mathbb Q$ with the linked derivations as a basis, the product of \cref{def:linked}, and
+\[
+  \Delta(T)=\sum_{D}\up TD\otimes\trunk TD ,
+\]
+summed over the linked cuts $D$ of $T$, the unit $1$ given by the empty derivation, and the counit $\varepsilon$ with $\varepsilon(T)=0$ for all other $T$. Then $\Hl$ is a commutative Hopf algebra, graded connected by the number of nodes. The linked derivations without
+instances and labels span a Hopf subalgebra. It is the Connes--Kreimer algebra of trees whose premises are ordered and may be open.
+\end{theorem}
+\begin{proof}
+By \cref{lem:pieces} the sum makes sense. By \cref{lem:cutcut,lem:labels} we have, for linked cuts $E\subseteq D$ of $T$,
+\begin{equation}\label{eq:three}
+ \up{(\up TD)}E=\up TE,\qquad \trunk{(\up TD)}E=\up{(\trunk TE)}{(D\setminus E)},\qquad \trunk{(\trunk TE)}{(D\setminus E)}=\trunk TD .
+\end{equation}
+Hence
+\[
+ (\Delta\otimes\mathrm{id})\Delta(T)=\sum_{E\subseteq D}\up TE\otimes\trunk{(\up TD)}E\otimes\trunk TD=(\mathrm{id}\otimes\Delta)\Delta(T).
+\]
+Since $\In(T)\cap\In(T')=\emptyset$ in $T\cdot T'$, the linked cuts of $T\cdot T'$ are the sets $D\cup D'$ with linked cuts $D$ of $T$ and $D'$ of $T'$. So $\Delta(T\cdot T')=\Delta(T)\,\Delta(T')$. The terms with $D=\emptyset$ and $D=N(T)$ give the laws for $\varepsilon$. The empty derivation is the only one without nodes.
+\end{proof}
+
+\begin{definition}[Chain, factor]\label{def:chain}
+A \emph{chain} of length $n\ge1$ in $T$ is a sequence $\emptyset=D_0\subseteq D_1\subseteq\dots\subseteq D_n=N(T)$ of linked cuts. Its \emph{factors} are
+\[
+  M_j=\trunk{(\up T{D_j})}{D_{j-1}},\qquad 1\le j\le n .
+\]
+The \emph{iterated coproduct} is given by $\Delta^{(1)}=\mathrm{id}$ and $\Delta^{(n+1)}=(\Delta^{(n)}\otimes\mathrm{id})\Delta$.
+\end{definition}
+
+\begin{corollary}\label{cor:iterated}
+$\Delta^{(n)}(T)=\sum M_1\otimes\dots\otimes M_n$, summed over the chains of length $n$ in $T$.
+\end{corollary}
+\begin{proof}
+By induction on $n$. A chain of length $n+1$ in $T$ is a linked cut $D_n$ of $T$ with a chain of length $n$ in $\up T{D_n}$, by \cref{lem:cutcut}, and both have the same factors $M_1,\dots,M_n$ by \eqref{eq:three}.
+\end{proof}
+
+\begin{example}[All linked cuts of one derivation]\label{ex:lattice}
+The derivation $T$ in \eqref{eq:lin} has nine nodes, counting the two axioms. It has $26$ cuts in the sense of Connes and Kreimer, and $14$ of them are linked. They are shown in \cref{fig:lattice} by the conclusions of their lemmas. So $\Delta(T)$ has $14$ terms. The axioms can be cut off independently of each other, and give two separate lemmas. As soon as the rules of $s$ are cut off, the two branches form one linked lemma. After that they can be extended independently. Only when the bottom of $s$ is included does one ordinary conclusion remain.
+\end{example}
+
+\begin{figure}[ht]
+\centering\figlattice
+\caption{The $14$ linked cuts of \eqref{eq:lin}, ordered by inclusion. Each is given by the conclusions of the part that is cut off. The dot is the product and the bar joins the conclusions of a linked lemma.}
+\label{fig:lattice}
+\end{figure}
+
+\begin{lemma}[Every choice of roles meets a root]\label{lem:roles}
+Let $D$ be a linked cut of a closed $T$, let $L$ be a linked lemma of $D$, and let $\sigma\in\Ch(T)$. Then $L$ has a root
+$r$ such that $i=\sigma(s)$ for all $(s,i)\in\lab_L(r)$.
+\end{lemma}
+\begin{proof}
+If the root of $T$ is in $D$, then $D=N(T)$, $L=T$, and the label of the root is empty. Otherwise we define $u_0,u_1,\dots$ such that some root of $L$ is $\ge u_n$. Let $u_0$ be the root of $T$. If $u_n\in D$, stop. If $u_n\notin D$, let $u_{n+1}$ be a premise of $u_n$ that has a root of $L$ above or equal to it. If $u_n$ is the bottom of an instance $s$ that occurs in the label of a root of $L$, let $u_{n+1}$ be the premise $\sigma(s)$.
+
+We have to show that this premise has a root of $L$ above or equal to it. As $T$ has no holes, $L$ contains a top of $s$. So $\Tops_s(T)\subseteq D$, and all these tops are in $L$, since $L$ is a connected component. As $T$ is closed, there is $t\in\Tops_s(T)$ above the premise $\sigma(s)$ of $u_n$. Let $r'\le t$ be the root of $L$ below $t$. Then $r'$ and $u_n$ are comparable, and $r'>u_n$ since $u_n\notin D$. So $r'$ is above or equal to the premise $\sigma(s)$.
+
+The sequence ends at some $r=u_n\in D$ with $u_{n-1}\notin D$, and $r$ is a root of $L$. Let $(s,i)\in\lab_L(r)$, and let $b$ be the bottom of $s$. There is a top $t\ge r$ of $s$ of role $i$, and $b\notin D$. So $b<r$ and $b=u_m$ for some $m<n$. By construction $u_{m+1}$ is the premise $\sigma(s)$ of $b$, and $t\ge u_{m+1}$. By \cref{def:linked}(3), $i=\sigma(s)$.
+\end{proof}
+
+\section{What linked lemmas and trunks prove}\label{sec:meaning}
+
+\subsection{Choosing roles}
+
+For $\sigma\in\Ch(T)$ and $y\in N(T)\cup H(T)$ define a derivation $P_\sigma(y)$ of the sequent of $y$ by recursion:
+\[
+ P_\sigma(y)=\begin{cases}
+  y & \text{if $y$ is a hole},\\
+  P_\sigma(b_{\sigma(s)}) & \text{if $y$ is the bottom of $s$ with the premises $(b_i)_{i\in R}$},\\
+  \mathsf r\bigl(P_\sigma(y_1),\dots,P_\sigma(y_m)\bigr) & \text{if $y$ is another rule $\mathsf r$ with the premises $y_1,\dots,y_m$.}
+ \end{cases}
+\]
+This is a derivation, since the conclusion of a bottom equals each of its premises.
+
+\begin{theorem}[Choosing roles]\label{thm:sound}
+Let $T$ be a linked derivation, $\sigma\in\Ch(T)$, and $r$ a root of $T$ that agrees with $\sigma$. Then $P_\sigma(r)$ has no bottoms, each top of an instance $s$ in it has role $\sigma(s)$, and its holes agree with $\sigma$.
+\end{theorem}
+\begin{proof}
+Let $y$ be a top or hole in $P_\sigma(r)$ and $(s,i)\in\lab^0(y)$. If $s$ is open in $T$, then $(s,i)\in\lab_T(r)$, so $i=\sigma(s)$. Otherwise let $b$ be the bottom of $s$. Then $b\le y$ by \cref{def:linked}(3) and $r\le y$, so $r\le b$, as $r$ is a root. By the second clause $y$ is above the premise $\sigma(s)$ of $b$, and $i=\sigma(s)$ by \cref{def:linked}(3).
+\end{proof}
+
+The theorem applies to both tensor factors of $\Delta(T)$. For $\up TD$ it speaks about the labels of the roots, for $\trunk TD$ about the labels of the holes, and by \cref{def:cut} these are the same labels. So a linked lemma delivers, for every choice of roles, \emph{all} its conclusions which agree with this choice. This is what the trunk may use.
+
+\begin{definition}[Complete piece]\label{def:complete}
+Let $G$ and $\mathcal A$ be finite sets of sequents. A \emph{complete piece} with conclusions in $G$ and holes in $\mathcal A$ is a pair $(J,(\mathcal E_\sigma)_{\sigma\in\Ch(J)})$, where $J$ is a finite set of instances and each $\mathcal E_\sigma$ is a derivation without bottoms of a sequent in $G$, in which each top belongs to an instance $s\in J$ and has role $\sigma(s)$, and each hole has a sequent in $\mathcal A$. If $\mathcal A$ is not mentioned, it is empty.
+\end{definition}
+
+\begin{corollary}\label{lem:complete}
+The trees of a linked lemma of a linked cut of a closed derivation give a complete piece whose conclusions are the roots of the lemma.
+\end{corollary}
+\begin{proof}
+For $\sigma\in\Ch(\In(L))$, extended to $\In(T)$, \cref{lem:roles} gives a root $r$ of $L$ that agrees with $\sigma$. Put $\mathcal E_\sigma=P_\sigma(r)$, computed in $L$, and use \cref{thm:sound}.
+\end{proof}
+
+The next section shows that such a piece proves the hypersequent of its conclusions. So the two ways in which roots can stand side by side have different meanings: ``and'' between linked lemmas, ``or'' inside one. If an ordinary cut removes only the left top in \eqref{eq:lin}, the lemma part is a derivation of $A\seq B$ alone, and this fails. But the bar keeps less than the labels do.
+
+\begin{example}[The trunk needs the labels]\label{ex:labels}
+Let $s$ be an instance of $\com$ and consider the trunk
+\[
+\AXC{$[\,\seq P\,]^{(s,1)}$}\AXC{$[\,\seq Q\,]^{(s,1)}$}\BIC{$\seq P\land Q$}\UIC{$\seq (P\land Q)\lor R$}
+\AXC{$[\,\seq R\,]^{(s,2)}$}\UIC{$\seq (P\land Q)\lor R$}
+\RL{$s$}\BIC{$\seq (P\land Q)\lor R$}\DisplayProof
+\]
+with three labelled holes. Its conclusion does not follow from the hypersequent ${\seq P}\mid{\seq Q}\mid{\seq R}$, since $P$ alone could hold. It does follow from what the labels say: either both $P$ and $Q$, or $R$ (\cref{fig:roles}).
+\end{example}
+
+\begin{figure}[ht]
+\centering\figroles
+\caption{The trunk of \cref{ex:labels}, with the bottom of $s$ as a square and holes as circles. For a choice $\sigma$ only the coloured part is kept in \cref{thm:sound}, and only its holes are needed.}
+\label{fig:roles}
+\end{figure}
+
+\subsection{The interface as a formula}\label{sec:interface}
+
+What passes from the lemma to the trunk can be written as one formula. For a sequent $S=(\Gamma\seq C)$ let $\widehat S$ be $\bigwedge\Gamma\to C$, and $C$ if $\Gamma$ is empty.
+
+\begin{definition}[Interface]\label{def:interface}
+Let $L$ be a linked lemma of a linked cut of a closed derivation, with roots $r_1,\dots,r_n$ and conclusions $S_1,\dots,S_n$. Its \emph{interface} is
+\[
+  \Int(L)=\bigvee_\sigma\ \bigwedge\{\,\widehat S_j \mid \lab_L(r_j)\text{ agrees with }\sigma\,\},
+\]
+where $\sigma$ runs over the choices of roles for the open instances of $L$, in some fixed order.
+\end{definition}
+
+By \cref{lem:roles} no conjunction is empty. For the two tops of $\com$ in \eqref{eq:lin} we get $(A\to B)\lor(B\to A)$, and for \cref{ex:labels} we get $(P\land Q)\lor R$. The hypersequent only says $P\lor Q\lor R$. In general $\Int(L)$ implies $\bigvee_j\widehat S_j$, the usual reading of the hypersequent, and not conversely.
+
+\begin{proposition}[A linked cut gives Cuts on the interfaces]\label{prop:interface}
+Let $D$ be a linked cut of a closed derivation $T$ of $\Gamma\seq C$ which does not contain the root of $T$, and let $L_1,\dots,L_m$ be its linked lemmas.
+\begin{enumerate}
+\item From the trees of $L_i$ and bottoms of its open instances one gets a closed derivation of $\seq\Int(L_i)$, which depends only on $L_i$.
+\item From $\trunk TD$ one gets a closed derivation of $\Int(L_1),\dots,\Int(L_m),\Gamma\seq C$, which depends only on $\trunk TD$.
+\end{enumerate}
+So Cuts on the formulas $\Int(L_i)$ give $\Gamma\seq C$ again.
+\end{proposition}
+\begin{proof}
+(1) Put the bottoms of the open instances at the root. Above the choice $\sigma$ derive the disjunct of $\sigma$ from the trees whose labels agree with $\sigma$. Their tops have the right roles. Here and in (2) trees are copied for each $\sigma$, instances are renamed in each copy, and unused bottoms are removed (\cref{def:unused}).
+
+(2) Apply the left rule for $\lor$ to all $\Int(L_i)$. Then a choice $\sigma$ of roles for all open instances is given, and the assumptions $\widehat S_j$ for all conclusions $S_j$ that agree with $\sigma$. Prune $\trunk TD$ to the premises $\sigma(s)$ at the bottoms of these instances $s$, and leave these bottoms out. By \cref{thm:sound} only holes that agree with $\sigma$ remain, and they follow from the assumptions. The assumptions are carried up in the contexts. Only at a premise $\Phi\seq\bot$ of a top the context is lost. So we also add the assumptions to all parameters of the remaining instances. If $\Phi$ is not the empty list in $V^*$, the premise contains them, and in the conclusion of the top they are contracted with those in the context. If it is, $\bot$ follows from the assumptions alone. Then a Cut with $\bot\seq C$ gives the conclusion of the top, and the top is not needed.
+\end{proof}
+
+\subsection{Cutting is the transpose of substitution}\label{sec:transpose}
+
+The rule by which $\up TD$ and $\trunk TD$ are put together again can be stated without reference to $T$.
+
+\begin{definition}[Linked substitution]\label{def:subst}
+Let $L$ and $M$ be linked derivations. A \emph{linked substitution} of $L$ into $M$ identifies some open instances of $L$ with instances of the same system and with the same parameters that occur in labels of holes of $M$, different ones with different ones, keeps all other instances of $L$ and $M$ apart, and puts some roots of $L$ into different holes of $M$, such that
+\begin{enumerate}
+\item the root and the hole have the same sequent and, after the identification, the same label;
+\item the result, in which the other roots of $L$ and the roots of $M$ are roots, is a linked derivation $T$.
+\end{enumerate}
+\end{definition}
+
+It is a parallel substitution: all roots are put in at the same time, and the links between them have to fit the labels of the holes.
+
+For a linked derivation $L$ let $\delta_L$ be the linear function on $\Hl$ which is $1$ on $L$ and $0$ on all other linked derivations. For linear functions $f,g$ on $\Hl$ we have $(f*g)(T)=\sum_D f(\up TD)\,g(\trunk TD)$.
+
+\begin{proposition}\label{prop:transpose}
+We have $\delta_L*\delta_M=\sum_T c_T\,\delta_T$, where $c_T$ is the number of linked cuts $D$ of $T$ with $\up TD\cong L$ and $\trunk TD\cong M$. The $T$ with $c_T\neq0$ are exactly the results of linked substitutions of $L$ into $M$, and there are finitely many.
+\end{proposition}
+\begin{proof}
+The first claim is the definition of $\Delta$. If $\up TD\cong L$ and $\trunk TD\cong M$, putting the trees back is a linked substitution, by \cref{def:cut,lem:pieces}. An instance $s$ that occurs in both factors is indeed in the label of a hole of $\trunk TD$. If the bottom of $s$ is in the trunk, each place of $s$ in $\up TD$ is above it, and so above or at a root whose hole records $s$. If the trunk has a top of $s$, then $\up TD$ has none, since $D$ is linked, and no hole with $s$ in its label by \cref{def:linked}(2). Otherwise $s$ occurs in the trunk only in labels of holes. Conversely let $T$ be the result of a linked substitution, and $D$ the set of nodes of $L$. It is closed upwards. Suppose that an instance $s$ has a top in $D$ and one in $M$. Then $s$ was identified, so it is in the label of a hole of $M$, against (2) of \cref{def:linked}. So $D$ is a linked cut. Clearly $\up TD\cong L$, and the holes of $\trunk TD$ have the sequents and labels of those of $M$ by (1). Finiteness holds since $L$ and $M$ are finite.
+\end{proof}
+
+So the coproduct is the transpose of parallel substitution: it takes a derivation to all ways of writing it as the result of one. The number $c_T$ counts cuts, not substitutions, and the two differ if there are symmetries. Let $N_T$ be the number of linked substitutions of $L$ into $M$ with result $T$, and let $|\mathrm{Aut}\,T|$ be the number of automorphisms of $T$, acting on nodes, holes and instances, and preserving rules, sequents, labels and the order of premises. Then
+\[
+  N_T\,|\mathrm{Aut}\,T|=c_T\,|\mathrm{Aut}\,L|\,|\mathrm{Aut}\,M| ,
+\]
+since the linked substitutions with an isomorphism $\varphi$ from the result to $T$ correspond to the linked cuts $D$ of $T$ with isomorphisms $L\to\up TD$ and $M\to\trunk TD$: let $D=\varphi(N(L))$ and restrict $\varphi$ to both parts. So for $e_T=|\mathrm{Aut}\,T|\,\delta_T$ we get
+\[
+  e_L*e_M=\sum_T N_T\,e_T ,
+\]
+the sum of the results of all linked substitutions. For rooted trees, the analogue is the relation between the coproduct of Connes and Kreimer and the product of Grossman and Larson \cite{GrossmanLarson89}, with the same symmetry factors \cite{Hoffman03}. The axioms of a bialgebra are then rules for substitution. Coassociativity says that nested substitutions can be done in any order: to put $K$ into $L$, and the result into $M$, gives the same as to put $K$ into the result of putting $L$ into $M$, if all ways of doing so are added as in the last formula. That $\Delta$ respects products says that substitutions into independent derivations are independent. A linked derivation thus has two kinds of composition, side by side and one into the other.
+
+\subsection{Composition along interfaces}\label{sec:compose}
+
+Linked substitution becomes an ordinary composition if both sides agree on an interface. For this we allow in this subsection that trees of a linked derivation are single holes.
+
+\begin{definition}[Interfaces and their derivations]\label{def:cat}
+An \emph{interface} is a finite family $X=(S_a,\ell_a)_{a\in X}$ of sequents $S_a$ with labels $\ell_a$. Let $\In(X)$ be the set of the instances in its labels, and
+\[
+ \Int(X)=\bigvee_{\sigma\in\Ch(\In(X))}\ \bigwedge\{\,\widehat{S_a}\mid \ell_a\text{ agrees with }\sigma\,\}.
+\]
+A \emph{linked derivation from $X$ to $Y$}, written $M:X\to Y$, is a linked derivation with a bijection from $X$ to its holes and one from $Y$ to its roots that respect sequents and labels. It is taken up to isomorphisms that respect these bijections and fix the instances in $\In(X)\cup\In(Y)$. For $M:X\to Y$ and $N:Y\to Z$ let $N\circ M:X\to Z$ be the result of putting the trees of $M$ into the holes of $N$, where the instances of $N$ outside $\In(Y)$ are first renamed to be different from those of $M$.
+\end{definition}
+
+For a linked lemma $L$ with the interface $X$ of its conclusions, $\Int(X)=\Int(L)$. If $X$ and $X'$ have no instance in common, let $X\cdot X'$ be their disjoint union. By the distributive law $\Int(X\cdot X')$ is equivalent to $\Int(X)\land\Int(X')$.
+
+\begin{proposition}\label{prop:cat}
+\begin{enumerate}
+\item Interfaces and linked derivations form a category $\Dcat$, and $M\cdot M':X\cdot X'\to Y\cdot Y'$ for $M:X\to Y$ and $M':X'\to Y'$ is compatible with composition.
+\item Let $T:X\to Z$. For each linked cut $D$ of $T$ let $Y_D$ be the interface of the roots of $\up TD$ and the holes of $T$ that are not above a node in $D$. Then $T=N_D\circ M_D$, where $M_D:X\to Y_D$ is $\up TD$ with single holes added, and $N_D:Y_D\to Z$ is $\trunk TD$ with single holes added for the roots of $T$ in $D$. Each factorisation of $T$ is of this form for exactly one $D$, up to isomorphism of the interface in the middle.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) We show that $N\circ M$ is a linked derivation. Let $s$ be an instance with a rule in $M$ or a place in $X$. If $s\in\In(Y)$, it is open in $M$, so its bottom can only be in $N$, and by \cref{def:linked}(2) for $N$ it has no tops in $N$. If $(s,i)\in\lab^0(y)$ for $y$ in $M$, then $y$ is above a root of $M$ with $(s,i)$ in its label, which is put into a hole of $N$ with this label, so above the $i$-th premise of the bottom of $s$. If $s\notin\In(Y)$, then $s$ does not occur in $N$, and its bottom is in $M$. So the conditions hold. The roots have the labels given by $Z$, since an instance is open in $N\circ M$ and occurs above a root iff this is so in $N$. The identity of $X$ consists of single holes, and putting trees into holes is associative. The claim about products is clear.
+
+(2) By \cref{lem:pieces,lem:labels} $M_D$ and $N_D$ have the right labels, and $N_D\circ M_D=T$. Conversely let $T=N\circ M$, and let $D$ be the set of nodes of $M$. It is closed upwards. If a top of $s$ is in $D$ and another one is in $N$, then $s\in\In(Y)$ because of the renaming, against \cref{def:linked}(2) for $N$. So $D$ is a linked cut, and it determines $M$ and $N$.
+\end{proof}
+
+So the terms of $\Delta(T)$ are the factorisations of $T$ in $\Dcat$, and those of $\Delta^{(n)}(T)$ the factorisations into $n$ factors. The coproduct is that of an incidence algebra \cite{GKT18}, and coassociativity is the associativity of composition. The labels are the types that make the composition possible. The next result says what they mean.
+
+\begin{proposition}[The interface formula is a functor to provability]\label{prop:intfun}
+For each $M:X\to Y$ there is a closed derivation of $\Int(X)\seq\Int(Y)$. So a factorisation $T=N\circ M$ gives a Cut on $\Int(Y)$.
+\end{proposition}
+\begin{proof}
+Apply the left rule for $\lor$ to $\Int(X)$. In the branch of $\rho\in\Ch(\In(X))$ we have the assumptions $\widehat{S_a}$ for all $a\in X$ that agree with $\rho$. Put the bottoms of new copies of the instances in $J=\In(M)\setminus\In(X)$ below, and consider the branch of $\kappa\in\Ch(J)$. For each root $y$ of $M$ that agrees with $\rho\cup\kappa$ derive its sequent by $P_{\rho\cup\kappa}(y)$ from the assumptions, by \cref{thm:sound}, where the assumptions are added to contexts and parameters as in the proof of \cref{prop:interface}(2). This gives the disjunct of $\Int(Y)$ for the restriction of $\rho\cup\kappa$ to $\In(Y)$. Remove unused bottoms.
+\end{proof}
+
+\Cref{prop:interface} is the case $\emptyset\to X_1\cdots X_m\to\{\Gamma\seq C\}$, where $X_i$ is the interface of $L_i$.
+
+\subsection{Linked cuts are forced}\label{sec:forced}
+
+Could there be a coproduct with more terms? We show that no larger class of cuts has the property of \cref{prop:intfun}, if membership in the class depends only on where linked rules and the cut are, and not on the formulas. In this subsection all systems are $\com$.
+
+Let $T$ be a linked derivation with one root, without open instances, whose holes have empty labels, and which has above each premise of each bottom a top of the same instance. Let $D$ be an ordinary cut of $T$ that does not contain the root, and let $Y_D$ be the interface of the roots of $\up TD$, with their labels in $\up TD$, and the holes of $T$ that are not above a node in $D$. Let $\Gamma\seq C$ be the conclusion of $T$. We call $D$ \emph{sound} for $T$ if $\Int(Y_D),\Gamma\seq C$ has a closed derivation. The \emph{skeleton} of $(T,D)$ is the set of the tops and bottoms in $T$ with the order $\ge$, with the instance and role of each top and the instance of each bottom, with the relation ``above the $i$-th premise of'', and with the subset of those in $D$. A class of pairs $(T,D)$ is \emph{structural} if it contains with $(T,D)$ all pairs whose skeleton is isomorphic to that of $(T,D)$.
+
+\begin{theorem}[Linked cuts are forced]\label{thm:forced}
+The linked cuts are the largest structural class of ordinary cuts that are all sound. That is, linked cuts are sound, and if $D$ is an ordinary cut of $T$ which is not linked, there is a pair $(T',D')$ with the same skeleton such that $D'$ is not sound for $T'$.
+\end{theorem}
+\begin{proof}
+If $D$ is linked, it is sound by \cref{prop:cat}(2) and \cref{prop:intfun} for $N_D$. The class is structural, since condition 2 of \cref{def:cut} only speaks about the skeleton.
+
+Now let $D$ separate the tops of $s$. Let $b_s$ be the bottom of $s$. It is not in $D$, since all tops of $s$ are above it. There are $i\neq j$ such that $D$ contains a top of $s$ of role $i$ and $N(T)\setminus D$ one of role $j$. For take one top on each side. If both have the same role, there is a top of the other role above the other premise of $b_s$. It is on one of the two sides, and we take it instead of the one we had there.
+
+\emph{Idea.} In $T'$ the lemma part uses its top of role $i$ to prove something from a hole, and the trunk uses its top of role $j$ to prove something else. The interface promises the conclusions of the lemma part only for one of the two roles. If this is $j$, it says nothing about what was proved with role $i$, and the trunk cannot justify its own top of role $j$.
+
+\emph{Choice of roles.} We choose a role $\pi(u)$ for each instance $u\neq s$. Call a top $t$ \emph{false} if it is a top of $u\ne s$ with a role different from $\pi(u)$, or a top of $s$ in $D$ of role $i$, or a top of $s$ outside $D$ of role $j$. Call an element $x$ of the skeleton \emph{refuted} if it is a false top, or a top with a refuted element directly above it, or a bottom that has a refuted element directly above each of its premises. We claim that $\pi$ can be chosen such that some lowest element is refuted. Consider a path from an element $x$ up to a top $t$ which is false, or will be. Go along it from $x$ upwards, until a false top is met. At each bottom of an instance $u\neq s$ on the way let $\pi(u)$ be the role of the premise below $t$. Above its other premise there is a top of $u$, which now is false, and we continue with a path from there to this top. We begin with the path from the lowest element below $b_s$ to $b_s$, and then take a path above each premise of $b_s$ to a false top of $s$. The parts of the skeleton in which we continue are disjoint, so $\pi(u)$ is chosen at most once for each $u$, and this ends. The other values of $\pi$ are arbitrary. By induction from above, all elements on the paths are refuted.
+
+\emph{Truth values.} We use an order of the instances. List the instances with bottoms in the parts above a premise recursively: for $u\neq s$ first those above the premise of the role different from $\pi(u)$, then $u$, then those above the premise $\pi(u)$. For $s$ first $s$ itself, then those above the premise $j$, then $s$ again, then those above the premise $i$, then $s$ a third time. Take atoms $h_u,l_u$ for each $u\neq s$, and $q,p,r$ for the three places of $s$. Give them values in the open interval $(0,1)$ which strictly decrease along the list, with $h_u>l_u$. Formulas get values in $[0,1]$ as usual in G\"odel logic: $\min$ for $\land$, $\max$ for $\lor$, $0$ for $\bot$, and $A\to B$ has the value $1$ if the value of $A$ is at most that of $B$, and otherwise the value of $B$. If $\Gamma\seq C$ has a closed derivation, the minimum of the values of $\Gamma$ is at most that of $C$, since by \cref{prop:width} for $k=2$ it is derivable in intuitionistic logic from formulas $(A\to B)\lor(B\to A)$, whose value is $1$.
+
+\emph{Construction of $T'$.} For $u\neq s$ let the parameter for the role $\pi(u)$ be $l_u$, and that for the other role $h_u$. For $s$ let the parameter for $i$ be $p$, and that for $j$ be $q$. We define formulas $F(x)$ and derivations of $\seq F(x)$ for the elements $x$ of the skeleton. For a set of elements directly above a place, let $G$ be the conjunction of their formulas, which is $\bot\to\bot$ if there are none. Let $x=t$ be a top whose rule passes from the parameter $e'$ to the parameter $e$. We derive $e'\seq c\land G$, apply the top, and then the right rule for $\to$. So $F(t)=e\to(c\land G)$. Here $c$ is $\bot\to\bot$ if $t$ is not false. If it is false, $c=e'$, with the axiom $e'\seq e'$, except for the tops of $s$ of role $i$ in $D$, where $c=r$ and $q\seq r$ is a hole. So the false tops have the formulas
+\[
+ h_u\to(l_u\land G),\qquad p\to(r\land G)\ (\text{role }i),\qquad q\to(p\land G)\ (\text{role }j).
+\]
+For a bottom with the conjunctions $G_1,G_2$ above its premises let $F(x)=G_1\lor G_2$, by the right rules for $\lor$. Let $T'$ derive the conjunction of the formulas of the lowest elements, and let $D'$ consist of the nodes above or equal to the elements in $D$. The holes of $T'$ are above nodes in $D'$, and $(T',D')$ has the same skeleton as $(T,D)$.
+
+\emph{The conclusion has a value less than $1$.} For a false top $t$ let $v(t)$ be the value of $c$, that is, of $l_u$, $r$ or $p$. We claim: \emph{if a false top $t$ is above a top $t'$ that is not false, the value of the parameter $e$ of $t'$ is greater than $v(t)$.} Let $t$ and $t'$ be tops of $u$ and $u'$. Both bottoms are below $t$, so they are comparable.
+\begin{itemize}
+\item $u,u'\neq s$. As two tops of the same instance above the same premise have the same role, $u\neq u'$. If the bottom of $u$ is below that of $u'$, then $u'$ is above the premise of $u$ of the role different from $\pi(u)$. Otherwise $u$ is above the premise $\pi(u')$. In both cases $u'$ comes before $u$ in the list.
+\item $u=s\neq u'$. If the bottom of $u'$ is below $b_s$, then $s$ is above the premise $\pi(u')$, so $u'$ comes before all places of $s$. If it is above the premise $i$ of $b_s$, then $v(t)$ is the value of $r$, the last place, and if it is above the premise $j$, then $v(t)$ is that of $p$, and $u'$ comes before $p$.
+\item $u\neq s=u'$. The bottom of $u$ is not below $b_s$, since then $t$, and so $b_s$, would be above the premise of role different from $\pi(u)$, but $\pi(u)$ is the role of the premise below $b_s$. So $u$ is above the premise $i$ of $b_s$ and comes after $p$, or above the premise $j$ and comes after $q$. These are the parameters of $t'$.
+\item $u=u'=s$. Then $t$ and $t'$ have the same role. It is not $j$, since $t\notin D$ and $t'\in D$ is impossible for $t\geq t'$. So the role is $i$, and $p$ has a greater value than $r$.
+\end{itemize}
+Now we show by induction from above that for each refuted $x$ the value of $F(x)$ is at most $v(t)$ for some false top $t\ge x$. For a false top, $e$ has a greater value than $c$, so the value of $F(x)$ is at most $v(x)$. For another top there is a refuted $x'$ directly above it, so $G$ has a value at most $v(t)$ with $t\ge x'$. By the claim this is less than the value of $e$, so $F(x)$ has the value of $G$. For a bottom both disjuncts have this property, and one of them has the greater value. So the conclusion of $T'$ has a value less than $1$.
+
+\emph{$\Int(Y_{D'})$ has the value $1$.} Extend $\pi$ by $\pi(s)=j$. We show that $F(x)$ has the value $1$ for all elements $x$ of $P_\pi(y)$, for the roots $y$ of $\up{T'}{D'}$ that agree with $\pi$. By \cref{thm:sound} the tops in $P_\pi(y)$ have the roles given by $\pi$. As they are in $D'$, none of them is false. So by induction from above all formulas $e\to((\bot\to\bot)\land G)$ have the value $1$, and at a bottom the disjunct for the premise chosen by $\pi$ has it. The sequent of $y$ is $e\seq c\land G$ or $\seq F(y)$, and its formula has the value $1$ too. So the disjunct of $\Int(Y_{D'})$ for $\pi$ has the value $1$. The conclusion $\seq C'$ of $T'$ has a value less than $1$, so $\Int(Y_{D'})\seq C'$ has no closed derivation, and $D'$ is not sound for $T'$.
+\end{proof}
+
+\begin{example}\label{ex:forced}
+Let $s$ have the parameters $p$ (role $1$) and $q$ (role $2$), and let $D$ cut off a derivation of $p\seq r$ from the hole $q\seq r$ by a top of role $1$, and leave a top of role $2$ in the trunk, which derives $q\seq p$ from $p\seq p$. The conclusion is $(p\to r)\lor(q\to p)$. The label of $p\seq r$ is $(s,1)$, so for $\sigma(s)=2$ nothing is promised, and $\Int(Y_D)=(p\to r)\lor(\bot\to\bot)$ says nothing. But $(p\to r)\lor(q\to p)$ is not derivable: it has the value of $p$ if the values of $q,p,r$ are strictly decreasing and less than $1$.
+\end{example}
+
+So the second condition in \cref{def:cut} is not a convention. If the coproduct is to be defined by the positions of the rules, and the trunk is to use no more than what the labels promise, its terms are the linked cuts.
+
+\section{Cut elimination}\label{sec:cutelim}
+
+We show that Cut can be eliminated in a linked lemma, in a trunk, and in each factor of an iterated coproduct. The first step is to pass to hypersequents.
+
+\subsection{Hypersequents and interleaving}\label{sec:interleave}
+
+A hypersequent is usually a finite multiset or list of sequents, and exchange, weakening and contraction of components are rules of the calculus. For our calculus it makes no difference to derivability if we take finite \emph{sets}, which builds exchange and contraction in, and this is what we do. But contraction is where the work is done when branches are interleaved, so we shall say where it is used in \cref{rem:contraction}. Only in \cref{sec:weakening,sec:linear} are hypersequents multisets.
+
+\begin{definition}[Hypersequent calculus]\label{def:hyper}
+A \emph{hypersequent} is a finite nonempty set of sequents, its \emph{components}, written $S_1\mid\dots\mid S_n$. It is read as the formula $\bigvee_j\widehat S_j$. We write $G\mid H$ for the union of $G$ and $H$. The \emph{hypersequent calculus} $\HS$ has the rules
+\begin{itemize}
+\item from $G\mid S'_1,\ \dots,\ G\mid S'_l$ derive $G\mid S$, for each ordinary rule with the premises $S'_1,\dots,S'_l$ and the conclusion $S$;
+\item weakening: from $G$ derive $G\mid H$;
+\item for each system, all parameters and all $\Gamma_i,C_i$, $i\in R$: from $G\mid\Phi,\Gamma_i\seq C_i$ for all $i$ and $(\Phi,+)$ in $\mathcal P_i$, and $G\mid\Phi\seq\bot$ for all $i$ and $(\Phi,-)$ in $\mathcal P_i$, derive
+\[G\mid\Psi_1,\Gamma_1\seq C_1\mid\dots\mid\Psi_k,\Gamma_k\seq C_k .\]
+\end{itemize}
+For a set $\mathcal A$ of sequents, $\HS(\mathcal A)$ has in addition the axioms $S\in\mathcal A$. The \emph{size} of a derivation is its number of rules, and its \emph{height} the greatest number of rules on a path from the root to a leaf. The structural rule and weakening are not counted.
+\end{definition}
+
+The branches above a bottom can be combined to one derivation of the hypersequent of their conclusions. For a finite set $J$ of instances and $\sigma\in\Ch(J)$ let $\HS_\sigma(\mathcal A)$ be $\HS(\mathcal A)$ with the top of role $\sigma(s)$ of each $s\in J$ as an additional rule: from $G\mid\Phi,\Gamma\seq C$ for $(\Phi,+)$ and $G\mid\Phi\seq\bot$ for $(\Phi,-)$ in $\mathcal P_{\sigma(s)}$ derive $G\mid\Psi_{\sigma(s)},\Gamma\seq C$.
+
+\begin{definition}[Interleaving]\label{def:inter}
+Let $s\notin J$ have $k$ roles, let $\sigma\in\Ch(J)$, and for $1\le i\le k$ let $\mathcal D_i$ be a derivation of $G_i$ in $\HS_{\sigma\cup\{s\mapsto i\}}(\mathcal A)$. We define a derivation $I(\mathcal D_1,\dots,\mathcal D_k)$ of $G=G_1\cup\dots\cup G_k$ in $\HS_\sigma(\mathcal A)$ by recursion on the sum of the sizes. Weakenings are not mentioned.
+\begin{enumerate}
+\item If some $\mathcal D_j$ consists of a rule without premises that is not a top of $s$, take the first one and weaken its conclusion to $G$.
+\item Otherwise, if some $\mathcal D_j$ does not end with a top of $s$, take the first one. Let $\mathsf r$ be its last rule and $\mathcal D_j^1,\dots,\mathcal D_j^m$ the derivations of its premises. Apply $\mathsf r$ with side hypersequent $G$ to $I(\mathcal D_1,\dots,\mathcal D_j^l,\dots,\mathcal D_k)$, $1\le l\le m$.
+\item Otherwise each $\mathcal D_i$ ends with the top of role $i$ of $s$. Let $\mathcal D_i^\pi$ be the derivations of its premises, where $\pi$ runs over $\mathcal P_i$. Apply the hypersequent rule of the system with side hypersequent $G$ to $I(\mathcal D_1,\dots,\mathcal D_i^\pi,\dots,\mathcal D_k)$, for all $i$ and $\pi$.
+\end{enumerate}
+\end{definition}
+
+In (2) and (3) the conclusion is $G$, since the active components are in $G$ and hypersequents are sets. So weakening and contraction of components are used.
+
+\begin{theorem}\label{thm:interleave}
+\begin{enumerate}
+\item The height of $I(\mathcal D_1,\dots,\mathcal D_k)$ is at most the sum of the heights of the $\mathcal D_i$.
+\item \mech{} A finite set $G$ of sequents is derivable in $\HS(\mathcal A)$ iff there is a complete piece with conclusions in $G$ and holes in $\mathcal A$. In both directions Cut is used only with Cut formulas that are used in what is given.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Each rule of $I$ removes the last rule from one of the $\mathcal D_i$.
+
+(2) Let $(J,(\mathcal E_\sigma)_\sigma)$ be a complete piece with conclusions in $G$. We show by induction on $|J\setminus J'|$ that for all $J'\subseteq J$ and $\sigma'\in\Ch(J')$ some nonempty $G'\subseteq G$ is derivable in $\HS_{\sigma'}(\mathcal A)$. For $J'=J$ take $\mathcal E_{\sigma'}$. For $s\in J\setminus J'$ apply $I$ to the derivations for $\sigma'\cup\{s\mapsto i\}$, $1\le i\le k$. For $J'=\emptyset$ weaken $G'$ to $G$.
+
+Conversely, use induction on a derivation of $G$. For an axiom take $J=\emptyset$, and for weakening the piece of the premise. Let the last rule have the side hypersequent $H$ and the premises $H\mid S^l$, with the pieces $(J_l,(\mathcal E^l_\sigma)_\sigma)$, where the $J_l$ are disjoint. For an ordinary rule let $J=\bigcup_lJ_l$ and $\sigma\in\Ch(J)$. If some $\mathcal E^l_{\sigma|J_l}$ has its conclusion in $H$, let $\mathcal E_\sigma$ be the first one. Otherwise their conclusions are the $S^l$, and $\mathcal E_\sigma$ is the rule applied to them. For the rule of a system the premises are indexed by the pairs $l=(i,\pi)$ with $\pi$ in $\mathcal P_i$. Let $J=\{s\}\cup\bigcup_lJ_l$ with a new instance $s$ of the system with the same parameters, and proceed in the same way, but in the second case apply the top of role $i=\sigma(s)$ to the $\mathcal E^{(i,\pi)}_{\sigma|J_{(i,\pi)}}$ with $\pi$ in $\mathcal P_i$.
+\end{proof}
+
+\begin{corollary}[Linked lemmas are hypersequents]\label{cor:hyper}
+Let $L$ be a linked lemma of a linked cut of a closed derivation, with conclusions $S_1,\dots,S_n$. Then $S_1\mid\dots\mid S_n$ is derivable in the hypersequent calculus.
+\end{corollary}
+\begin{proof}
+By \cref{lem:complete,thm:interleave}.
+\end{proof}
+
+\subsection{The procedure}
+
+\begin{lemma}[\mech]\label{lem:cutadm}
+Cut is admissible in the hypersequent calculus without Cut: if $H\mid\Theta\seq A$ and $H\mid A,\Theta\seq C$ are derivable without Cut, so is $H\mid\Theta\seq C$.
+\end{lemma}
+\begin{proof}
+By induction on $A$. ``Derivable'' means derivable without Cut, and $|\Gamma|$ is the set of formulas in $\Gamma$. For a list $\Theta$ and a formula $C_0$ define relations between sequents $S=(\Gamma\seq C)$ and $S'=(\Gamma'\seq C')$:
+\begin{align*}
+ S\rhd_\Theta S'&\iff C=C',\ |\Gamma|\setminus\{A\}\subseteq|\Gamma'|,\text{ and if }A\in|\Gamma|\text{ then }A\in|\Gamma'|\text{ or }|\Theta|\subseteq|\Gamma'|;\\
+ S\blacktriangleright_\Theta S'&\iff|\Gamma|\subseteq|\Gamma'|,\text{ and }C=C'\text{ or }(C=A,\ C'=C_0,\ |\Theta|\subseteq|\Gamma'|).
+\end{align*}
+For hypersequents, $G\rhd_\Theta H'$ means that for each $S\in G$ there is $S'\in H'$ with $S\rhd_\Theta S'$, and similarly for $\blacktriangleright_\Theta$.
+
+\emph{(a)} Let $A$ be an atom in $|\Theta|$, or let $H\mid\Theta\seq A$ be the conclusion of a right rule for $A$ with derivable premises. \emph{If $G$ is derivable, $G\rhd_\Theta H'$ and $H\subseteq H'$, then $H'$ is derivable.} We use induction on the derivation of $G$.
+\begin{itemize}
+\item \emph{Axioms.} Let $a\seq a$ be related to $\Gamma'\seq a$. Then $a\in|\Gamma'|$, also for $a=A$, since then $A\in|\Theta|$. For $\bot\seq C$ note that $A$ is not $\bot$.
+\item \emph{A left rule for $A$, with the component $A,\Gamma\seq C$ related to $\Gamma'\seq C$ in $H'$.} If $A\in|\Gamma'|$, apply the rule again. Otherwise $|\Theta|\subseteq|\Gamma'|$. Let $A=A_1\to A_2$. By the induction hypothesis $H'\mid\Gamma'\seq A_1$ and $H'\mid A_2,\Gamma'\seq C$ are derivable, and by weakening of the premise of the right rule $H'\mid A_1,\Gamma'\seq A_2$. Cuts on $A_1$ and $A_2$, which are admissible by the induction hypothesis for formulas, give $H'\mid\Gamma'\seq C$, which is $H'$. The cases $\land$ and $\lor$ are similar.
+\item \emph{The rule of a system}, with parameters $\vartheta:V\to\mathrm{Fm}^*$ and active components $\vartheta(\Psi_i),\Gamma_i\seq C_i$ related to $\Gamma'_i\seq C_i$ in $H'$. Put $\vartheta'(v)=\Gamma'_i$ if $v$ occurs in $\Psi_i$. This is well defined, since $v$ occurs in $\Psi_i$ for exactly one $i$. If $v$ occurs in $\Psi_j$, then $|\vartheta(v)|\setminus\{A\}\subseteq|\Gamma'_j|=|\vartheta'(v)|$, and if $A\in|\vartheta(v)|$ then $A\in|\Gamma_j'|$ or $|\Theta|\subseteq|\Gamma'_j|$. Hence
+\[
+ (\vartheta(\Phi),\Gamma_i\seq C_i)\rhd_\Theta(\vartheta'(\Phi),\Gamma_i'\seq C_i),\qquad(\vartheta(\Phi)\seq\bot)\rhd_\Theta(\vartheta'(\Phi)\seq\bot).
+\]
+By the induction hypothesis the premises for $\vartheta'$, $\Gamma'_i$ and the side hypersequent $H'$ are derivable. The rule gives the components $\vartheta'(\Psi_i),\Gamma'_i\seq C_i$, which contract to $\Gamma'_i\seq C_i$.
+\item \emph{All other rules} are applied again after the induction hypothesis.
+\end{itemize}
+
+\emph{(b)} Let $H\mid A,\Theta\seq C_0$ be derivable. \emph{If $G$ is derivable, $G\blacktriangleright_\Theta H'$ and $H\subseteq H'$, then $H'$ is derivable.} We use induction on the derivation of $G$. Let the last rule have an active component $\Gamma\seq A$ that is related to $\Gamma'\seq C_0$ with $|\Theta|\subseteq|\Gamma'|$. If the rule is an axiom $\bot\seq A$, then $\bot\in|\Gamma'|$. If it is $A\seq A$, then $A\in|\Gamma'|$, and $H'$ is a weakening of $H\mid A,\Theta\seq C_0$. If it is a right rule for $A$, the induction hypothesis gives its premises with $\Gamma'$ for $\Gamma$ and the side hypersequent $H'$, and $(H\mid A,\Theta\seq C_0)\rhd_{\Gamma'}H'$. So $H'$ is derivable by (a), with $\Gamma'$ and $H'$ for $\Theta$ and $H$. In all other cases apply the rule again after the induction hypothesis, for a system with the same parameters.
+
+The lemma is (b) for $G=(H\mid\Theta\seq A)$, $C_0=C$ and $H'=(H\mid\Theta\seq C)$.
+\end{proof}
+
+The next lemma gives the subformula property. Let $\mathrm{Sub}(G)$ be the set of the subformulas of formulas in $G$, and $\bot$.
+
+\begin{lemma}\label{lem:foreign}
+Let $(J,(\mathcal E_\sigma)_\sigma)$ be a complete piece without Cut, with conclusions in $G$ and holes in $\mathcal A$. Then there are $J_0\subseteq J$ and a complete piece $(J_0,(\mathcal E^0_\sigma)_\sigma)$ of the same kind in which all formulas, also in the holes and in the parameters, are in $\mathrm{Sub}(G)$.
+\end{lemma}
+\begin{proof}
+Call $s\in J$ \emph{foreign} if its parameters are not in $\mathrm{Sub}(G)$. For each foreign $s$ choose a role $i_s$ such that $\vartheta_s(\Psi_{i_s})$ contains a formula outside $\mathrm{Sub}(G)$. Let $J_0$ be the set of the other instances. For $\sigma\in\Ch(J_0)$ let $\sigma^+\in\Ch(J)$ extend $\sigma$ by $\sigma^+(s)=i_s$, and put $\mathcal E^0_\sigma=\mathcal E_{\sigma^+}$. We show that all formulas in $\mathcal E^0_\sigma$ are in $\mathrm{Sub}(G)$, going up from the conclusion. For an ordinary rule this is clear, since there is no Cut. Let the conclusion of a top of $s$ have this property. The top has role $\sigma^+(s)$, so $s$ is not foreign, since otherwise $\vartheta_s(\Psi_{i_s})$ would occur in the conclusion. So its premises have the property, too. In particular no top of a foreign instance occurs.
+\end{proof}
+
+\begin{theorem}[Cut elimination \mech]\label{thm:cutelim}
+If there is a complete piece with conclusions in $G$, there is one without Cut, in which all formulas are in $\mathrm{Sub}(G)$.
+\end{theorem}
+\begin{proof}
+By \cref{thm:interleave}(2) $G$ is derivable in $\HS$. Remove the Cuts with \cref{lem:cutadm}, uppermost ones first, and use \cref{thm:interleave}(2) again. The second claim is \cref{lem:foreign}.
+\end{proof}
+
+\subsection{Keeping the labels}
+
+\Cref{thm:cutelim} alone is not enough for the trunk. For each choice of roles it returns \emph{one} conclusion, but in \cref{ex:labels} the trunk needs $P$ and $Q$ together. The next theorem keeps the labels. It rests on the following lemma, which we shall use three times.
+
+\begin{lemma}[Selection]\label{lem:select}
+Let $X$ and $\Sigma\neq\emptyset$ be finite sets, ${\sim}\subseteq\Sigma\times X$, and let $S_x$ be a sequent for each $x\in X$. Let $F$ be the set of all $f:\Sigma\to X$ with $\sigma\sim f(\sigma)$ for all $\sigma$. For each $f\in F$ let $(J_f,(\mathcal E^f_\tau)_\tau)$ be a complete piece, possibly with holes, with conclusions in $\{S_{f(\sigma)}\mid\sigma\in\Sigma\}$, where the $J_f$ are disjoint, and put $J=\bigcup_fJ_f$. Then there is a map $\Ch(J)\to\Sigma$, $\tau\mapsto\sigma(\tau)$, such that for all $\tau$ and all $x$ with $\sigma(\tau)\sim x$ the sequent $S_x$ is the conclusion of $\mathcal E^f_{\tau|J_f}$ for some $f\in F$.
+\end{lemma}
+\begin{proof}
+Fix $\tau$, and let $Y$ be the set of all $x$ such that $S_x$ is the conclusion of some $\mathcal E^f_{\tau|J_f}$. Suppose that for each $\sigma$ there is $x$ with $\sigma\sim x$ and $x\notin Y$. Choose such an $x$ as $f(\sigma)$. Then $f\in F$, and $\mathcal E^f_{\tau|J_f}$ derives $S_{f(\sigma)}$ for some $\sigma$. So $f(\sigma)\in Y$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Cut elimination that keeps the labels \mech]\label{thm:interface}
+Let $L$ be a linked lemma of a linked cut of a closed derivation, possibly with Cut. Let $Q$ be the set of its open instances. There are a finite set $J$ of new instances, with parameters that are subformulas of the conclusions of $L$ or $\bot$, and a map $\Ch(J)\to\Ch(Q)$, $\tau\mapsto\sigma(\tau)$, such that for every $\tau$ \emph{all} conclusions of $L$ that agree with $\sigma(\tau)$ have derivations without Cut and bottoms, in which each top belongs to an instance $s\in J$ and has role $\tau(s)$.
+\end{theorem}
+\begin{proof}
+Let $X$ be the set of roots of $L$, $\Sigma=\Ch(Q)$, and let $\sigma\sim x$ if $x$ agrees with $\sigma$. For $f\in F$ and $\kappa\in\Ch(\In(L))$ the root $f(\kappa|_Q)$ agrees with $\kappa$. By \cref{thm:sound} the $P_\kappa(f(\kappa|_Q))$ form a complete piece with conclusions among the $f(\sigma)$, $\sigma\in\Sigma$. Apply \cref{thm:cutelim} to it, rename its instances, and use \cref{lem:select}.
+\end{proof}
+
+A choice $\tau$ thus decides which choice $\sigma(\tau)$ of the old roles is realised. By \cref{lem:roles} at least one conclusion agrees with it.
+
+\begin{example}[The labels after Cut elimination]\label{ex:repeat}
+Let $C=(p\to q)\land(p\to q)$, and let $s$ be an instance of $\com$ with $\Theta_1=p$ and $\Theta_2=q$. The derivations
+\[
+\AXC{$q\seq q$}\RL{$s_1$}\UIC{$p\seq q$}\UIC{$\seq p\to q$}\AXC{$p\to q\seq C$}\RL{Cut}\BIC{$\seq C$}\DisplayProof
+\qquad\qquad
+\AXC{$p\seq p$}\RL{$s_2$}\UIC{$q\seq p$}\DisplayProof
+\]
+form a linked lemma of a derivation of $C\lor(q\to p)$, with the labels $(s,1)$ and $(s,2)$. Without Cut we need one new instance $s'$ with the same parameters, and $\sigma(\tau)=\tau$. The first conclusion gets two tops of $s'$, one for each side of the conjunction, and the second one is unchanged. So the trunk can use the new lemma as before, but the first role has a repeated top. There is also a solution without repeated tops: take two new instances $s',s''$ with the same parameters, one for each side of the conjunction. Then $q\seq p$ has two derivations, one for $\tau(s')=2$ and one for $\tau(s')=1$, $\tau(s'')=2$. So either a top or a conclusion is repeated. By \cref{prop:ecneeded} and \cref{thm:linear}(2) one of them has to be.
+\end{example}
+
+\begin{corollary}[One lemma at a time]\label{cor:local}
+Let $D$ be a linked cut of a closed derivation $T$, and $L$ a linked lemma of $D$. Then the conclusion of $T$ has a closed derivation with bottoms of new instances at the root, and above them, for each $\tau$, a copy of the rest of $T$, pruned to the premises $\sigma(\tau)$ at the bottoms of the open instances of $L$, in which $L$ is replaced by derivations without Cut.
+\end{corollary}
+\begin{proof}
+Fix $\tau$. Remove $L$ from $T$, and at the bottom of each open instance $s$ of $L$ keep only the premise $\sigma(\tau)(s)$. All tops of these instances are in $L$, so the rest does not need them. A hole that remains has a label which agrees with $\sigma(\tau)$, as in \cref{thm:sound}, so it can be filled by \cref{thm:interface}. Put the bottoms of the new instances at the root, one after another. So a bottom is copied into each branch of those below it, and we rename the instances in each branch. Unused bottoms are removed.
+\end{proof}
+
+So Cut elimination acts on the left factor of $\Delta(T)$. The trunk is only copied and pruned. For $D=T$ this gives:
+
+\begin{corollary}[\mech]\label{cor:lemmas}
+Every closed derivation can be replaced by a closed derivation of the same sequent without Cut, with the subformula property and with all bottoms at the root.
+\end{corollary}
+
+The proof of \cref{thm:interface} uses the labels, and neither coassociativity nor the antipode. The bialgebra says where the theorem can be applied, and that the results fit together when we cut again. We use the second point in \cref{sec:factor}. The parts that can be treated are the left factors of $\Delta(T)$. Unlinked lemmas, which are the factors of a product, can be treated separately. A linked lemma of a linked lemma is one of the whole derivation, with the same labels (\cref{lem:labels}). For other parts it can fail, even if new instances may be used:
+
+\begin{proposition}[Unlinked pieces \mech]\label{prop:open}
+Consider $\com$ and the single top
+\[\AXC{$b,\Gamma\seq C$}\UIC{$a\land x,\Gamma\seq C$}\DisplayProof\]
+with atoms $a,x,b$. From this top the sequent $a,x\seq b$ has a derivation with Cut, but none without Cut, even if bottoms and new instances of $\com$ with arbitrary parameters are allowed.
+\end{proposition}
+\begin{proof}
+With Cut:
+\[
+\AXC{$a,x\seq a$}\AXC{$a,x\seq x$}\BIC{$a,x\seq a\land x$}
+\AXC{$b\seq b$}\RL{top}\UIC{$a\land x\seq b$}
+\RL{Cut}\BIC{$a,x\seq b$}\DisplayProof
+\]
+The top needs the formula $a\land x$ as a whole, and only Cut provides it. Without Cut we show that no sequent $\Gamma\seq C$ with $\Gamma\subseteq\{a,x\}$ and $C\in\{b,\bot\}$ is derivable. We allow all tops of two kinds: those with a formula other than $a,x$ in the place of $\Psi_i$, and those with only $a,x$ in the place of $\Phi$. Go up from the sequent. An axiom or a rule for a connective does not apply. A top of the second kind leads to a sequent of the same form. A top of the first kind does not apply, and the given top is of this kind. At a bottom of a new instance with parameters $\Theta_1,\Theta_2$, one role is always of one of the two kinds: if $\Theta_1$ contains a formula other than $a,x$, it is role 1, and if not, it is role 2. Go to this premise. So the way up never ends.
+\end{proof}
+
+\subsection{Cut elimination in the trunk}\label{sec:trunk}
+
+Now consider the right factor of $\Delta(T)$. The holes of a trunk act as axioms, so Cut cannot always be eliminated: from holes $\seq p$ and $p\seq q$ one gets $\seq q$ only by Cut. The Cut formula is given by both holes, and nothing introduces it. For sequent calculi with axioms it is well known that such \emph{anchored} Cuts have to stay, and that the others, the \emph{free} ones, can be eliminated \cite{NegriVonPlato98,BeckmannBuss11}. We give a simple sufficient condition under which no Cut has to stay. It is stronger than to say that no Cut is anchored, since it speaks about all holes and does not follow the Cut formulas to them.
+
+\begin{definition}[Separated Cuts]\label{def:free}
+A sequent $\Gamma\seq C$ has the formula $C$ on the right and the formulas in the list $\Gamma$ on the left. A formula $A$ is \emph{separated} from a set $\mathcal A$ of sequents if for every subformula $B$ of $A$:
+\begin{enumerate}
+\item if $B$ is an atom, no sequent in $\mathcal A$ has it on the right, or none has it on the left;
+\item if $B$ is $\bot$, no sequent in $\mathcal A$ has it on the right;
+\item if $B$ is compound, no sequent in $\mathcal A$ has it on the right or on the left.
+\end{enumerate}
+Let $M$ be a linked derivation and $O$ the set of instances in the labels of its holes. For $\rho\in\Ch(O)$ let $H_\rho$ be the set of the holes of $M$ that agree with $\rho$. The Cuts of $M$ are \emph{separated from its holes for $\rho$} if each Cut formula of $M$ is separated from $\{S_h\mid h\in H_\rho\}$, and \emph{separated from its holes} if this is so for all $\rho\in\Ch(O)$.
+\end{definition}
+
+So a hole may itself be a premise of a Cut if the Cut formula is an atom, but not if it is compound. In that case the next results do not apply, and we shall keep a Cut there (\cref{thm:interfaces}).
+
+\begin{lemma}[Cut elimination with holes \mech]\label{lem:cutholes}
+Let there be a complete piece with conclusions in $G$ and holes in $\mathcal A$, whose Cut formulas are separated from $\mathcal A$. Then there is one without Cut, in which all formulas are in $\mathrm{Sub}(G)$.
+\end{lemma}
+\begin{proof}
+As for \cref{thm:cutelim}, we only have to show that Cut with a Cut formula $A$ separated from $\mathcal A$ is admissible in $\HS(\mathcal A)$ without Cut. We use the proof of \cref{lem:cutadm}. The subformulas of $A$ are separated from $\mathcal A$ too.
+
+\emph{No sequent in $\mathcal A$ has $A$ on the right.} There is one new case in (a) and one in (b), where $G$ is an axiom $\Gamma\seq C$ in $\mathcal A$, related to $\Gamma'\seq C'$. In (a), if $A\in|\Gamma|$, then $A$ is not compound, so it is an atom in $|\Theta|$. So $|\Gamma|\subseteq|\Gamma'|$ in all cases, and $C=C'$. In (b) we have $C\neq A$, so $C=C'$ and $|\Gamma|\subseteq|\Gamma'|$. So $H'$ is a weakening of the axiom.
+
+\emph{Some sequent in $\mathcal A$ has $A$ on the right.} Then $A$ is an atom, and no sequent in $\mathcal A$ has it on the left. Let $H\mid\Theta\seq A$ be derivable. We claim: if $G$ is derivable, $G\rhd_\Theta H'$ and $H\subseteq H'$, then $H'$ is derivable. The proof is that of (a), without the case of left rules for $A$. If the axiom $A\seq A$ is related to $\Gamma'\seq A$ and $A\notin|\Gamma'|$, then $|\Theta|\subseteq|\Gamma'|$, and $H'$ is a weakening of $H\mid\Theta\seq A$. For an axiom $\Gamma\seq C$ in $\mathcal A$ we have $A\notin|\Gamma|$, so $|\Gamma|\subseteq|\Gamma'|$. For $G=(H\mid A,\Theta\seq C)$ and $H'=(H\mid\Theta\seq C)$ the claim says that Cut is admissible.
+\end{proof}
+
+\begin{theorem}[Cut elimination in the trunk \mech]\label{thm:trunk}
+Let $D$ be a linked cut of a closed derivation $T$ which does not contain the root of $T$, and let the Cuts of $\trunk TD$ be separated from its holes. Then there is a linked derivation $N$ without Cut, with the conclusion of $T$, whose holes are copies of holes of $\trunk TD$ with their labels, up to renaming instances. It depends only on $\trunk TD$. If each hole is filled with a copy of the tree of $\up TD$ that belongs to it, the result is a closed derivation of the conclusion of $T$. All formulas in the sequents of $N$, also in its holes, and all parameters of new instances are subformulas of this conclusion or $\bot$.
+\end{theorem}
+\begin{proof}
+Let $M=\trunk TD$, let $O$ be the set of instances in the labels of its holes, and $J_0=\In(M)\setminus O$. The bottoms of the instances in $O$ are in $M$, and the instances in $J_0$ have their bottom and all their tops in $M$. Let $r$ be the root. For $\rho\in\Ch(O)$ the derivations $P_{\rho\cup\kappa}(r)$, $\kappa\in\Ch(J_0)$, form a complete piece with holes in $\{S_h\mid h\in H_\rho\}$, by \cref{thm:sound}, since an instance in $O$ has no tops in $M$. By \cref{lem:cutholes} there is a complete piece $(J_\rho,(\mathcal E^\rho_\tau)_\tau)$ without Cut with the same conclusion, whose formulas are subformulas of it or $\bot$. Each of its holes is a copy of some $h\in H_\rho$ and gets its label.
+
+Let $N$ have the bottoms of the instances in $O$ at the root, in some order, and above the premises $\rho$ the bottoms of the instances in $J_\rho$, and above their premises $\tau$ the derivation $\mathcal E^\rho_\tau$. A bottom is copied into each branch of those below it, and instances are renamed in each branch. Remove unused bottoms. (If only a hole is left, add an application of the structural rule that changes nothing.) A hole above the premise $\rho(s)$ of the bottom of $s\in O$ has a label that agrees with $\rho$, so $N$ is a linked derivation. The trees of $\up TD$ can be copied into the holes: a top of $s\in O$ of role $i$ then is above the $i$-th premise of the bottom of $s$, and an instance that has its bottom in a tree has all its tops in the same tree, and is renamed in each copy.
+\end{proof}
+
+The conclusions of a lemma are what the trunk knows about it. So $N$ can be computed before the lemmas are proved, and it stays correct if a lemma is replaced by another one with the same labelled conclusions. If a conclusion of a lemma contains a formula that is not a subformula of the conclusion of $T$ or $\bot$, this conclusion is not used in $N$ at all.
+
+\begin{example}\label{ex:trunk}
+Let $P,Q,R$ be atoms. Extend the trunk of \cref{ex:labels} by a Cut on its conclusion $(P\land Q)\lor R$, with a derivation of $(P\land Q)\lor R\seq Q\lor R$. The holes $\seq P$, $\seq Q$, $\seq R$ have atoms on the right only, so the Cut is separated from them. The new trunk is
+\[
+\AXC{$[\,\seq Q\,]^{(s,1)}$}\UIC{$\seq Q\lor R$}
+\AXC{$[\,\seq R\,]^{(s,2)}$}\UIC{$\seq Q\lor R$}
+\RL{$s$}\BIC{$\seq Q\lor R$}\DisplayProof
+\]
+The proof of $P$ is not needed any more. This was found without knowing how $P,Q,R$ are proved. If $P$ is replaced by a compound formula, the hole $\seq P$ has a compound subformula of the Cut formula on the right, and the theorem does not apply, although the new trunk is still correct.
+\end{example}
+
+\begin{corollary}[Both sides of a linked cut \mech]\label{cor:both}
+Let $D$ and $T$ be as in \cref{thm:trunk}. For each linked lemma $L$ of $D$ let $\tau_L\mapsto\sigma_L(\tau_L)$ be the map of \cref{thm:interface}. For each choice $\sigma$ of roles for the open instances of all $L$, let $N_\sigma$ be the part of $N$ above the premises $\sigma(s)$ at all copies of their bottoms. Then the following is a closed derivation of the conclusion of $T$ without Cut, after unused bottoms are removed: at the root, the bottoms of the new instances of all $L$; above them, for $\tau=(\tau_L)_L$, a copy of the derivation $N_\sigma$ for $\sigma=(\sigma_L(\tau_L))_L$, with its instances renamed, with its holes filled by the derivations that \cref{thm:interface} gives for $\tau$.
+\end{corollary}
+\begin{proof}
+Different linked lemmas have no instances in common, so the choices can be made independently. All holes of $N_\sigma$ have labels that agree with $\sigma$, so \cref{thm:interface} provides derivations of them for $\tau$. The tops in these have the roles $\tau$, and their bottoms are at the root.
+\end{proof}
+
+That there is some derivation without Cut is known from \cref{cor:lemmas}. The point is that here it is composed of parts which are computed separately, the trunk from $\trunk TD$ alone and each lemma from $L$ alone. So in $\Delta(T)=\sum\up TD\otimes\trunk TD$ the left factors can always be treated alone, and the right factors if their Cuts are separated from the holes. \Cref{prop:open} shows such a Cut: the Cut formula $a\land x$ is on the left of the sequent $a\land x\seq b$ which the separated top proves. For $D=\emptyset$ there are no holes, and we get \cref{cor:lemmas} again. The lemma parts may bring in formulas of their conclusions that are not used any more. By \cref{lem:foreign} they can be left out, and then the combined derivation has the subformula property too.
+
+\subsection{Cut elimination factor by factor}\label{sec:factor}
+
+If we cut again, we get factors that have both labelled roots and labelled holes, the factors $M_1,\dots,M_n$ of a chain (\cref{def:chain,cor:iterated}). The next theorem contains both \cref{thm:interface}, where there are no holes, and the main part of \cref{thm:trunk}, where there is one root without label.
+
+\begin{theorem}[Cut elimination in a factor \mech]\label{thm:factor}
+Let $M$ be a linked derivation, $O$ the set of instances in the labels of its holes, $Q$ the set of its other open instances, and $\rho\in\Ch(O)$, such that the Cuts of $M$ are separated from its holes for $\rho$. There are a finite set $J$ of new instances and a map $\Ch(J)\to\Ch(Q)$, $\tau\mapsto\sigma(\tau)$, such that for each $\tau\in\Ch(J)$ and each root $x$ of $M$ that agrees with $\rho$ and $\sigma(\tau)$ the sequent of $x$ has a derivation without Cut and bottoms, in which each top belongs to an instance $s\in J$ and has role $\tau(s)$, and each hole is in $H_\rho$. The parameters of the instances in $J$ are subformulas of the conclusions of $M$, or $\bot$.
+\end{theorem}
+\begin{proof}
+Let $X$ be the set of roots of $M$ that agree with $\rho$, $\Sigma=\Ch(Q)$, and let $\sigma\sim x$ if $x$ agrees with $\sigma$. Let $J_0=\In(M)\setminus O$. For $f$ as in \cref{lem:select} and $\kappa\in\Ch(J_0)$ put
+\begin{equation}\label{eq:pieces}
+ \mathcal E^f_\kappa=P_{\rho\cup\kappa}\bigl(f(\kappa|_Q)\bigr).
+\end{equation}
+The root $f(\kappa|_Q)$ agrees with $\rho\cup\kappa$. By \cref{thm:sound}, and since an instance in $O$ has no tops in $M$, $(J_0,(\mathcal E^f_\kappa)_\kappa)$ is a complete piece with holes in $\{S_h\mid h\in H_\rho\}$. By \cref{lem:cutholes} there is such a piece without Cut whose parameters are as claimed. Now apply \cref{lem:select}.
+\end{proof}
+
+The condition on the holes can be removed if we allow Cuts on the formulas of the holes, and nowhere else. The idea is that of the deduction theorem: assume these formulas, eliminate all Cuts, and discharge them. Recall that $\widehat S$ is the formula of a sequent $S$ (\cref{sec:interface}).
+
+\begin{theorem}[Cuts only at the interfaces \mech]\label{thm:interfaces}
+Let $M$, $O$, $Q$ and $\rho\in\Ch(O)$ be as in \cref{thm:factor}, but without the condition on the Cuts. There are a finite set $J$ of new instances and a map $\Ch(J)\to\Ch(Q)$, $\tau\mapsto\sigma(\tau)$, such that for each $\tau\in\Ch(J)$ and each root $x$ of $M$ that agrees with $\rho$ and $\sigma(\tau)$ the sequent of $x$ has a derivation without bottoms, in which
+\begin{enumerate}
+\item each top belongs to an instance $s\in J$ and has role $\tau(s)$, and each hole is in $H_\rho$;
+\item each Cut formula is $\widehat{S_h}$ for some $h\in H_\rho$.
+\end{enumerate}
+The parameters of the instances in $J$ are subformulas of conclusions of $M$ or of formulas $\widehat{S_h}$, $h\in H_\rho$, or $\bot$.
+\end{theorem}
+\begin{proof}
+Let $\Xi$ be a list of the formulas $\widehat{S_h}$, $h\in H_\rho$. For an instance $s$ with parameters $\vartheta$ let $s^\Xi$ be the instance with the parameters $\vartheta^\Xi(v)=\vartheta(v),\Xi$. We claim: \emph{if $\mathcal D$ is a derivation of $\Gamma\seq C$ without bottoms and with holes in $H_\rho$, there is a derivation $\mathcal D^\Xi$ of $\Xi,\Gamma\seq C$ without holes, in which each top of $s$ is replaced by a top of $s^\Xi$ of the same role, or left out.} We use induction on $\mathcal D$.
+\begin{itemize}
+\item \emph{A hole $h$ with $S_h=(\Gamma\seq C)$.} The sequent $\widehat{S_h},\Gamma\seq C$ is derivable.
+\item \emph{An ordinary rule.} Add $\Xi$ to all contexts, for axioms by the structural rule.
+\item \emph{A top of role $i$ with the conclusion $\vartheta(\Psi_i),\Gamma\seq C$.} Suppose first that $\Phi\ne()$ in $V^*$ for all $(\Phi,-)$ in $\mathcal P_i$. By the induction hypothesis we have $\Xi,\vartheta(\Phi),\Gamma\seq C$ for $(\Phi,+)$ and $\Xi,\vartheta(\Phi)\seq\bot$ for $(\Phi,-)$. By the structural rule we get $\vartheta^\Xi(\Phi),\Xi,\Gamma\seq C$ and $\vartheta^\Xi(\Phi)\seq\bot$, the latter since $\Phi\neq()$. The top of $s^\Xi$ gives $\vartheta^\Xi(\Psi_i),\Xi,\Gamma\seq C$, and the structural rule gives $\Xi,\vartheta(\Psi_i),\Gamma\seq C$. If $((),-)$ is in $\mathcal P_i$, the induction hypothesis gives $\Xi\seq\bot$, and a Cut with $\bot\seq C$ and the structural rule give the conclusion.
+\end{itemize}
+Let $\mathcal E^f_\kappa$ be as in \eqref{eq:pieces}. The derivations $(\mathcal E^f_\kappa)^\Xi$ form a complete piece without holes, whose conclusions are $\Xi,\Gamma\seq C$ for the sequents $\Gamma\seq C$ of the roots $f(\sigma)$. By \cref{thm:cutelim} there is one without Cut, whose parameters are as claimed. \Cref{lem:select} gives $J$, $\tau\mapsto\sigma(\tau)$, and derivations without Cut of $\Xi,\Gamma\seq C$ for all $x$ as in the theorem. Finally, for $h\in H_\rho$ derive $\seq\widehat{S_h}$ from $h$ by the left rule for $\land$ and the right rule for $\to$, and remove the formulas of $\Xi$ by Cuts.
+\end{proof}
+
+The results for different factors can be composed. The composition is that of \cref{sec:compose}, but for the output of these theorems.
+
+\begin{definition}[Role derivation]\label{def:roleder}
+Let $X$ and $Y$ be interfaces. A \emph{role derivation} $\mathcal F:X\to Y$ consists of
+\begin{enumerate}
+\item a finite set $J$ of instances outside $\In(X)\cup\In(Y)$ and a function $\sigma_{\mathcal F}:\Ch(\In(X))\times\Ch(J)\to\Ch(\In(Y))$, such that $\sigma_{\mathcal F}(\rho,\tau)(s)=\rho(s)$ for $s\in\In(X)\cap\In(Y)$;
+\item for all $\rho,\tau$ and all $b\in Y$ that agree with $\sigma_{\mathcal F}(\rho,\tau)$ a derivation $\mathcal F(\rho,\tau,b)$ of $S_b$ without bottoms, in which each top belongs to an instance $s\in J$ and has role $\tau(s)$, and each hole is a place $a\in X$ that agrees with $\rho$.
+\end{enumerate}
+Let $\mathcal G:Y\to Z$ be another one, with the set $J'$ disjoint from $J$ and $\In(X)$, and let $\In(X)\cap\In(Z)\subseteq\In(Y)$. The \emph{composition} $\mathcal G\circ\mathcal F:X\to Z$ has the set $J\cup J'$ and, with $\sigma=\sigma_{\mathcal F}(\rho,\tau)$,
+\[
+ \sigma_{\mathcal G\circ\mathcal F}(\rho,\tau\cup\tau')=\sigma_{\mathcal G}(\sigma,\tau'),\qquad
+ (\mathcal G\circ\mathcal F)(\rho,\tau\cup\tau',c)=\mathcal G(\sigma,\tau',c)\bigl[\mathcal F(\rho,\tau,b)/b\bigr]_{b},
+\]
+where $b$ runs over the holes of $\mathcal G(\sigma,\tau',c)$.
+\end{definition}
+
+The derivations $\mathcal F(\rho,\tau,b)$ exist, since these holes $b$ agree with $\sigma$. We take role derivations up to renaming the instances in $J$, and always rename such that compositions are defined.
+
+\begin{proposition}\label{prop:roleder}
+\begin{enumerate}
+\item Composition of role derivations is associative.
+\item Each $M:X\to Y$ in $\Dcat$ gives a role derivation $\Rcat(M):X\to Y$, and $\Rcat(N\circ M)=\Rcat(N)\circ\Rcat(M)$.
+\item A role derivation $\emptyset\to\{S\}$, where $S$ has the empty label, gives a closed derivation of $S$ with the same Cut formulas and all bottoms at the root.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) For $\mathcal F:X\to Y$, $\mathcal G:Y\to Z$ and $\mathcal K:Z\to W$ both compositions have the set $J\cup J'\cup J''$, the function $(\rho,\tau\cup\tau'\cup\tau'')\mapsto\sigma_{\mathcal K}(\sigma_{\mathcal G}(\sigma_{\mathcal F}(\rho,\tau),\tau'),\tau'')$, and the same derivations, as putting derivations into holes is associative.
+
+(2) Let $J$ be a copy of $\In(M)\setminus\In(X)$. For $\kappa\in\Ch(J)$ let $\sigma(\rho,\kappa)$ be the restriction of $\rho\cup\kappa$ to $\In(Y)$. The derivations are $P_{\rho\cup\kappa}(b)$, and they are as required by \cref{thm:sound}, since instances in $\In(X)$ have no tops in $M$. For $N:Y\to Z$, the instances of $N\circ M$ outside $\In(X)$ are those in $\In(M)\setminus\In(X)$ and in $\In(N)\setminus\In(Y)$, and these sets are disjoint. Let $\kappa'$ be a choice for the second one. As $\In(Y)\subseteq\In(M)\cup\In(X)$, both sides send $(\rho,\kappa\cup\kappa')$ to the restriction of $\rho\cup\kappa\cup\kappa'$ to $\In(Z)$, and the derivation $P_{\rho\cup\kappa\cup\kappa'}(c)$ in $N\circ M$ is that in $N$ with those in $M$ put into its holes.
+
+(3) Put the bottoms of the instances in $J$ at the root, rename instances in different branches, take $\mathcal F(\tau,S)$ above the premises given by $\tau$, and remove unused bottoms.
+\end{proof}
+
+\begin{theorem}[Cut elimination for morphisms]\label{thm:elim}
+For each $M:X\to Y$ in $\Dcat$ there is a role derivation $\mathcal E(M):X\to Y$ in which all Cut formulas are of the form $\widehat{S_a}$ with $a\in X$. If the Cuts of $M$ are separated from its holes for $\rho$, the derivations $\mathcal E(M)(\rho,\tau,b)$ have no Cut.
+\end{theorem}
+\begin{proof}
+Let $M_0$ consist of the trees of $M$ that are not single holes, with the sets $O$ and $Q$ as in \cref{thm:factor}. So $O\subseteq\In(X)$ and $\In(Y)\subseteq\In(X)\cup Q$. For each $\rho\in\Ch(\In(X))$ apply \cref{thm:factor} to $M_0$ and $\rho|_O$ if the Cuts are separated for it, and \cref{thm:interfaces} otherwise. This gives disjoint sets $J_\rho$ and maps $\tau_\rho\mapsto\sigma_\rho(\tau_\rho)$. Let $J=\bigcup_\rho J_\rho$, and let $\sigma(\rho,\tau)$ be the restriction of $\rho\cup\sigma_\rho(\tau|_{J_\rho})$ to $\In(Y)$. For a root $b$ of $M_0$ take the derivations from the theorems. If $b$ is a single hole, take this hole. It agrees with $\rho$ if it agrees with $\sigma(\rho,\tau)$.
+\end{proof}
+
+\begin{corollary}[Cut elimination respects the iterated coproduct \mech]\label{cor:chain}
+Let $T$ be a closed derivation of $S$, and let $M_j:Y_{j-1}\to Y_j$, $1\le j\le n$, be the factors of a chain in $T$, with $Y_0=\emptyset$ and $Y_n=\{S\}$. Then
+\[
+ \mathcal E(M_n)\circ\dots\circ\mathcal E(M_1)
+\]
+is defined, does not depend on the order in which the compositions are made, and gives a closed derivation of $S$. Each Cut formula in it is $\widehat{S_h}$ for a hole $h$ of a factor $M_j$ whose Cuts are not separated from its holes for some $\rho$ that agrees with $\lab(h)$.
+\end{corollary}
+\begin{proof}
+By \cref{prop:cat}(2) $T=M_n\circ\dots\circ M_1$ in $\Dcat$, where single holes are added to the factors. Now use \cref{prop:roleder,thm:elim}.
+\end{proof}
+
+So each factor can be replaced without knowledge of the others, because $\mathcal E(M)$ has the same source and target as $M$. This does not say that $\mathcal E$ itself respects composition. The role derivations $\mathcal E(N\circ M)$ and $\mathcal E(N)\circ\mathcal E(M)$ have the same source and target, so each can stand for the other in any larger composition, but they can differ: \cref{ex:three} shows a case where only the second one has a Cut.
+
+If the last factor is separated, already \cref{cor:both} for $D=D_{n-1}$ gives a derivation without Cut. A finer chain gives smaller problems, and more places where Cuts remain. The subformula property holds for each factor separately, relative to its conclusions and the formulas $\widehat{S_h}$. If no Cut is left, it can be restored for the whole derivation by \cref{lem:foreign}. That a factor and its labels do not depend on the order of the cuts by which it was reached is \cref{lem:cutcut,lem:labels}, that is, coassociativity. If the labels did, the derivations for different factors could not be composed.
+
+\begin{example}[Three factors]\label{ex:three}
+Let $p,q$ be atoms, $C=(p\to q)\land(p\to q)$ and $F=(p\to q)\lor(q\to p)$, and let $s$ be an instance of $\com$ with the parameters $p$ and $q$. Consider the closed derivation $T$
+\[
+\AXC{$q\seq q$}\RL{$s_1$}\UIC{$p\seq q$}\UIC{$\seq p\to q$}
+\AXC{$p\to q\seq C$}\RL{Cut}\BIC{$\seq C$}
+\AXC{$C\seq p\to q$}\RL{Cut}\BIC{$\seq p\to q$}\UIC{$\seq F$}
+\AXC{$p\seq p$}\RL{$s_2$}\UIC{$q\seq p$}\UIC{$\seq q\to p$}\UIC{$\seq F$}
+\RL{$s$}\BIC{$\seq F$}\DisplayProof
+\]
+where the derivations of $p\to q\seq C$ and $C\seq p\to q$ are the obvious ones. Let $D_1$ consist of the two tops of $s$ with their axioms, and let $D_2$ contain also the derivation of $\seq C$. The factors are
+\begin{align*}
+M_1:&\quad p\seq q^{\,(s,1)}\text{ and }q\seq p^{\,(s,2)},\text{ without holes};\\
+M_2:&\quad\seq C^{\,(s,1)}\text{ from the hole }[\,p\seq q\,]^{(s,1)},\text{ with a Cut on }p\to q;\\
+M_3:&\quad\seq F\text{ from the holes }[\,\seq C\,]^{(s,1)}\text{ and }[\,q\seq p\,]^{(s,2)},\text{ with a Cut on }C\text{ and the bottom of }s.
+\end{align*}
+The label $(s,1)$ passes through $M_2$, and the hole $[\,q\seq p\,]$ of $M_3$ is filled directly from $M_1$. In $M_2$ the Cut is separated from the hole. \Cref{thm:factor} gives
+\[
+\AXC{$[\,p\seq q\,]^{(s,1)}$}\UIC{$\seq p\to q$}\AXC{$[\,p\seq q\,]^{(s,1)}$}\UIC{$\seq p\to q$}\BIC{$\seq C$}\DisplayProof
+\]
+In $M_3$ it is separated for $\rho(s)=2$, where only the hole $[\,q\seq p\,]$ is left, but not for $\rho(s)=1$, since the hole $\seq C$ has the Cut formula $C$ on the right. So a Cut on $\widehat{\seq C}=C$ remains, and \cref{cor:chain} gives a closed derivation in which this is the only Cut. If we use the shorter chain $D_0\subseteq D_1\subseteq D_3$ instead, the second factor is $M_2$ and $M_3$ together. For $\rho(s)=1$ its only hole is $p\seq q$, and for $\rho(s)=2$ it is $q\seq p$, so its Cuts are separated from the holes. We get the derivation \eqref{eq:lin}, with $p,q$ for $A,B$, without Cut.
+\end{example}
+
+\subsection{A range of logics}
+
+For $k\ge2$ let $\mathsf{bw}_k$ be the system with context variables $\Theta_1,\dots,\Theta_k$ and $k$ roles, where the top of role $i$ derives $\Theta_i,\Gamma\seq C$ from the premises $\Theta_j,\Gamma\seq C$ for all $j\ne i$. For $k=2$ this is $\com$. The larger $k$ is, the more components have to be linked before a context can be exchanged.
+
+\begin{proposition}\label{prop:width}
+With $\mathsf{bw}_k$ one proves the same formulas as in intuitionistic logic with all instances of the axiom $\bigvee_{i=1}^k(p_i\to\bigvee_{j\ne i}p_j)$. If $k\ge3$, this axiom is provable with $\mathsf{bw}_{k-1}$.
+\end{proposition}
+\begin{proof}
+Take the instance with $\Theta_i=p_i$. The top of role $i$ derives $p_i\seq\bigvee_{j\ne i}p_j$ from $p_l\seq\bigvee_{j\neq i}p_j$ for $l\ne i$. This gives a disjunct of the axiom in each branch. Conversely, consider an instance with parameters $\Theta_i$, and the axiom for $p_i=\bigwedge\Theta_i$. By the left rule for $\lor$ there is one branch for each $i$, which has $p_i\to\bigvee_{j\ne i}p_j$ in the context. From the premises $\Theta_j,\Gamma\seq C$ of a top of role $i$ we get $\bigvee_{j\ne i}p_j,\Gamma\seq C$, and so $\Theta_i,\Gamma\seq C$ in this context. For the last claim, replace an instance of $\mathsf{bw}_k$ by the instance of $\mathsf{bw}_{k-1}$ with the first $k-1$ parameters. Its tops need only some of the premises, and the last branch is not needed.
+\end{proof}
+
+These are the known logics of bounded width \cite{ChagrovZakharyaschev97}. In the usual count $\mathsf{bw}_k$ belongs to width at most $k-1$. The results of this section apply to all of them. A linked lemma contains, for each open instance of $\mathsf{bw}_k$, tops of all $k$ roles, and $k$ branches are interleaved at a time. The size of the links is what distinguishes these logics. That they are different for different $k$ is also known \cite{ChagrovZakharyaschev97}, and we do not prove it.
+
+\section{A Curry--Howard interpretation}\label{sec:terms}
+
+We now read linked derivations as programs and show what the operations of $\Hl$ mean for them. This concerns product, coproduct and chains of cuts, with $\beta$-reduction as equality of programs. The Cut elimination of \cref{sec:cutelim} is not $\beta$-reduction. It introduces new instances, and we do not follow it on terms.
+
+\subsection{Terms}
+
+\begin{definition}[Terms]\label{def:terms}
+Types are formulas, with $\to$, $\land$, $\lor$, $\bot$ as function type, product, sum and empty type. Let $K$ be a set of \emph{names}, each with a type. The set of \emph{terms} over $K$ is given by
+\[
+  t::=x\mid k\mid\lambda x.t\mid t\,t\mid\langle t,t\rangle\mid\mathsf{fst}\,t\mid\mathsf{snd}\,t\mid\mathsf{inl}\,t\mid\mathsf{inr}\,t\mid\mathsf{case}(t,x.t,y.t)\mid\mathsf{abort}\,t ,
+\]
+with variables $x,y$, names $k\in K$, and the usual typing rules. For a context $\Gamma$ of variables with types, $\Gamma\vdash t:C$ means that $t$ has the type $C$ in $\Gamma$. A term is \emph{closed} if it has no free variables. It may contain names. Let $\longrightarrow_\beta$ be the closure under all term constructors of
+\begin{gather*}
+  (\lambda x.t)\,u\longrightarrow t[u/x],\qquad \mathsf{fst}\langle t,u\rangle\longrightarrow t,\qquad\mathsf{snd}\langle t,u\rangle\longrightarrow u,\\
+  \mathsf{case}(\mathsf{inl}\,t,x.u,y.v)\longrightarrow u[t/x],\qquad\mathsf{case}(\mathsf{inr}\,t,x.u,y.v)\longrightarrow v[t/y],
+\end{gather*}
+let $\longrightarrow^*_\beta$ be its reflexive and transitive closure, and $=_\beta$ the equivalence relation generated by it.
+\end{definition}
+
+For typed terms $\longrightarrow_\beta$ is confluent and terminates \cite{Prawitz71}. A \emph{substitution} $\theta$ for a set $K_0\subseteq K$ of names assigns to each $k\in K_0$ a closed term $\theta(k)$ of the type of $k$. We write $t\theta$ for the result of replacing all $k\in K_0$ in $t$ by $\theta(k)$. If $t\longrightarrow_\beta^*t'$ then $t\theta\longrightarrow_\beta^*t'\theta$, and similarly for reductions in the terms $\theta(k)$.
+
+For a sequent $S=(A_1,\dots,A_n\seq C)$ let $S^{\to}$ be the type $A_n\to(\cdots\to(A_1\to C))$.
+
+\begin{definition}[Interpretation]\label{def:sem}
+Let $T$ be a linked derivation and $\sigma\in\Ch(T)$. The names are
+\begin{itemize}
+\item $x_h$ of type $S_h^{\to}$, for each hole $h$ of $T$;
+\item $c_{s,i}$ of type $\bigwedge\Psi_i\to\bigvee_{(\Phi,\pm)\in\mathcal P_i}\bigwedge\Phi$, for each instance $s$ and each of its roles $i$. We call $c_{s,i}$ the \emph{$i$-th end of the channel $s$}.
+\end{itemize}
+For each node or hole $y$ of $T$ with sequent $\Gamma\seq C$ we define a term $\sem{T}_\sigma(y)$ with $\Gamma\vdash\sem T_\sigma(y):C$ by recursion. We write $t,t_1,t_2$ for the terms of the premises, and $z$ for the variable of the principal formula of a left rule.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{\quad}ll@{}}
+$a\seq a$ & the variable & $\bot\seq C$ & $\mathsf{abort}\,z$\\
+right rules & $\langle t_1,t_2\rangle$, $\mathsf{inl}\,t$, $\mathsf{inr}\,t$, $\lambda x.t$ & left rule for $\land$ & $(\lambda y.\lambda x.t)(\mathsf{snd}\,z)(\mathsf{fst}\,z)$\\
+left rule for $\lor$ & $\mathsf{case}(z,x.t_1,y.t_2)$ & left rule for $\to$ & $(\lambda y.t_2)(z\,t_1)$\\
+Cut & $(\lambda x.t_2)\,t_1$ & structural rule & $t$, with renamed variables${}^{*}$\\
+hole $h$ & $x_h\,z_n\cdots z_1$ & bottom of $s$ & the term of premise $\sigma(s)$
+\end{tabular}
+\end{center}
+Here $z_1,\dots,z_n$ are the variables of $\Gamma$. $({}^*)$ The variable of a formula in the premise is replaced by that of its first occurrence in $\Gamma'$. For a top of $s$ of role $i$ let $\mathcal P_i=((\Phi_1,\pm_1),\dots,(\Phi_m,\pm_m))$, let $t_l$ be the term of the $l$-th premise, and $e=c_{s,i}\langle\vec z\rangle$, where $\langle\vec z\rangle$ is the tuple of the variables for $\Psi_i$, with $\langle\,\rangle=\lambda x.x$ of type $\bot\to\bot$. Let $u_l$ be $t_l$ if $\pm_l$ is $+$, and $\mathsf{abort}\,t_l$ if it is $-$, where the variables of $\Phi_l$ are replaced by the components of a variable $x_l$ of type $\bigwedge\Phi_l$. The term of the top is $\mathsf{abort}\,e$ if $m=0$, $u_1[e/x_1]$ if $m=1$, and the iterated case distinction $\mathsf{case}(e,x_1.u_1,\dots,x_m.u_m)$ if $m\ge2$.
+\end{definition}
+
+So Cut is a redex, and a choice of roles selects one branch at each bottom.
+
+\begin{definition}[Family]\label{def:family}
+A \emph{family} on $T$ for $\sigma\in\Ch(T)$ assigns to each root $r$ of $T$ that agrees with $\sigma$ a term $u(r)$ with $\Gamma\vdash u(r):C$, where $\Gamma\seq C$ is the sequent of $r$. We write $u\longrightarrow_\beta^*u'$ and $u=_\beta u'$ if this holds for all $r$. The \emph{interpretation} of $T$ consists of the families $\sem T_\sigma=(\sem T_\sigma(r))_r$ for $\sigma\in\Ch(T)$. The \emph{parallel composition} of a family on $T$ for $\sigma$ and one on $T'$ for $\sigma'$ is their union, a family on $T\cdot T'$ for $\sigma\cup\sigma'$.
+\end{definition}
+
+A closed derivation $T$ is thus a finite number of closed programs of the same type, one for each $\sigma$, which are connected by channels.
+
+\begin{lemma}\label{lem:names}
+If the label of the root $r$ agrees with $\sigma$, the names in $\sem T_\sigma(r)$ are names $x_h$ of holes whose labels agree with $\sigma$, and ends $c_{s,\sigma(s)}$ of channels $s$ with $\Tops_s(T)\neq\emptyset$.
+\end{lemma}
+\begin{proof}
+The term $\sem T_\sigma(r)$ is built from the nodes and holes of $P_\sigma(r)$, so the claim is \cref{thm:sound}.
+\end{proof}
+
+\subsection{Product and coproduct}
+
+\begin{definition}[Composition]\label{def:comp}
+Let $D$ be a linked cut of $T$, $\sigma\in\Ch(T)$, and $u$ a family on $\up TD$ for the restriction of $\sigma$. For a root $x$ of $\up TD$ that agrees with $\sigma$ let $\theta_u(x_{h_x})=\lambda z_n\cdots\lambda z_1.u(x)$, where $z_1,\dots,z_n$ are the variables of its sequent. The \emph{composition} is the family on $T$ for $\sigma$ with
+\[
+ (\sem{\trunk TD}_\sigma\circ_Du)(r)=\begin{cases}\sem{\trunk TD}_\sigma(r)\,\theta_u&\text{if }r\notin D,\\ u(r)&\text{if }r\in D.\end{cases}
+\]
+\end{definition}
+
+By \cref{lem:labels}, a root of $T$ has the same label in $T$ and in its part. By \cref{lem:names} only holes $h_x$ that agree with $\sigma$ occur in the terms, and then $x$ agrees with $\sigma$ too. So $\circ_D$ is well defined. If $u\longrightarrow^*_\beta u'$, then $\sem{\trunk TD}_\sigma\circ_Du\longrightarrow^*_\beta\sem{\trunk TD}_\sigma\circ_Du'$.
+
+\begin{theorem}[Product and coproduct as operations on programs]\label{thm:ch}
+Let $T$ and $T'$ be linked derivations, $\sigma\in\Ch(T)$ and $\sigma'\in\Ch(T')$.
+\begin{enumerate}
+\item \emph{Product.} $\sem{T\cdot T'}_{\sigma\cup\sigma'}$ is the parallel composition of $\sem T_\sigma$ and $\sem{T'}_{\sigma'}$. These have no channel in common, and each choice of roles for $T\cdot T'$ is $\sigma\cup\sigma'$ for exactly one pair.
+\item \emph{Coproduct \mech.} For each linked cut $D$ of $T$, $\ \sem{\trunk TD}_\sigma\circ_D\sem{\up TD}_\sigma\longrightarrow_\beta^*\sem T_\sigma$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) This holds since $\In(T)\cap\In(T')=\emptyset$ in $T\cdot T'$.
+
+(2) Let $r\notin D$, and $\theta=\theta_u$ for $u=\sem{\up TD}_\sigma$. We show $\sem{\trunk TD}_\sigma(y)\,\theta\longrightarrow_\beta^*\sem T_\sigma(y)$ by induction on the nodes and holes $y$ of $P_\sigma(r)$, computed in $\trunk TD$, where $\sem T_\sigma(h_x)$ means $\sem T_\sigma(x)$. For $y=h_x$ we have
+\[ (x_{h_x}z_n\cdots z_1)\,\theta=(\lambda z_n\cdots\lambda z_1.\sem{\up TD}_\sigma(x))\,z_n\cdots z_1\longrightarrow_\beta^*\sem{\up TD}_\sigma(x)=\sem T_\sigma(x). \]
+If $y$ is a hole of $T$, both sides are equal. If $y$ is a node with premises $y_1,\dots,y_m$, then in $\trunk TD$ and in $T$ its term is $\mathsf t(t_1,\dots,t_m)$, where $t_l$ is the term of $y_l$ and $\mathsf t$ the operation on terms given by the rule. As the terms $\theta(k)$ are closed, $\mathsf t(t_1,\dots,t_m)\,\theta=\mathsf t(t_1\theta,\dots,t_m\theta)$, and $\longrightarrow_\beta^*$ is compatible with $\mathsf t$.
+\end{proof}
+
+So each linked cut writes the program as a body and its arguments, with the same value. By confluence and termination, the normal form of $\sem T_\sigma$ can be computed by normalising the terms of $\trunk TD$ and $\up TD$ separately, composing them, and normalising again. Different linked lemmas in $\up TD$ are independent programs by (1), and can be normalised in parallel. In the language of \cref{sec:compose}, for $M:X\to Y$ and $N:Y\to Z$ the interpretation of $N\circ M$ is the composition of those of $N$ and $M$, up to $=_\beta$. So the interpretation is a functor from $\Dcat$, like $\Int$, and interfaces are the types along which programs are composed. Part (2) is a substitution lemma, and its proof does not use condition 2 of \cref{def:cut}. This condition will be needed in \cref{thm:local}.
+
+\subsection{Schedules and the antipode}\label{sec:orders}
+
+\begin{definition}[Steps]\label{def:steps}
+Let $\preceq$ be the least quasi-order on $N(T)$ such that $y\preceq x$ if $y\ge x$, and $x\preceq y$ if $x$ and $y$ are tops of the same instance. A \emph{step} of $T$ is a class of the equivalence relation $x\preceq y\preceq x$. On the set $\mathrm{St}(T)$ of steps $\preceq$ is a partial order. A \emph{layer} is a linked derivation in which any two different steps are incomparable.
+\end{definition}
+
+So a step is a single rule, or a set that contains all tops of one or more instances and the nodes between them. Let $\mathcal O$ be the Hopf algebra of finite partial orders up to isomorphism, with the disjoint union as product and $\Delta(X)=\sum_YY\otimes(X\setminus Y)$, where $Y$ runs over the down-sets of $X$.
+
+\begin{proposition}\label{prop:steps}
+$T\mapsto\mathrm{St}(T)$ is a morphism of Hopf algebras $\Hl\to\mathcal O$. A set of nodes is a linked cut of $T$ iff it is the union of the steps in a down-set of $\mathrm{St}(T)$.
+\end{proposition}
+\begin{proof}
+By \cref{def:cut}, $D$ is a linked cut iff $x\in D$ and $y\preceq x$ imply $y\in D$. This is the second claim. A sequence of generating relations between two nodes of $D$ stays in $D$, since each of its members is $\preceq$ the last one, and between two nodes outside $D$ it stays outside. So the order of steps of $\up TD$ and of $\trunk TD$ is that of $T$, restricted. The product is clear.
+\end{proof}
+
+\begin{definition}[Schedule]\label{def:schedule}
+A \emph{schedule} of $T$ with $n$ stages is a chain $D_0\subseteq\dots\subseteq D_n$ of length $n$ in $T$. It is \emph{parallel} if each set $D_j\setminus D_{j-1}$ is a union of pairwise incomparable steps. Let $M_1,\dots,M_n$ be its factors. For $\sigma\in\Ch(T)$ put
+\[
+ V_1=\sem{M_1}_\sigma,\qquad V_{j+1}=\sem{M_{j+1}}_\sigma\circ_{D_j}V_j .
+\]
+The \emph{value} of the schedule for $\sigma$ is the $=_\beta$-class of $V_n$.
+\end{definition}
+
+\begin{theorem}[Schedules \mech]\label{thm:schedules}
+For each schedule of $T$ and each $\sigma\in\Ch(T)$ we have $V_n\longrightarrow_\beta^*\sem T_\sigma$. So the value does not depend on the schedule.
+\end{theorem}
+\begin{proof}
+We show $V_j\longrightarrow_\beta^*\sem{\up T{D_j}}_\sigma$ by induction on $j$. For $j=1$ both sides are equal. As $M_{j+1}=\trunk{(\up T{D_{j+1}})}{D_j}$, the induction hypothesis and \cref{thm:ch}(2) for $\up T{D_{j+1}}$ give
+\[
+ V_{j+1}\longrightarrow_\beta^*\sem{M_{j+1}}_\sigma\circ_{D_j}\sem{\up T{D_j}}_\sigma\longrightarrow_\beta^*\sem{\up T{D_{j+1}}}_\sigma .\qedhere
+\]
+\end{proof}
+
+How many schedules there are depends only on the order of the steps, and is known. Let $\zeta$ be the character of $\Hl$ with $\zeta(T)=1$ for all $T$.
+
+\begin{corollary}[The antipode counts parallel schedules]\label{thm:rounds}
+Let $T$ have $p$ steps. The number of schedules of $T$ with $n$ stages is $\Omega_T(n)=\zeta^{*n}(T)$, a polynomial in $n$, and the number of parallel ones is
+\[
+  (-1)^p\,(\zeta\circ S)^{*n}(T)=(-1)^p\,\Omega_T(-n) .
+\]
+In particular $(\zeta\circ S)(T)$ is $(-1)^p$ if $T$ is a layer, and $0$ otherwise.
+\end{corollary}
+\begin{proof}
+By \cref{cor:iterated}, $\zeta^{*n}(T)$ is the number of chains of length $n$. The rest is Stanley's reciprocity for the order polynomial of $\mathrm{St}(T)$ \cite{Stanley70}. Its proof by the antipode of $\mathcal O$ \cite{ABS06,Foissy19} carries over by \cref{prop:steps}.
+\end{proof}
+
+This is one application of the bialgebra of finite orders. Others, for computations that are suspended and resumed, are studied in \cite{ThomsonP17}. For proofs the corollary has a plain meaning. The least $n$ with $(\zeta\circ S)^{*n}(T)\neq0$ is the least number of rounds in which $T$ can be assembled if independent steps are done at the same time. This is not the time needed to evaluate the program: \cref{thm:bound} shows how much a normal form can grow.
+
+\begin{example}
+The derivation \eqref{eq:lin} has nine nodes and eight steps, since $s_1$ and $s_2$ form one step. It has $\Omega_T(2)=14$ linked cuts, as in \cref{fig:lattice}. We have $\Omega_T(-n)=0$ for $n\le4$ and $\Omega_T(-5)=1$, so it needs five rounds and there is only one way to do it in five.
+\end{example}
+
+\subsection{Channels}\label{sec:channels}
+
+\begin{definition}[Resolution]\label{def:resolution}
+Let $s\in\In(T)$. A \emph{resolution} $\theta$ of $s$ in $T$ assigns to each $\nu\in\Ch(\In(T)\setminus\{s\})$ a substitution $\theta_\nu$ for the names $c_{s,i}$, $i\in R$, such that no name $c_{s,j}$ occurs in the terms $\theta_\nu(c_{s,i})$. For $\sigma\in\Ch(T)$ we write $\theta_\sigma$ for $\theta_\nu$, where $\nu$ is the restriction of $\sigma$. For a family $u$ let $(u\theta_\sigma)(r)=u(r)\,\theta_\sigma$.
+\end{definition}
+
+The basic case is an exchange of messages. Let $s$ be an instance of $\com$. The types of its ends are $c_{s,1}:\bigwedge\Theta_1\to\bigwedge\Theta_2$ and $c_{s,2}:\bigwedge\Theta_2\to\bigwedge\Theta_1$. Fix the roles $\nu$ of all other instances. A \emph{message} is the argument of an end. Suppose that the program for $\sigma(s)=1$ contains $c_{s,1}\,v$ and the one for $\sigma(s)=2$ contains $c_{s,2}\,w$, where $v$ and $w$ are closed and do not contain ends of $s$. Then
+\[
+  \theta_\nu(c_{s,1})=\lambda x.w,\qquad\theta_\nu(c_{s,2})=\lambda x.v
+\]
+defines a resolution. With it $c_{s,1}\,v$ reduces to $w$ and $c_{s,2}\,w$ to $v$. Each side has received the message of the other one, and $s$ does not occur any more. For closed messages this is the communication in the calculus of Aschieri, Ciabattoni and Genco for G\"odel logic \cite{AschieriCiabattoniGenco17}.
+
+\begin{theorem}[Communication is local \mech]\label{thm:local}
+Let $D$ be a linked cut of $T$ and $s$ an instance with $\Tops_s(T)\subseteq D$ and $\Tops_s(T)\ne\emptyset$. Then for each resolution $\theta$ of $s$ in $T$ and each $\sigma\in\Ch(T)$
+\[
+  \sem{\trunk TD}_\sigma\circ_D\bigl(\sem{\up TD}_\sigma\,\theta_\sigma\bigr)\ \longrightarrow_\beta^*\ \sem T_\sigma\,\theta_\sigma .
+\]
+Moreover, $\theta_\sigma$ changes only the terms of one linked lemma of $D$.
+\end{theorem}
+\begin{proof}
+Let $u=\sem{\up TD}_\sigma$. By \cref{lem:names} no $c_{s,i}$ occurs in $\sem{\trunk TD}_\sigma(r)$, since $\Tops_s(\trunk TD)=\emptyset$. So for $r\notin D$
+\[
+ \bigl(\sem{\trunk TD}_\sigma(r)\,\theta_u\bigr)\,\theta_\sigma=\sem{\trunk TD}_\sigma(r)\,\theta_{(u\theta_\sigma)} .
+\]
+The claim follows from \cref{thm:ch}(2), since $\longrightarrow_\beta^*$ is preserved by $\theta_\sigma$. All tops of $s$ are in one connected component of $\up TD$, which gives the last claim.
+\end{proof}
+
+A linked cut never separates the ends of a channel, and this is what the theorem uses. For an ordinary cut with tops of $s$ on both sides, the lemma waits for a message that only the trunk can send.
+
+The theorem says nothing about how messages are found. In \eqref{eq:lin} the messages are variables, and there is no closed term of type $A\to B$ for atoms $A,B$. So $s$ has no resolution there without further names. The main case is open:
+
+\begin{question}\label{q:open}
+In general a message has free variables, which are bound in the program that sends it. The reductions of \cite{AschieriCiabattoniGenco17} for this case create a new channel, on which the values of these variables are sent later. Such reductions are needed for the subformula property: in \cref{prop:open} the channel is applied to a pair that contains variables. Is this form of communication local in the sense of \cref{thm:local} too, up to further reductions?
+\end{question}
+
+\paragraph{Two readings of the bar.}
+In the calculus HCP of Kokke, Montesi and Peressotti \cite{KokkeMontesiPeressotti19} for classical linear logic, hypersequents are the types of parallel processes, but there the bar is read as $\otimes$, and all components are derivable separately. This is our product, as described in \cref{thm:ch}(1). Avron's bar, and that in the calculi of Aschieri, Ciabattoni and Genco \cite{AschieriCiabattoniGenco17,AschieriCiabattoniGenco20}, means ``or'', and joins processes that share a channel. This is the bar inside a linked lemma. Both occur in $\Delta(T)$: a cut gives a product of linked lemmas, that is, independent groups of communicating programs.
+
+\section{Shuffles, weakening and contraction}\label{sec:shuffle}
+
+In this section we look more closely at the passage from linked lemmas to hypersequents: which paths interleaving produces, what weakening of components forgets, and when contraction of components is needed.
+
+\subsection{Interleaving is a shuffle}\label{sec:words}
+
+Consider again the definition of $I(\mathcal D_1,\dots,\mathcal D_k)$ in \cref{sec:interleave}. For two derivations $t(\mathcal D)$ and $u(\mathcal E)$ that end with tops $t,u$ with one premise, its last case reads
+\begin{equation}\label{eq:shuffle}
+  I\bigl(t(\mathcal D),u(\mathcal E)\bigr)=\com\bigl(\,I(\mathcal D,u(\mathcal E)),\;I(t(\mathcal D),\mathcal E)\,\bigr).
+\end{equation}
+Compare the recursion for the shuffle product of words, $t\,v\sha u\,w=t\,(v\sha u\,w)+u\,(t\,v\sha w)$. The two premises of $\com$ are the two halves of the shuffle product, and a choice of a role is a choice of the letter that comes next (\cref{fig:shuffle}).
+
+\begin{figure}[ht]
+\centering\figshuffle
+\caption{Interleaving a branch with two tops $t,t'$ and a branch with one top $u$. Each inner point is an application of $\com$, and going up means to continue in one of the two branches. A path ends when one branch is finished. The three paths are the three shuffles of $tt'$ and $u$.}
+\label{fig:shuffle}
+\end{figure}
+
+To state this precisely, we use words whose letters are the tops of $s$ in $\mathcal D_1,\dots,\mathcal D_k$. The letters of different $\mathcal D_i$ are different. For a derivation $\mathcal D$ let $\pi(\mathcal D)$ be the sum of the words $w(\ell)$, where $\ell$ runs over the paths of $\mathcal D$ from the root to a leaf and $w(\ell)$ lists the tops of $s$ on $\ell$. If $\mathcal D$ ends with a top $t$ of $s$, let $\partial \mathcal D$ be the list of the derivations of its premises. This is \emph{cografting}: the last rule is taken away. The inverse operation applies a rule to a list of derivations, and is called grafting on the rule. It is not the grafting into holes of \cref{sec:cuts}. On words, $\partial$ removes the first letter. Then $\pi(\mathcal D)=t\,\pi(\partial \mathcal D)$, where $\pi$ of a list is the sum. A path in $I(\mathcal D_1,\dots,\mathcal D_k)$ also has a word. At each application of the hypersequent rule it records the top $t$ of the branch in which the path continues. At each point of the path there is a list of \emph{unfinished branches} $R_1,\dots,R_k$, the parts of $\mathcal D_1,\dots,\mathcal D_k$ that have not been used yet.
+
+\begin{theorem}[Interleaving and the shuffle product]\label{thm:isshuffle}
+Let every role of the system have at least one premise, and let $I=I(\mathcal D_1,\dots,\mathcal D_k)$.
+\begin{enumerate}
+\item \emph{Grafting and cografting.} If all $\mathcal D_i$ end with tops of $s$, then $I$ is obtained by grafting the derivations $I(\mathcal D_1,\dots,\partial \mathcal D_i,\dots,\mathcal D_k)$, $1\le i\le k$, on the rule of the system. So
+\[
+  \partial I(\mathcal D_1,\dots,\mathcal D_k)=\sum_i I(\mathcal D_1,\dots,\partial \mathcal D_i,\dots,\mathcal D_k),
+\]
+where on the left the last hypersequent rule is taken away. This is the rule by which $\partial$ acts on a shuffle product of words that are not empty.
+\item \emph{Product.} We have
+\[
+  \pi(\mathcal D_1)\sha\dots\sha\pi(\mathcal D_k)=\sum_{\ell}w(\ell)\,\bigl(\pi(R_1)\sha\dots\sha\pi(R_k)\bigr),
+\]
+where $\ell$ runs over the paths of $I$ from the root to a leaf, and $R_1,\dots,R_k$ are the unfinished branches at the end of $\ell$.
+\item \emph{Coproduct.} Let $n\ge 1$ be such that every path in every $\mathcal D_i$ has at least $n$ tops of $s$. Then
+\[
+  \sum_x w(x)\otimes\bigl(\pi(R_1)\sha\dots\sha\pi(R_k)\bigr)
+\]
+where $x$ runs over the premises in $I$ of the hypersequent rules that are the $n$-th on their path, is the part of $\Delta\pi(\mathcal D_1)\sha\dots\sha\Delta\pi(\mathcal D_k)$ in which the left factor has $n$ letters. Here $\Delta$ divides words.
+\item \emph{Twist.} Exchanging the roles, together with the $\mathcal D_i$, does not change the sums in \textup{(2)} and \textup{(3)}. If all rules in the $\mathcal D_i$ are tops of $s$, it changes $I$ only in the order of components and premises, and in the choice of the axiom when several branches are finished.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) is the definition of $I$ in the last case. For words that are not empty, a shuffle begins with the first letter of one of them, so $\partial(v\sha w)=\partial v\sha w+v\sha\partial w$, and similarly for $k$ words.
+
+(2) By induction on the sizes of the $\mathcal D_i$. If some $\mathcal D_i$ is an axiom, $I$ has one leaf, with the empty word and $R_j=\mathcal D_j$. If $I$ first takes an ordinary rule of $\mathcal D_i$, then $\pi(\mathcal D_i)$ is the sum of the $\pi$ of its premises, and both sides are additive. If all $\mathcal D_i$ end with tops $t_i$, then by (1)
+\[
+  \pi(\mathcal D_1)\sha\dots\sha\pi(\mathcal D_k)=\sum_i t_i\,\bigl(\pi(\mathcal D_1)\sha\dots\sha\pi(\partial \mathcal D_i)\sha\dots\sha\pi(\mathcal D_k)\bigr),
+\]
+and the induction hypothesis applies to each summand. The letter $t_i$ is the one recorded by the paths that go on in $\mathcal D_i$.
+
+(3) A leaf of $I$ is reached only when some $\mathcal D_i$ is finished. So all paths of $I$ pass at least $n$ hypersequent rules. As in (2),
+$\pi(\mathcal D_1)\sha\dots\sha\pi(\mathcal D_k)=\sum_x w(x)\,(\pi(R_1)\sha\dots\sha\pi(R_k))$, and all $w(x)$ have $n$ letters. Dividing after $n$ letters gives the sum in the claim. As $\Delta$ is multiplicative for the shuffle product, it is a part of $\Delta\pi(\mathcal D_1)\sha\dots\sha\Delta\pi(\mathcal D_k)$.
+
+(4) The shuffle product is commutative. If there are only tops of $s$, the definition of $I$ is symmetric in the $\mathcal D_i$.
+\end{proof}
+
+So the paths of $I$ multiply like words, and to divide them after $n$ communications is to divide the branches, and then to interleave the lower parts with each other and the upper parts with each other. The coproduct in (3) is that of words. It is not the coproduct of \cref{thm:hopf}, since a linked cut never divides the tops of one instance. If a role has no premises, as for excluded middle, a path of $I$ ends there although the other branches are not finished, and (2) and (3) fail.
+
+Counting words gives the number of leaves.
+
+\begin{proposition}\label{prop:leaves}
+The number of leaves of $I(\mathcal D_1,\dots,\mathcal D_k)$ is at most
+\[
+  \sum_{(\ell_1,\dots,\ell_k)}\binom{p_1+\dots+p_k}{p_1,\dots,p_k},
+\]
+where $\ell_i$ runs over the paths of $\mathcal D_i$ from the root to a leaf, and $p_i$ is the number of tops of $s$ on $\ell_i$. If $k=2$, every role has a premise, and no $\mathcal D_i$ branches, equality holds, and the leaves correspond to the shuffles of the two words.
+\end{proposition}
+\begin{proof}
+By induction on the sizes of the $\mathcal D_i$. If some $\mathcal D_i$ is an axiom, $I$ has one leaf, and the sum is at least $1$. Ordinary rules are clear. If all $\mathcal D_i$ end with tops, use that the multinomial coefficient of $(p_1,\dots,p_k)$ is the sum of those in which one $p_i$ is smaller by $1$. The leaves of $I$ are those of the $I(\mathcal D_1,\dots,\mathcal D_i',\dots,\mathcal D_k)$, or there is only one if no role has a premise. For equality, replace each word by $1$ in \cref{thm:isshuffle}(2). If $k=2$ and nothing branches, one of the unfinished branches has the empty word and the other one has one word, so it contributes exactly $1$.
+\end{proof}
+
+\begin{remark}[Contraction of components]\label{rem:contraction}
+Suppose that hypersequents are multisets, and consider \eqref{eq:shuffle} for branches with the conclusions $S_1,S_2$. If the first premise of $\com$ is again an application of $\com$, it keeps the component $S_2$ beside the active one, and similarly for the second premise and $S_1$. So these components are needed in the side hypersequent, and each has to be contracted with the new $S_2$ or $S_1$ in the conclusion. If the branches do not branch and have $p,q\ge1$ tops of $s$, then $I$ has $\binom{p+q}{p}-1$ applications of $\com$, one less than its leaves. Each of them except the lowest one is a premise of another one and costs one contraction. So $I$ uses $\binom{p+q}{p}-2$ contractions of components. There is none exactly if $p=q=1$. This is the price of interleaving, and not a necessary one. Ciabattoni and Genco \cite[Lemma 4.2]{CiabattoniGenco18} remove repeated tops on a path beforehand, with weakening and contraction \emph{inside} the components. For $\com$ the words then have at most one letter. So contraction of components can here be exchanged for contraction of formulas, which changes the derivation. Interleaving takes it as it is. \Cref{thm:linear} treats the case without repeated tops.
+\end{remark}
+
+\subsection{What external weakening forgets}\label{sec:weakening}
+
+By \cref{ex:labels} the hypersequent of a linked lemma is weaker than its interface. We can now say where the difference comes from. It is the rule of \emph{external weakening}, which adds a component. We use the following \emph{multiset calculus} here and in \cref{sec:linear}. Hypersequents are finite nonempty multisets. A rule has premises $G_j\mid S_j'$ with arbitrary side hypersequents $G_j$, and the conclusion $G_1\mid\dots\mid G_l\mid S$, where $S$ stands for all active components of the conclusion. External weakening derives $G\mid S$ from $G$, and \emph{contraction of components} derives $G\mid S$ from $G\mid S\mid S$. With weakening and contraction of components this does not change what is derivable.
+
+\begin{lemma}[External weakening comes last]\label{lem:ew}
+If $G$ is derivable, then a nonempty part of $G$ is derivable without external weakening. Cut and contraction of components are used only if they were used before.
+\end{lemma}
+\begin{proof}
+By induction on the derivation. Consider a rule, and the parts of its premises given by the induction hypothesis. If one of them does not contain the active component of its premise, it is a part of the conclusion, and we take it. Otherwise apply the rule to these parts. The result is a part of the conclusion, since that contains all side components of the premises. For external weakening take the part of the premise. For contraction of a component, contract if both copies are in the part. So contraction, too, is used only if it was used before.
+\end{proof}
+
+Let $L$ be a linked lemma as in \cref{def:interface}. Let $f$ run over the functions that send each choice $\sigma$ of roles to a conclusion of $L$ whose label agrees with $\sigma$, and let $H_f$ be the set of all sequents $f(\sigma)$.
+
+\begin{proposition}[The interface as a family of hypersequents]\label{prop:family}
+Each $H_f$ is derivable, and the hypersequent of all conclusions of $L$ follows from any one of them by external weakening. The interface $\Int(L)$ is equivalent in intuitionistic logic to the conjunction of the formulas $\bigvee_\sigma\widehat{f(\sigma)}$ for all $f$.
+\end{proposition}
+\begin{proof}
+By \cref{thm:sound} the trees above the roots $f(\sigma)$ give a complete piece with conclusions in $H_f$, so \cref{thm:interleave}(2) applies. All sequents in $H_f$ are conclusions of $L$. The last claim is the distributive law, which turns a disjunction of conjunctions into a conjunction of disjunctions.
+\end{proof}
+
+In \cref{ex:labels} there are two functions, and we get the hypersequents ${\seq P}\mid{\seq R}$ and ${\seq Q}\mid{\seq R}$. Together they say $(P\land Q)\lor R$. The hypersequent ${\seq P}\mid{\seq Q}\mid{\seq R}$ is a weakening of each of them, and neither can be recovered from it. So the labels keep what external weakening forgets. This is also why \cref{thm:interface} is proved by eliminating Cut for all functions $f$, and not only once.
+
+Where do the components of a hypersequent come from? Avron \cite[Section V.2]{Avron96} remarks on a calculus for the modal logic S4, which has no rule that acts on several components, that external weakening is the only way to create new components there, and that it adds nothing: one of the components is always derivable alone. A linked cut creates components in a different way. If $T$ has one conclusion, a linked lemma of $T$ can have several, and no weakening has been used. Both ways can be counted. For a linked lemma $L$ consider the graph whose vertices are the conclusions and the open instances of $L$. A conclusion and an instance are joined if the instance occurs in the label of the conclusion.
+
+\begin{proposition}[Counting components]\label{prop:count}
+\begin{enumerate}
+\item If a derivation of a hypersequent with $n$ components has $m$ applications of rules of systems, with $k_1,\dots,k_m$ roles, adds $w$ components by weakening and removes $c$ by contraction, then
+\[
+  n-1=\sum_{j}(k_j-1)+w-c .
+\]
+\item Let $L$ be a linked lemma of a linked cut of a closed derivation, with $n$ conclusions. For an open instance $s$ with $k_s$ roles let $d_s$ be the number of conclusions with $s$ in their label. Then $d_s\ge k_s$, and
+\[
+  n-1+b=\sum_{s\text{ open}}(d_s-1),
+\]
+where $b$ is the number of independent cycles of the graph of $L$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) By induction. If the premises of a rule have $n_1,\dots,n_l$ components and the rule has $k$ active components in the conclusion, where $k=1$ for ordinary rules, the conclusion has $k+\sum_i(n_i-1)$ components.
+
+(2) If the bottom of an instance is in $L$, all its tops are above it, in one tree. So different trees of $L$ are linked only by open instances, and the graph is connected. It has $n$ vertices for the conclusions, one for each open $s$, and $\sum_sd_s$ edges, and a connected graph has $b-1$ more edges than vertices. Let $s$ be open in $L$. Its bottom is in the trunk, and below every tree with a top of $s$. So such a tree is above only one premise of the bottom, and has tops of $s$ of one role only. As all $k_s$ roles occur, $d_s\ge k_s$.
+\end{proof}
+
+Without rules of systems, a derivation without external weakening has only one component. With \cref{lem:ew} this is Avron's observation. In the second formula weakening does not occur. The components of a linked lemma were branches of one derivation, and the cut opens the instances that hold them together. This gives no new theorems, since the linked rules were already in $T$. A component of a linked lemma can also be derivable alone, if an instance was used without need.
+
+\subsection{Linked lemmas without contraction of components}\label{sec:linear}
+
+We keep the conventions of \cref{sec:weakening}, so hypersequents are multisets. By \cref{lem:ew} weakening of components can be avoided. We now ask when contraction can be avoided too. Call a closed derivation \emph{linear} if each of its instances has exactly one top of each role.
+
+\begin{theorem}[Linear linked lemmas]\label{thm:linear}
+Let $L$ be a linked lemma, with conclusions $S_1,\dots,S_n$, of a linked cut of a linear closed derivation $T$.
+\begin{enumerate}
+\item The graph of $L$ is a tree. So $n-1=\sum_s(k_s-1)$, summed over the open instances of $L$.
+\item $S_1\mid\dots\mid S_n$ has a derivation without weakening of components, which has one rule for each ordinary rule of $L$ and one for each instance of $L$. The only contractions of components are $k_s-1$ for each instance $s$ whose bottom is in $L$.
+\item Conversely, if a hypersequent is derivable without weakening and contraction of components, its components are the conclusions of a linked lemma without bottoms of a linear closed derivation.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) As $T$ is linear, each role of an open instance $s$ occurs in the label of exactly one conclusion, and different conclusions joined to $s$ are above different premises of its bottom. Suppose that the graph has a cycle. The bottoms of its instances are nodes of the trunk. Choose an instance $s$ of the cycle such that no bottom of another one is below that of $s$. Let $x\neq x'$ be the neighbours of $s$ in the cycle, and let $x'$ be above the $j$-th premise of the bottom of $s$. Follow the cycle from $x'$ away from $s$. The bottom of the next instance is below $x'$, so it is comparable with the bottom of $s$, and by the choice of $s$ it is above it, hence above the $j$-th premise. So all conclusions joined to this instance are above the $j$-th premise too. In this way we get to $x$, which is above another premise, a contradiction. Now use \cref{prop:count}(2) with $d_s=k_s$.
+
+(2) By induction on the number of nodes of $L$. The set of nodes of $L$ is itself a linked cut, so (1) applies to it, and to what remains when lowest nodes are taken away as follows.
+
+\emph{A root $r$ of $L$ is an ordinary rule.} Take $r$ away. We claim that the trees above the different premises of $r$ are in different linked lemmas of the rest. Otherwise there is a path in the graph of the rest from the root of one of them to the root of another one. Take a shortest path of this kind. If it has only one instance in it, this instance has tops in two trees above $r$, which are of different roles by linearity, but the tree of $r$ has tops of an open instance of one role only. If it is longer, it becomes a cycle in the graph of $L$ when the premises of $r$ are replaced by $r$, against (1). Since $L$ is connected, every linked lemma of the rest contains one of these trees. So the induction hypothesis gives one hypersequent for each premise of $r$, and we apply $r$ to them.
+
+\emph{A root of $L$ is the bottom of an instance $s$.} Take it away. What remains is connected, since the tree above each premise contains a top of $s$. In the hypersequent for it, the conclusion of the bottom occurs $k_s$ times instead of once. Contract.
+
+\emph{All roots are tops.} They belong to open instances. We claim that there is an instance $s$ all of whose tops are roots. Start with an instance $s_0$ one of whose tops is a root. If one of its tops is not a root, it is above a root $x_1$, which is a top of an instance $s_1\ne s_0$. If a top of $s_1$ is not a root, it is above a root $x_2$, which is a top of some $s_2\neq s_1$, and $x_2\neq x_1$, since a tree has only one top of $s_1$. And so on. The sequence $s_0,x_1,s_1,x_2,\dots$ is a path in a finite tree which never turns back, so it ends. Now take away the tops of $s$. Again the trees above all premises of these tops are in different linked lemmas of the rest, and each linked lemma of the rest contains one of them. For take a shortest path between two of them. If they are above the same top, argue as for ordinary rules. If they are above different tops $t,t'$, the path becomes one from $t$ to $t'$ in the graph of $L$ that does not contain $s$, and with $s$ it is a cycle. So the induction hypothesis gives one hypersequent for each premise, and we apply the hypersequent rule of the system.
+
+(3) Read the derivation from the leaves. Each ordinary rule adds a node, and each rule of a system with $k$ roles adds a new instance with one top of each role. The premises of a rule come from different derivations, with different instances. So we get a linked derivation $L$ without holes and bottoms whose roots are the components, and its graph is a tree. Below each root $S_j$ derive $\seq\bigvee_i\widehat S_i$ with ordinary rules. We add the bottoms by induction on the number of instances. If there is an instance $s$, take it out of the graph. The graph falls into one part for each role of $s$, and each other instance has all its tops in one part. By induction, bottoms can be added to each part, such that it has one root, with the sequent $\seq\bigvee_i\widehat S_i$. Then add the bottom of $s$. The result is closed and linear, and $L$ is a linked lemma of it.
+\end{proof}
+
+So the hypersequents that need neither weakening nor contraction of components are the linked lemmas in which no instance is closed and nothing is repeated. In (2) nothing is copied, in contrast to \cref{rem:contraction}. Contraction of components is needed to close an instance, and it can be needed when tops are repeated. Cut elimination does repeat them.
+
+\begin{proposition}[Cut elimination needs contraction of components]\label{prop:ecneeded}
+Let $p,q$ be atoms and $C=(p\to q)\land(p\to q)$. In the calculus for $\com$, with the conventions of this subsection, the hypersequent ${\seq C}\mid{q\seq p}$ has a derivation with Cut that uses neither weakening nor contraction of components. It has no derivation without Cut and without contraction of components, even if weakening is allowed.
+\end{proposition}
+\begin{proof}
+With one application of $\com$ to $q\seq q$ and $p\seq p$, and the right rule for $\to$, derive ${\seq p\to q}\mid{q\seq p}$. A Cut with $p\to q\seq C$ gives ${\seq C}\mid{q\seq p}$.
+
+Suppose there is a derivation without Cut and contraction. By \cref{lem:ew} a nonempty part of the hypersequent has one without weakening too. A sequent that is derivable alone holds in classical logic, and neither $\seq C$ nor $q\seq p$ does. So the part is all of ${\seq C}\mid{q\seq p}$. Go up from the end through weakenings and contractions inside the components. This leads to $\seq C$ and a sequent $\Gamma\seq p$, where $\Gamma$ contains at most the formula $q$. The next rule is the right rule for $\land$ or $\com$, as no other rule has such a conclusion. In the first case only one of the two premises contains the component $\Gamma\seq p$, and the other one is $\seq p\to q$ alone. In the second case, by \cref{prop:count}(1), both premises have one component, and one of them is $\Gamma'\seq p$, where $\Gamma'$ contains at most $q$. But neither $\seq p\to q$ nor $q\seq p$ holds in classical logic.
+\end{proof}
+
+With contraction it is easy: derive ${\seq p\to q}\mid{q\seq p}$ twice, apply the right rule for $\land$ to get ${\seq C}\mid{q\seq p}\mid{q\seq p}$, and contract. The proposition depends on the convention that the premises of a rule have their own side hypersequents. If they share one, as is often assumed, the right rule for $\land$ gives ${\seq C}\mid{q\seq p}$ at once, and the contraction is hidden in this rule. In terms of linked lemmas, the lemma $\seq p\to q$ is used twice. If it is copied, what is linked to it is copied as well, and contraction of components identifies the copies again. So linear linked lemmas without bottoms are closed under linked cuts, but no Cut elimination procedure can keep both this property and the conclusions.
+
+\section{Sizes and orders}\label{sec:sizes}
+
+\subsection{How much a derivation grows}\label{sec:growth}
+
+The proof of \cref{thm:cutelim} is syntactic, so we can follow the size of derivations. Let $|\mathcal D|$ be the size and $h(\mathcal D)$ the height of a derivation $\mathcal D$ as in \cref{def:hyper}. Axioms are counted, so an axiom has height $1$.
+
+Let $\mathcal D$ and $\mathcal E$ be derivations of $H\mid\Theta\seq A$ and of $H\mid A,\Theta\seq C$, in which all Cut formulas have fewer connectives than $A$. Follow the occurrences of $A$ upwards. A \emph{source} is a rule in $\mathcal D$ which introduces such an occurrence on the right (or an axiom, if $A$ is an atom). A \emph{use} is a left rule in $\mathcal E$ which introduces such an occurrence on the left. In the proof of \cref{lem:cutadm}, replace the appeals to the induction hypothesis for the parts of $A$ by Cuts. This gives a derivation $R(\mathcal D,\mathcal E)$ of $H\mid\Theta\seq C$, with Cuts only on formulas with fewer connectives than $A$: \emph{at each source a copy of $\mathcal E$ is inserted, and at each use in this copy the premises of the source are inserted.} So the premises of the source are a lemma that is used once for each use of $A$, in the sense of \cref{sec:sharing}, and copying it causes the growth. (There we do not treat derivations of hypersequents, so this is only an analogy.)
+
+\begin{theorem}[Growth of one Cut]\label{thm:growth}
+Let $a$ be the number of uses in $\mathcal E$. For a rule $x$ of $\mathcal D$ let $q(x)$ be the number of sources strictly below $x$. Then
+\begin{equation}\label{eq:cutpoly}
+  |R(\mathcal D,\mathcal E)|\;\le\;\sum_{x\text{ not a source}}a^{q(x)}\;+\;\bigl(|\mathcal E|+a\bigr)\sum_{x\text{ a source}}a^{q(x)} .
+\end{equation}
+If no path of $\mathcal D$ contains more than $Q\ge1$ sources, then $|R(\mathcal D,\mathcal E)|\le 2\,|\mathcal D|\,|\mathcal E|^Q$. Moreover, \mech{} $h(R(\mathcal D,\mathcal E))\le 2\,h(\mathcal D)\,h(\mathcal E)$.
+\end{theorem}
+\begin{proof}
+Consider first the inserted copy of $\mathcal E$. At each use, the left rule is replaced by at most two Cuts, and the derivations of the premises of the source, of total size $y$, are added. So the copy has at most $|\mathcal E|+a(1+y)$ rules. Now go through $\mathcal D$ from the leaves. A rule which is not a source is kept, and adds $1$ to the sizes for its premises. A source with total size $y$ for its premises becomes a derivation of size at most $|\mathcal E|+a+ay$. So what lies above a source is multiplied by $a$, and the size for $\mathcal D$ is at most the sum in the claim. Each summand is at most $|\mathcal E|^Q$ if $x$ is not a source, and at most $2|\mathcal E|\cdot|\mathcal E|^{Q-1}$ if it is.
+
+For the height, a path in the copy of $\mathcal E$ either stays in it, and has length at most $2h(\mathcal E)$, or it leaves it at a use for a premise of the source. So a source adds at most $2h(\mathcal E)$ to the height for its premises. Any other rule adds $1$. A path of $\mathcal D$ has at most $h(\mathcal D)$ rules.
+\end{proof}
+
+For given $\mathcal D$, the right side of \eqref{eq:cutpoly} is a polynomial in $a$ and $|\mathcal E|$. Its degree in $a$ is at most the greatest number of sources on a path. Two sources on one path belong to different components. Both are followed only if these components, or components below them, are contracted later. So without contraction of followed components $Q=1$, and one Cut leads at most to twice the product of the sizes. Higher degrees occur only with contraction.
+
+These polynomials come from the grafting of derivations. Allow $\mathcal D$ to have holes $1,\dots,m$. In the sequents of each hole we mark the occurrences of $A$ which are followed, and in a derivation put into the hole we follow the same occurrences, upwards from its conclusion. Let $y_j$ be the size of what will be put into the hole $j$. Let $\varphi_\mathcal D(y_1,\dots,y_m)$ be the bound for $R(\mathcal D,\mathcal E)$ computed as in the proof.
+
+\begin{proposition}[Grafting becomes substitution]\label{prop:affine}
+$\varphi_\mathcal D$ is a polynomial of degree at most one in the $y_j$, and the coefficient of $y_j$ is $a^{q(j)}$, with $q(j)$ the number of sources below the hole $j$. If $\mathcal D_1,\dots,\mathcal D_m$ are grafted into the holes of $\mathcal D$, with the marks of these holes, then
+\[
+  \varphi_{\mathcal D(\mathcal D_1,\dots,\mathcal D_m)}=\varphi_\mathcal D(\varphi_{D_1},\dots,\varphi_{D_m}).
+\]
+For derivations $\mathcal D$ with one hole write $\varphi_\mathcal D(y)=u(\mathcal D)+v(\mathcal D)\,y$. Then $v(\mathcal D(\mathcal D'))=v(\mathcal D)\,v(\mathcal D')$ and $u(\mathcal D(\mathcal D'))=u(\mathcal D)+v(\mathcal D)\,u(\mathcal D')$.
+\end{proposition}
+\begin{proof}
+Let $\varphi_\mathcal D$ be computed from the leaves. A hole gives $y_j$, a source gives $y\mapsto|\mathcal E|+a+ay$, and every other rule gives $y\mapsto1+y$, where $y$ is the sum for the premises. So $\varphi_\mathcal D$ is a composition of these maps, and grafting composes them further. The rest follows by comparing coefficients.
+\end{proof}
+
+The last formulas are the coproduct $\Delta v=v\otimes v$, $\Delta u=u\otimes1+v\otimes u$ of the coordinates on maps $y\mapsto u+vy$, whose product is substitution. The Fa\`a di Bruno coproduct arises in the same way from the substitution of power series, and we shall meet it in \cref{sec:sharing}. Here we have only a bialgebra, since $v$ can be $0$. So also in the Cut step, a division of $\mathcal D$ into a lower and an upper part determines the size of the result from the sizes for the two parts.
+
+For all Cuts together the growth is much faster. Put $\mathrm{tw}_0(x)=x$ and $\mathrm{tw}_{r+1}(x)=\mathrm{tw}_r\bigl(2^{2^x}\bigr)$.
+
+\begin{theorem}[A bound for Cut elimination]\label{thm:bound}
+\begin{enumerate}
+\item \mech{} If a hypersequent has a derivation of height $h$, in which each Cut formula has fewer than $r$ connectives, it has a derivation without Cut of height at most $\mathrm{tw}_r(h)$.
+\item Let a complete piece have $n$ instances of systems with at most $k$ roles, derivations of height at most $h$, and Cut formulas with fewer than $r$ connectives. Then the derivations in \cref{thm:cutelim} can be chosen with height at most $\mathrm{tw}_r(k^nh)$. The same holds in \cref{thm:interface}, if the trees of the linked lemma $L$ satisfy these conditions, where $n$ counts all instances in $L$, including the open ones.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Remove the Cuts whose formulas have $r-1$ connectives, uppermost ones first. We claim that a derivation of height $h$ becomes one of height $h'$ with $2h'\le2^{2^{h-1}}$. For $h=1$ this holds. Let it hold for $h$. After a rule which is not such a Cut, $2h'\le 2^{2^{h-1}}+2\le 2^{2^h}$. After such a Cut, $2h'\le(2h_1')(2h_2')\le\bigl(2^{2^{h-1}}\bigr)^2=2^{2^h}$ by \cref{thm:growth}. In particular $h'\le2^{2^h}$. Repeat this $r$ times.
+
+(2) To discharge one instance, at most $k$ derivations are interleaved, so by \cref{thm:interleave}(1) the height is multiplied by at most $k$. This also holds for hypersequent derivations. After $n$ instances it is at most $k^nh$. Now use (1). When the result is read as a complete piece, each rule of a derivation comes from one rule of the hypersequent derivation, so heights do not grow. To remove instances which are not used does not change the derivations. For \cref{thm:interface} this is done for each $f$ separately, and the heights do not depend on the number of the functions $f$. The number of new instances does depend on it, and can be exponential in the number of choices $\sigma$.
+\end{proof}
+
+If all rules have at most $b\ge2$ premises, a derivation of height $h$ has at most $b^{h}$ rules, so there is a similar bound for sizes. A tower of exponentials whose height depends on $r$ is usual for Cut elimination, and we do not claim that this one is optimal. The proof uses only heights. The shuffles in \cref{thm:isshuffle} and the polynomials in \cref{thm:growth,prop:affine} describe the single stages more precisely, but we have not found a way to use them for a better bound.
+
+\begin{remark}[A bound that does not depend on the derivation]\label{rem:simple}
+The tower in (2) bounds the result of the procedure. If we only ask for the existence of a complete piece without Cut, there is a much better bound. Let $f$ be the number of subformulas of $G$, including $\bot$. For a fixed choice of roles, a derivation as in \cref{thm:cutelim} contains only sequents of such formulas, and there are at most $f\cdot2^f$ of them if we do not count how often a formula occurs on the left. If one occurs twice on a path, the part in between can be left out. So height $f\cdot2^f$ is always enough. Parameters, too, matter only as sets of formulas, and two instances of a system with the same parameters can be identified. So for finitely many systems only finitely many pieces have to be tried, and derivability is decidable.
+\end{remark}
+
+\subsection{Entangled instances}
+
+Ciabattoni and Genco \cite{CiabattoniGenco18} translate a derivation after bringing it into a form in which (i) no two tops of an instance are on one path, and (ii) no two instances are entangled. Here $s\neq t$ are \emph{entangled} if a top of $s$ is above a top of $t$ and a top of $t$ is above a top of $s$. Both conditions can be read from a convolution. Here we need the ordinary cuts, which may separate the tops of an instance.
+
+Let $T$ be a derivation, with its nodes distinguished. Let $\mathcal C_T$ be the Connes--Kreimer algebra of polynomials in the trees that arise from $T$ by ordinary cuts. For a set $A$ of nodes let $p_A$ be the algebra map from $\mathcal C_T$ to itself with $p_A(U)=U$ if the root of the tree $U$ is in $A$, and $p_A(U)=0$ otherwise. We use the convolution of such maps (\cref{sec:cuts}).
+
+\begin{proposition}\label{prop:entangled}
+Let $A$ and $B$ be disjoint sets of nodes. Then $p_A*p_B=p_{A\cup B}$ iff no node of $A$ is above a node of $B$. So, writing $p_s$ for $p_A$ with $A$ the set of tops of $s$, and similarly $p_{s\cup t}$,
+\begin{enumerate}
+\item condition \textup{(i)} holds iff $p_{\{x\}}*p_{\{y\}}=p_{\{y\}}*p_{\{x\}}$ for all tops $x\ne y$ of the same instance;
+\item condition \textup{(ii)} holds iff for all instances $s\neq t$ at least one of $p_s*p_t$ and $p_t*p_s$ is $p_{s\cup t}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+All maps are algebra maps, as the product is commutative, so we compare them on a tree $U$ with root $r$. If all of $U$ is cut off, we get $U$ if $r\in A$. Otherwise the trunk has the root $r$, and the term is $0$ unless $r\in B$. So $p_A*p_B-p_{A\cup B}$ is $0$ on $U$ if $r\notin B$. If $r\in B$, it is the sum of the products of $\up UD$ and $\trunk UD$ over the ordinary cuts $D\neq\emptyset,U$ for which all roots of $\up UD$ are in $A$. Nothing cancels in this sum. If $x\in A$ is above $y\in B$, the tree above and with $y$, cut at $x$, gives such a term. For (1), if $x$ is above $y$, then only $p_{\{y\}}*p_{\{x\}}$ is $p_{\{x,y\}}$.
+\end{proof}
+
+Linked cuts see the same from the other side. If $s$ and $t$ are entangled, their tops are in one step, so no linked cut separates $s$ from $t$. The results of this paper do not need the two conditions.
+
+\section{Using a linked lemma more than once}\label{sec:sharing}
+
+In \cref{sec:cuts} each tree that is cut off is counted separately. A lemma is most useful if it is proved once and used several times. The trunk must then record which holes belong to the same use of a lemma, and which uses belong to the same lemma.
+
+A \emph{linked sequent} $X$ is a finite ordered list of sequents with labels, connected through the instances in the labels. These instances are only names in $X$, and we call them its \emph{open instances}. The labelled conclusions of a linked lemma form a linked sequent. A single sequent without label is one too.
+
+In this section every rule has a premise. So axioms are not rules, but may be taken as hypotheses, and we leave out systems which have a role without premises.
+
+\begin{definition}[Proof from hypotheses]\label{def:proof}
+Let $Y_1,\dots,Y_l$ and $X_1,\dots,X_m$ be linked sequents. A \emph{proof} $h$ of $X_1,\dots,X_m$ from the hypotheses $Y_1,\dots,Y_l$ consists of a linked derivation for each $X_i$. Its roots are ordered and have the sequents and labels of $X_i$, and, other than in \cref{def:linked}, a root may also be just a hole. The holes are grouped into \emph{uses} of the hypotheses:
+\begin{enumerate}
+\item a use of $Y_j$ has one hole for each sequent of $Y_j$, in the order from left to right, and a map that gives different names to the open instances of $Y_j$;
+\item different uses have no instance in common;
+\item each hypothesis is used at least once.
+\end{enumerate}
+Proofs are taken up to renaming hypotheses and instances, and permuting $X_1,\dots,X_m$.
+\end{definition}
+
+The last condition excludes weakening for lemmas. If unused lemmas were allowed, every proof could be written as a composition in infinitely many ways, with arbitrary lemmas that are not used, and the coproduct below would be an infinite sum.
+
+Proofs are composed by substitution. If $f$ is a proof from hypotheses $X_1,\dots,X_n$ and $g=(g_1,\dots,g_n)$ a proof of them, then $f[g]$ has a copy of $g_i$ for each use of $X_i$ in $f$. The $j$-th tree of the copy is put into the $j$-th hole of the use. The open instances get the names that the use supplies, and all other instances of the copy get new names. The conditions of \cref{def:linked,def:proof} are preserved.
+
+The product of two proofs is the disjoint union, also of the hypotheses. A proof is \emph{connected} if it is not empty and not a product of two nonempty ones. The \emph{trivial} proofs, in which $X$ is proved by one use of $X$, are identified with $1$.
+
+\begin{definition}[Coproduct with sharing]\label{def:sharing}
+Let $D$ be a linked cut of a proof $h$, that is, of its linked derivations. Its \emph{lemmas} are the connected components of the trees of $D$ together with the holes that are not above a node of $D$. Here two trees or holes are connected if they share an instance or a use. Put
+\[
+  \Delta(h)=\sum_{D}\;\sum_{P}\;g\otimes f ,
+\]
+where $P$ ranges over the partitions of the lemmas of $D$ into blocks of equal lemmas. The proof $g$ has one lemma from each block. The trunk $f$ has one hypothesis for each block, and one use of it for each lemma in the block.
+\end{definition}
+
+Two lemmas are equal if they are the same proof from the same hypotheses, up to names of instances. If a hypothesis $Y$ is used once, it is not shared, and different lemmas contain different hypotheses. So $P$ matters only if $h$ uses a hypothesis more than once.
+
+\begin{theorem}\label{thm:sharing}
+With this product and coproduct, proofs form a commutative Hopf algebra. Let the \emph{size} $m(h)$ be the number of nodes plus the number of uses minus the number of hypotheses. It is additive on products, and
+\begin{equation}\label{eq:growth}
+  m(f[g])=m(f)+m(g)+\sum_i(k_i-1)(\nu_i+a_i-1),
+\end{equation}
+where $X_i$ is used $k_i$ times in $f$, and $g_i$ has $\nu_i$ nodes and $a_i$ uses of hypotheses.
+\end{theorem}
+\begin{proof}
+\emph{The terms of $\Delta(h)$ are the factorisations $h=f[g]$.} Let $D$ and $P$ be given. All tops of an instance are in $D$ together, so $f$ and $g$ are linked derivations as in \cref{lem:pieces}. Two different lemmas share no instance, which is (2) of \cref{def:proof}. The conclusions of a lemma are connected through their labels alone: if a use or an instance joins two of its trees, then some instance has places in both, so its bottom is in neither, by \cref{def:linked}(3). Clearly $f[g]=h$. Conversely a factorisation determines $D$, as the set of nodes that come from $g$, and $P$. It is determined by them, because an isomorphism of proofs preserves the order of roots and premises. So it is the identity on places, and the names are determined by the maps that belong to the uses.
+
+\emph{Coassociativity.} Substitution is associative. By the first part, both ways of applying $\Delta$ twice sum over the triples with $h=f[g[k]]$, up to isomorphism of the linked sequents in between. No such isomorphism other than the identity fixes $f$ or $g$, since every hypothesis is used. So each triple is counted once in both cases.
+
+\emph{Product.} Each lemma contains a use of a hypothesis, because every rule has a premise. So equal lemmas lie in the same factor of a product, and $\Delta$ is multiplicative.
+
+\emph{Size.} The proof $f[g]$ has $\nu_f+\sum k_i\nu_i$ nodes and $\sum k_ia_i$ uses, and $\sum k_i$ is the number of uses in $f$. This gives \eqref{eq:growth}. If $m(h)=0$ there are no nodes, each hypothesis is used once, and $h$ is a product of trivial proofs. As the last sum in \eqref{eq:growth} is not negative, $m(f)$ and $m(g)$ are smaller than $m(h)$ unless $f$ or $g$ is trivial. So the antipode exists by induction.
+\end{proof}
+
+The last sum in \eqref{eq:growth} is the \emph{growth} caused by substituting the lemmas. Read backwards, it is the amount by which $h$ becomes shorter if the lemmas are introduced. Proofs with a repeated hypothesis span a Hopf ideal. In the quotient nothing is shared, and $\Delta$ is the sum over linked cuts alone.
+
+\begin{remark}
+Without instances every linked sequent is a single sequent, and proofs are terms: the rules are operations and the hypotheses are variables. For linked sequents a use must take all sequents of $X$ at once and exactly once. This is why two uses of a lemma do not share open instances. If two copies of a tree are above the bottom of the \emph{same} instance, they are parts of one lemma, which then has a repeated conclusion.
+\end{remark}
+
+\paragraph{The antipode.}
+Steps and layers of a proof $h$ are defined as in \cref{sec:orders}.
+
+\begin{theorem}\label{thm:antipode}
+Let $\omega(h)=t^{m(h)}$, let $S$ be the antipode, and let $h$ be connected and not trivial. Suppose $h$ consists of $k\ge1$ copies of a layer $e$ with one linked sequent as conclusion, from the same hypotheses, each used once in $e$. Then
+\[
+  \omega(S(h))=(-1)^{p+k-1}\,(k-1)!\;t^{\,m(h)-(k-1)(\nu+a-1)},
+\]
+where $e$ has $p\ge0$ steps, $\nu$ nodes and $a$ hypotheses. For all other $h$, $\omega(S(h))=0$.
+\end{theorem}
+\begin{proof}
+Let $\chi$ be the multiplicative function with these values. We show that $\sum\chi(g)\,\omega(f)=0$, summed over the terms of $\Delta(h)$, for $h$ which is not trivial. This determines $\chi=\omega\circ S$. Note that $m(h)-(k-1)(\nu+a-1)=\nu+k-1$ for $k$ copies of $e$, by \eqref{eq:growth}.
+
+\emph{Some hypothesis $Y$ is used $n\ge2$ times.} Fix $D$, and the partition of those lemmas which do not contain $Y$. If $\chi(g)\neq0$ for some $P$, the lemmas that contain $Y$ are $n$ copies of one layer $e$, and they contain all uses of the hypotheses of $e$. Let them be shared in $j$ blocks. The contribution of these blocks is $(-1)^{p+j-1}(j-1)!\,t^{\nu+j-1}$ from $\chi$ and $t^{-j}$ from $\omega(f)$, as $f$ has $j$ hypotheses for them. Let $\genfrac\{\}{0pt}{}{n}{j}$ be the number of partitions of $n$ things into $j$ blocks. The sum over $j$ is $0$, since
+\[
+  \sum_{j}\genfrac\{\}{0pt}{}{n}{j}(-1)^{j-1}(j-1)!=0\qquad\text{for }n\ge2 .
+\]
+
+\emph{Each hypothesis is used once.} Then nothing is shared and there is no growth. Terms with $\chi(g)\neq0$ are those in which all lemmas are layers. So $D$ is a union of steps that are minimal, i.e.\ have no other step above them, and every such union is a linked cut. The term is $(-1)^{r}t^{m(h)}$, with $r$ the number of steps in $D$. As $h$ is not trivial there is a minimal step, and the sum is $\sum_r\binom{q}{r}(-1)^r=0$, with $q\geq1$ the number of minimal steps.
+\end{proof}
+
+So the antipode sees exactly one round of independent steps, copied $k$ times. For these it gives the growth $(k-1)(\nu+a-1)$ of one use of \eqref{eq:growth}. All other proofs cancel. The factor $(-1)^p$ is the M\"obius function of a finite Boolean lattice, and $(-1)^{k-1}(k-1)!$ that of a lattice of partitions: independence and sharing contribute one each. If $t=1$ and nothing is shared, this is the last claim of \cref{thm:rounds}. The factor for sharing is a value of a graph polynomial. Join two copies of $e$ by an edge if they may be identified. This gives the complete graph $K_k$, and $(-1)^{k-1}(k-1)!$ is the linear coefficient of its chromatic polynomial, so that $(k-1)!$ is the value of its Tutte polynomial at $(1,0)$.
+
+\begin{example}\label{ex:shared}
+In \cref{fig:sharing} the lemma $g$ consists of the two tops of an instance of $\com$, from two hypotheses. As a proof of its linked sequent $A\seq B\mid B\seq A$ it is one step, with $p=1$, $\nu=2$ and $a=2$, and $m(g)=2$. The trunk $f$ proves $\Fm\land\Fm$ and uses $g$ twice, with the names $s$ and $s'$ for the open instance. It has $11$ nodes, two uses and one hypothesis, so $m(f)=12$. The proof $f[g]$ has $15$ nodes, four uses and two hypotheses, so $m(f[g])=17=12+2+3$, and the growth is $(k-1)(\nu+a-1)=3$ for $k=2$.
+\end{example}
+
+\begin{figure}[ht]
+\centering\figsharing
+\caption{A linked lemma that is proved once and used twice. Circles are holes, squares are bottoms. Each use takes both conclusions and has its own name for the instance.}
+\label{fig:sharing}
+\end{figure}
+
+\paragraph{The total saving.}
+Let $K(h)$ be the least total size $m(h_1)+\dots+m(h_n)$ of a composition with result $h$. So $m(h)-K(h)$ is the greatest saving that can be reached by introducing lemmas.
+
+\begin{proposition}\label{prop:saving}
+Let $h$ be a proof without instances. Then $m(h)-K(h)=\sum_d(N_d-1)\,a_d$, where $d$ runs over the different subtrees of $h$ that end with a rule, $N_d$ is the number of occurrences of $d$ in $h$, and $a_d$ is the number of premises of its last rule.
+\end{proposition}
+\begin{proof}
+A composition describes $h$ as a graph in which some equal subtrees are drawn once. Its total size is the number of rules drawn, plus the sum of (number of uses $-1$) over all rules and hypotheses drawn, where being a conclusion counts as a use. Identifying two copies of a rule with the same premises saves one rule and $a_d$ uses, and there is one source less, which adds $1$. So it saves $a_d\ge1$. The least size is reached when all equal subtrees are identified, starting from the hypotheses. This takes $N_d-1$ identifications for each $d$, and the resulting graph is a composition of single rules and repeated uses.
+\end{proof}
+
+So the total saving is a sum of terms $(k-1)a$, which are the growths in \cref{thm:antipode} for a single rule, $p=\nu=1$. For example, let $u$ be a rule with two premises, $t_0$ a hypothesis and $t_{n+1}=u(t_n,t_n)$. Then $m(t_n)=2^{n+1}-2$, whereas $K(t_n)=2n$. If the $2^n$ leaves are different hypotheses, height and number of rules are the same and nothing can be saved.
+
+\begin{question}\label{q:linked}
+What is the greatest saving for proofs with links? Equal trees can then be shared only if all trees linked to them are shared as well.
+\end{question}
+
+\section{Related work}\label{sec:related}
+
+Hypersequents and the communication rule are due to Avron \cite{Avron91}, systems of rules to Negri \cite{Negri16}. Ciabattoni and Genco \cite{CiabattoniGenco18} translate derivations with two-level systems into hypersequent derivations and back, and obtain derivations without Cut in this way. So \cref{thm:cutelim,cor:lemmas} are close to known results. We follow the same route, but for a linked lemma inside a derivation, without a normal form, and such that the labels are kept. Cut elimination for hypersequent calculi with such rules is due to Ciabattoni, Galatos and Terui \cite{CiabattoniGalatosTerui08,CiabattoniGalatosTerui17}, by semantic means; for G\"odel logic see \cite{BaazCiabattoniFermuller03,BaazZach00,BaazCiabattoni02}. Ciabattoni, Lang and Ramanayake \cite{CiabattoniLangRamanayake21} keep Cuts and restrict the Cut formulas, compare \cref{thm:interfaces}. We have not compared our bounds with those in the literature.
+
+That a hypersequent is proved by several linked derivations is also the idea of the hyper natural deduction of Beckmann and Preining \cite{BeckmannPreining18}, and earlier of \cite{BaazCiabattoniFermuller01}. To state when a deduction is correct, they remove rules with everything below, where dual communications are removed at the same time. In our terms this gives the factors $\up TD$. They do not consider the part that is removed, and we ask how both parts fit together.
+
+The coproduct on trees is that of Connes and Kreimer \cite{ConnesKreimer98}. Linked cuts are the open sets of a quasi-order, and without labels the coproduct of \cref{sec:cuts} is of the kind studied by Foissy, Malvenuto and Patras \cite{FMP16}. The coproduct of \cref{sec:sharing} belongs to the general theory of bialgebras of factorisations \cite{GKT18}, compare the Fa\`a di Bruno formulas for operads \cite{KockWeber18}. Shortening proofs by introducing Cuts is studied in \cite{HetzlEtAl14}. The relation to calculi for parallel programs is discussed in \cref{sec:channels}.
+
+\clearpage
+\appendix
+\section{What is checked in Lean}\label{app:lean}
+
+The statements marked \mech{} correspond to the following theorems, which use no axioms beyond the standard ones of Lean.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cref{lem:cutcut} & \texttt{allowed\_inside}, \texttt{allowed\_outside}\\
+\cref{lem:labels} & \texttt{pendTwice\_eq\_pend}\\
+\cref{thm:interleave}(2) & \texttt{interleave}, \texttt{ofPiece}, \texttt{toPiece}\\
+\cref{lem:cutadm} & \texttt{cut\_adm}\\
+\cref{thm:cutelim} & \texttt{cut\_elim\_pieces}\\
+\cref{thm:interface} & \texttt{interface\_cut\_elim}\\
+\cref{cor:lemmas} & \texttt{cut\_elim}, \texttt{cut\_elim'}\\
+\cref{prop:open} & \texttt{open\_piece\_no\_cut\_elim\_bottoms}\\
+\cref{lem:cutholes,thm:trunk} & \texttt{cut\_elim\_pieces} with holes, \texttt{trunk\_cut\_elim}\\
+\cref{cor:both} & \texttt{both\_sides}\\
+\cref{thm:factor} & \texttt{factor\_cut\_elim}\\
+\cref{thm:interfaces} & \texttt{interface\_cuts}\\
+\cref{cor:chain} & \texttt{chain\_cut\_elim}, \texttt{chain\_interface\_cuts}\\
+\cref{thm:ch}(2) & \texttt{linked\_cut\_subst}\\
+\cref{thm:schedules} & \texttt{schedule\_value}\\
+\cref{thm:local} & \texttt{communication\_local}\\
+\cref{thm:growth,thm:bound}(1) & \texttt{one\_cut}, \texttt{bound} (heights only)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formalisation works with derivations and complete pieces, not with forests and cuts of forests. The restrictions are:
+\begin{itemize}
+\item A linked lemma is given as a family of derivations for all choices of roles, and a trunk or factor as derivations with holes for one $\rho$. Holes are sequents without labels. A chain is a sequence of such factors, in which the holes of each are conclusions of earlier ones that agree with the choices made so far. That the linked cuts of a derivation lead to such data is proved on paper only, in \cref{lem:roles,thm:sound,prop:cat,thm:elim}.
+\item In \cref{lem:labels} the derivation has no holes, and labels record only instances.
+\item \texttt{interleave} proves derivability in a simpler way than \cref{def:inter}, so it does not support part (1) or \cref{thm:isshuffle}. \texttt{toPiece} is for derivations without Cut.
+\item The theorems bound the parameters of the instances. That all other formulas are then subformulas is not included.
+\item \texttt{cut\_elim} comes from an earlier semantic proof. \texttt{both\_sides} asks for the condition on the Cuts for all holes together.
+\item \cref{cor:chain} is checked for chains in which all factors are treated by \cref{thm:factor}, and for chains in which all are treated by \cref{thm:interfaces}, not for mixed ones.
+\item For \cref{thm:ch,thm:schedules,thm:local} derivations carry named instances, tops, bottoms and holes. The theorems are stated for one $\sigma$ and a trunk with one root. That the holes are the ones of a linked cut is not included.
+\item \texttt{one\_cut} and \texttt{bound} state that there is a derivation of the given height.
+\end{itemize}
+The Lean proofs use classical logic for finite choices, so they do not yield programs directly. All other statements are proved on paper only, among them \cref{thm:hopf,thm:forced,prop:roleder,thm:rounds,thm:linear,thm:sharing}. The numbers in \cref{ex:lattice} were computed in Lean, and \cref{thm:isshuffle,prop:leaves,thm:sharing,thm:antipode} were tested on small examples, and the truth values in the proof of \cref{thm:forced} on random skeletons.
+
+\begin{thebibliography}{99}
+\bibitem{ABS06} M. Aguiar, N. Bergeron, F. Sottile. Combinatorial Hopf algebras and generalized Dehn--Sommerville relations. \emph{Compositio Mathematica} 142 (2006), 1--30. arXiv:math/0310016.
+\bibitem{AschieriCiabattoniGenco17} F. Aschieri, A. Ciabattoni, F. A. Genco. G\"odel logic: from natural deduction to parallel computation. \emph{LICS} 2017. arXiv:1607.05120.
+\bibitem{AschieriCiabattoniGenco20} F. Aschieri, A. Ciabattoni, F. A. Genco. On the concurrent computational content of intermediate logics. \emph{Theoretical Computer Science} 813 (2020), 375--409.
+\bibitem{Avron91} A. Avron. Hypersequents, logical consequence and intermediate logics for concurrency. \emph{Annals of Mathematics and Artificial Intelligence} 4 (1991), 225--248.
+\bibitem{Avron96} A. Avron. The method of hypersequents in the proof theory of propositional non-classical logics. In W. Hodges et al. (eds.), \emph{Logic: From Foundations to Applications}, Oxford University Press, 1996, 1--32.
+\bibitem{BaazCiabattoni02} M. Baaz, A. Ciabattoni. A Sch\"utte--Tait style cut-elimination proof for first-order G\"odel logic. \emph{TABLEAUX} 2002, LNCS 2381, 24--38.
+\bibitem{BaazCiabattoniFermuller01} M. Baaz, A. Ciabattoni, C. G. Ferm\"uller. A natural deduction system for intuitionistic fuzzy logic. In \emph{Lectures on Soft Computing and Fuzzy Logic}, Physica-Verlag, 2001, 1--18.
+\bibitem{BaazCiabattoniFermuller03} M. Baaz, A. Ciabattoni, C. G. Ferm\"uller. Hypersequent calculi for G\"odel logics---a survey. \emph{Journal of Logic and Computation} 13 (2003), 835--861.
+\bibitem{BaazZach00} M. Baaz, R. Zach. Hypersequents and the proof theory of intuitionistic fuzzy logic. \emph{CSL} 2000, LNCS 1862, 187--201. arXiv:math/0005183.
+\bibitem{BeckmannBuss11} A. Beckmann, S. R. Buss. Corrected upper bounds for free-cut elimination. \emph{Theoretical Computer Science} 412 (2011), 5433--5445.
+\bibitem{BeckmannPreining18} A. Beckmann, N. Preining. Hyper natural deduction for G\"odel logic---a natural deduction system for parallel reasoning. \emph{Journal of Logic and Computation} 28 (2018), 1125--1187.
+\bibitem{CiabattoniGalatosTerui08} A. Ciabattoni, N. Galatos, K. Terui. From axioms to analytic rules in nonclassical logics. \emph{LICS} 2008, 229--240.
+\bibitem{CiabattoniGalatosTerui17} A. Ciabattoni, N. Galatos, K. Terui. Algebraic proof theory: hypersequents and hypercompletions. \emph{Annals of Pure and Applied Logic} 168 (2017), 693--737.
+\bibitem{CiabattoniGenco18} A. Ciabattoni, F. A. Genco. Hypersequents and systems of rules: embeddings and applications. \emph{ACM Transactions on Computational Logic} 19 (2018). arXiv:1805.04852.
+\bibitem{CiabattoniLangRamanayake21} A. Ciabattoni, T. Lang, R. Ramanayake. Bounded-analytic sequent calculi and embeddings for hypersequent logics. \emph{Journal of Symbolic Logic} 86 (2021), 635--668.
+\bibitem{ConnesKreimer98} A. Connes, D. Kreimer. Hopf algebras, renormalization and noncommutative geometry. \emph{Communications in Mathematical Physics} 199 (1998), 203--242.
+\bibitem{FMP16} L. Foissy, C. Malvenuto, F. Patras. Infinitesimal and $B_\infty$-algebras, finite spaces, and quasi-symmetric functions. \emph{Journal of Pure and Applied Algebra} 220 (2016), 2434--2458. arXiv:1403.7488.
+\bibitem{Foissy19} L. Foissy. Commutative and non-commutative bialgebras of quasi-posets and applications to Ehrhart polynomials. \emph{Advances in Pure and Applied Mathematics} 10 (2019), 27--63. arXiv:1605.08310.
+\bibitem{GKT18} I. G\'alvez-Carrillo, J. Kock, A. Tonks. Decomposition spaces, incidence algebras and M\"obius inversion I: basic theory. \emph{Advances in Mathematics} 331 (2018), 952--1015. arXiv:1512.07573.
+\bibitem{GrossmanLarson89} R. Grossman, R. G. Larson. Hopf-algebraic structure of families of trees. \emph{Journal of Algebra} 126 (1989), 184--210.
+\bibitem{HetzlEtAl14} S. Hetzl, A. Leitsch, G. Reis, D. Weller. Algorithmic introduction of quantified cuts. \emph{Theoretical Computer Science} 549 (2014), 1--16. arXiv:1401.4330.
+\bibitem{Hoffman03} M. E. Hoffman. Combinatorics of rooted trees and Hopf algebras. \emph{Transactions of the American Mathematical Society} 355 (2003), 3795--3811. arXiv:math/0201253.
+\bibitem{KockWeber18} J. Kock, M. Weber. Fa\`a di Bruno for operads and internal algebras. \emph{Journal of the London Mathematical Society} 99 (2019), 919--944. arXiv:1609.03276.
+\bibitem{ChagrovZakharyaschev97} A. Chagrov, M. Zakharyaschev. \emph{Modal Logic}. Oxford University Press, 1997.
+\bibitem{KokkeMontesiPeressotti19} W. Kokke, F. Montesi, M. Peressotti. Better late than never: a fully-abstract semantics for classical processes. \emph{Proceedings of the ACM on Programming Languages} 3 (POPL), 2019, article 24. arXiv:1811.02209.
+\bibitem{NegriVonPlato98} S. Negri, J. von Plato. Cut elimination in the presence of axioms. \emph{Bulletin of Symbolic Logic} 4 (1998), 418--435.
+\bibitem{Negri16} S. Negri. Proof analysis beyond geometric theories: from rule systems to systems of rules. \emph{Journal of Logic and Computation} 26 (2016), 513--537.
+\bibitem{Prawitz71} D. Prawitz. Ideas and results in proof theory. In J. E. Fenstad (ed.), \emph{Proceedings of the Second Scandinavian Logic Symposium}, North-Holland, 1971, 235--307.
+\bibitem{Stanley70} R. P. Stanley. A chromatic-like polynomial for ordered sets. \emph{Proc. Second Chapel Hill Conference on Combinatorial Mathematics and its Applications}, 1970, 421--427.
+\bibitem{ThomsonP17} G. Thomson. Concurrent dissection in the bialgebra of finite orders. Manuscript, 2026.
+\end{thebibliography}
+
+\end{document}

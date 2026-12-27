@@ -1,0 +1,191 @@
+% Figures for main.tex. \Fm abbreviates (A->B) v (B->A).
+\newcommand{\Fm}{F}
+\tikzset{
+  sq/.style={font=\small, inner sep=1.6pt},
+  inf/.style={line width=.5pt},
+  lnk/.style={line width=1.1pt, draw=red!70!black, densely dotted},
+  cutl/.style={line width=.9pt, draw=blue!60!black, dashed},
+  lem/.style={fill=blue!9, rounded corners=3pt},
+  bad/.style={fill=red!11, rounded corners=3pt},
+  lb/.style={font=\scriptsize, inner sep=1pt},
+  hole/.style={draw=blue!60!black, dashed, rounded corners=2pt, font=\small, inner sep=2pt},
+  pt/.style={circle, fill=black, inner sep=1.3pt},
+  hp/.style={circle, draw=blue!60!black, fill=white, line width=.8pt, inner sep=1.7pt},
+  btm/.style={rectangle, fill=red!70!black, inner sep=2pt},
+}
+% a branch of the running example: x-position, name prefix, axiom, conclusion of the top, implication, top name
+\newcommand{\brtop}[5]{%
+  \node[sq] (#2ax) at (#1,3.2) {$#3$};
+  \draw[inf] (#1-.55,3.47)--(#1+.55,3.47);
+  \node[sq] (#2t) at (#1,2.4) {$#4$};
+  \draw[inf] (#1-.6,2.8)--(#1+.6,2.8) node[lb,right] (#2s) {$#5$}; \coordinate (#2w) at (#1-.66,2.8);}
+\newcommand{\brlow}[3]{%
+  \node[sq] (#2i) at (#1,1.6) {$#3$};
+  \draw[inf] (#1-.7,2.0)--(#1+.7,2.0);
+  \node[sq] (#2f) at (#1,.8) {$\seq\Fm$};
+  \draw[inf] (#1-.7,1.2)--(#1+.7,1.2);}
+\newcommand{\brroot}{%
+  \node[sq] (root) at (0,0) {$\seq\Fm$};
+  \draw[inf] (-2.0,.4)--(2.0,.4) node[lb,right] {$s$};}
+
+% ---------------------------------------------------------------- two cuts
+\newcommand{\figtwocuts}{%
+\begin{tikzpicture}
+\begin{scope}
+  \fill[bad] (-2.2,2.12) rectangle (-.42,3.68);
+  \brtop{-1.35}{l}{B\seq B}{A\seq B}{s_1}\brlow{-1.35}{l}{\seq A\to B}
+  \brtop{1.35}{r}{A\seq A}{B\seq A}{s_2}\brlow{1.35}{r}{\seq B\to A}\brroot
+  \draw[lnk] (ls.east)--(rw);
+  \draw[cutl] (-2.35,2.1)--(-.3,2.1);
+  \node[font=\small] at (0,-.65) {(a) an ordinary cut};
+  \node[font=\small, text=red!70!black] at (0,-1.15) {lemma: $A\seq B$, not valid};
+\end{scope}
+\begin{scope}[xshift=7.4cm]
+  \fill[lem] (-2.2,2.12) rectangle (2.3,3.68);
+  \brtop{-1.35}{l}{B\seq B}{A\seq B}{s_1}\brlow{-1.35}{l}{\seq A\to B}
+  \brtop{1.35}{r}{A\seq A}{B\seq A}{s_2}\brlow{1.35}{r}{\seq B\to A}\brroot
+  \draw[lnk] (ls.east)--(rw);
+  \draw[cutl] (-2.35,2.1)--(2.45,2.1);
+  \node[font=\small] at (0,-.65) {(b) a linked cut};
+  \node[font=\small, text=blue!60!black] at (0,-1.15) {linked lemma: $A\seq B\mid B\seq A$};
+\end{scope}
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- lemma (x) trunk, grafting
+\newcommand{\figgraft}{%
+\begin{tikzpicture}
+\begin{scope}[yshift=1.0cm]
+  \fill[lem] (-2.2,2.12) rectangle (2.3,3.68);
+  \brtop{-1.35}{l}{B\seq B}{A\seq B}{s_1}
+  \brtop{1.35}{r}{A\seq A}{B\seq A}{s_2}
+  \draw[lnk] (ls.east)--(rw);
+  \node[font=\small, anchor=west] at (2.7,2.9) {linked lemma $\up TD$};
+\end{scope}
+\node[hole] (hl) at (-1.35,2.4) {$A\seq B$};
+\node[hole] (hr) at (1.35,2.4) {$B\seq A$};
+\node[lb, anchor=east, text=blue!60!black] at (hl.west) {$(s,1)$\,};
+\node[lb, anchor=west, text=blue!60!black] at (hr.east) {\,$(s,2)$};
+\draw[->, blue!60!black] (lt.south)--(hl.north);
+\draw[->, blue!60!black] (rt.south)--(hr.north);
+\brlow{-1.35}{l}{\seq A\to B}\brlow{1.35}{r}{\seq B\to A}\brroot
+\node[font=\small, anchor=west] at (2.7,1.2) {trunk $\trunk TD$};
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- all linked cuts of the example
+\newcommand{\figlattice}{%
+\begin{tikzpicture}[x=1.62cm, y=.62cm, nd/.style={font=\footnotesize, inner sep=2pt, fill=white}]
+\foreach \i/\j/\t in {0/0/1, 1/0/{B\seq B}, 0/1/{A\seq A}, 1/1/{B\seq B\;\cdot\;A\seq A}}
+  \node[nd] (n\i\j) at ({\j-\i},{\i+\j}) {$\t$};
+\foreach \i/\a in {2/{A\seq B},3/{\seq A\to B},4/{\seq\Fm}}
+  \foreach \j/\b in {2/{B\seq A},3/{\seq B\to A},4/{\seq\Fm}}
+    \node[nd] (n\i\j) at ({\j-\i},{\i+\j+.3}) {$\a\;\mid\;{}\b$};
+\node[nd] (top) at (0,9.6) {$\seq\Fm$};
+\foreach \a/\b in {00/10,00/01,10/11,01/11,22/32,22/23,32/42,32/33,23/33,23/24,42/43,33/43,33/34,24/34,43/44,34/44}
+  \draw (n\a)--(n\b);
+\draw[line width=1.1pt, draw=red!70!black] (n11)--(n22) node[lb, midway, right=2pt, text=red!70!black] {both tops of $s$};
+\draw (n44)--(top) node[lb, midway, right=2pt] {bottom of $s$};
+\draw[decorate, decoration={brace, amplitude=4pt}] (-2.75,-.2)--(-2.75,2.2) node[midway, left=6pt, font=\small, align=right] {``and'':\\ two lemmas};
+\draw[decorate, decoration={brace, amplitude=4pt}] (-3.05,4.1)--(-3.05,8.5) node[midway, left=6pt, font=\small, align=right] {``or'':\\ one linked\\ lemma};
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- choices of roles
+\newcommand{\rolepic}[3]{% colours of left part, right part; caption
+  \node[btm] (b) at (0,0) {}; \node[lb] at (.28,-.2) {$s$};
+  \node[pt, draw=#1, fill=#1] (o1) at (-1.1,.8) {};
+  \node[pt, draw=#1, fill=#1] (a) at (-1.1,1.5) {};
+  \node[hp, draw=#1] (p) at (-1.75,2.3) {}; \node[hp, draw=#1] (q) at (-.45,2.3) {};
+  \node[pt, draw=#2, fill=#2] (o2) at (1.1,.8) {};
+  \node[hp, draw=#2] (r) at (1.1,2.3) {};
+  \draw[line width=.9pt, #1] (b)--(o1)--(a)--(p) (a)--(q);
+  \draw[line width=.9pt, #2] (b)--(o2)--(r);
+  \draw[line width=.9pt] (b)--(0,-.55);
+  \node[lb, above=2pt, text=#1] at (p.north) {$\seq P$}; \node[lb, above=2pt, text=#1] at (q.north) {$\seq Q$};
+  \node[lb, above=2pt, text=#2] at (r.north) {$\seq R$};
+  \node[lb, above=11pt, text=#1] at (p.north) {$(s,1)$}; \node[lb, above=11pt, text=#1] at (q.north) {$(s,1)$};
+  \node[lb, above=11pt, text=#2] at (r.north) {$(s,2)$};
+  \node[font=\small] at (0,-.95) {#3};}
+\newcommand{\figroles}{%
+\begin{tikzpicture}
+\begin{scope}\rolepic{blue!60!black}{black!28}{$\sigma(s)=1$: needs $P$ and $Q$}\end{scope}
+\begin{scope}[xshift=6.6cm]\rolepic{black!28}{blue!60!black}{$\sigma(s)=2$: needs $R$}\end{scope}
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- one lemma, two uses
+\newcommand{\twotrees}[2]{% position; name
+  \begin{scope}[shift={#1}]
+  \fill[lem] (-1.0,-.2) rectangle (1.0,1.12);
+  \node[hp] (#2y1) at (-.55,.85) {}; \node[hp] (#2y2) at (.55,.85) {};
+  \node[pt] (#2t1) at (-.55,.1) {}; \node[pt] (#2t2) at (.55,.1) {};
+  \draw (#2y1)--(#2t1) (#2y2)--(#2t2); \draw[lnk] (#2t1)--(#2t2);
+  \end{scope}}
+\newcommand{\lowtrunk}[5]{% shift x; name; instance; draw holes?; x of the label
+  \begin{scope}[xshift=#1]
+  \node[btm] (#2b) at (0,.75) {}; \node[lb] at (#5,.95) {$#3$};
+  \foreach \k/\sx in {1/-.55,2/.55}{
+    \node[pt] (#2o\k) at (\sx,1.35) {}; \node[pt] (#2i\k) at (\sx,1.85) {};
+    \draw (#2b)--(#2o\k)--(#2i\k);
+    \ifnum#4=1 \node[hp] (#2h\k) at (\sx,2.45) {}; \draw (#2i\k)--(#2h\k);\fi}
+  \end{scope}}
+\newcommand{\figsharing}{%
+\begin{tikzpicture}
+\begin{scope}
+  \twotrees{(0,3.6)}{g}
+  \node[font=\small, anchor=west] at (1.15,4.1) {$g$, proved once};
+  \lowtrunk{-1.5cm}{u}{s}{1}{0}\lowtrunk{1.5cm}{v}{s'}{1}{0}
+  \node[pt, label={[lb]below:$\land$}] (c) at (0,.05) {}; \draw (c)--(ub) (c)--(vb);
+  \draw[->, blue!60!black] (gt1) to[out=-110,in=60] (uh1); \draw[->, blue!60!black] (gt2) to[out=-120,in=50] (uh2);
+  \draw[->, densely dashed, blue!60!black] (gt1) to[out=-60,in=130] (vh1); \draw[->, densely dashed, blue!60!black] (gt2) to[out=-70,in=120] (vh2);
+  \node[lb, text=blue!60!black] at (-2.95,2.45) {first use};
+  \node[lb, text=blue!60!black] at (3.05,2.45) {second use};
+  \node[font=\small] at (0,-.7) {trunk $f$ and lemma $g$};
+\end{scope}
+\begin{scope}[xshift=7.6cm]
+  \lowtrunk{-1.5cm}{u}{s}{0}{0}\lowtrunk{1.5cm}{v}{s'}{0}{0}
+  \node[pt, label={[lb]below:$\land$}] (c) at (0,.05) {}; \draw (c)--(ub) (c)--(vb);
+  \twotrees{(-1.5,2.5)}{x}\twotrees{(1.5,2.5)}{y}
+  \foreach \k in {1,2}{\draw (ui\k)--(xt\k); \draw (vi\k)--(yt\k);}
+  \node[font=\small] at (0,-.7) {$f[g]$};
+\end{scope}
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- interleaving as a shuffle
+\newcommand{\figshuffle}{%
+\begin{tikzpicture}[x=1.15cm,y=1cm]
+\begin{scope}
+  \draw (0,0)--(0,2.2); \draw (1.1,0)--(1.1,1.5);
+  \node[pt,label={[lb]left:$t$}] at (0,.7) {}; \node[pt,label={[lb]left:$t'$}] at (0,1.5) {};
+  \node[pt,label={[lb]right:$u$}] at (1.1,.7) {};
+  \draw[lnk] (.08,.7)--(1.02,.7);
+  \node[font=\small] at (0,-.35) {role 1}; \node[font=\small] at (1.1,-.35) {role 2};
+\end{scope}
+\begin{scope}[xshift=6.2cm]
+  \coordinate (a) at (0,.3); \coordinate (b) at (-1.1,1.3); \coordinate (c) at (-2.1,2.3); \coordinate (d) at (-.1,2.3); \coordinate (e) at (1.3,1.3);
+  \draw (0,-.1)--(a);
+  \draw[blue!60!black, line width=.9pt] (a)--node[lb,left=2pt]{$t$}(b)--node[lb,left=2pt]{$t'$}(c);
+  \draw[red!70!black, line width=.9pt] (a)--node[lb,right=2pt]{$u$}(e) (b)--node[lb,right=2pt]{$u$}(d);
+  \node[pt] at (a) {}; \node[pt] at (b) {};
+  \node[lb,right=3pt] at (a) {$\com$}; \node[lb,left=4pt] at (b) {$\com$};
+  \node[font=\small, above] at (c) {$t\,t'(u)$}; \node[font=\small, above] at (d) {$t\,u(t')$}; \node[font=\small, above] at (e) {$u(t\,t')$};
+\end{scope}
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- a cluster as a tree
+\newcommand{\figcluster}{%
+\begin{tikzpicture}[ed/.style={line width=.6pt}, v/.style={circle, draw, fill=white, font=\scriptsize, inner sep=1.5pt, minimum size=15pt}]
+  \fill[lem] (-3.1,.05) rectangle (1.35,4.0);
+  \fill[lem] (4.0,.05) rectangle (7.6,4.0);
+  \node[v] (a1) at (-2.1,3.4) {ax}; \node[v] (a2) at (.3,3.4) {ax};
+  \node[rectangle, fill=red!70!black, text=white, font=\scriptsize, inner sep=4pt] (c) at (-.9,2.1) {$\com$};
+  \node[v] (x) at (-2.1,.9) {$x$};
+  \draw[ed] (a1)--(c) node[midway,left,font=\scriptsize,xshift=-3pt] {$q\seq q$};
+  \draw[ed] (a2)--(c) node[midway,right,font=\scriptsize,xshift=3pt] {$p\seq p$};
+  \draw[ed] (c)--(x) node[midway,left,font=\scriptsize,xshift=-3pt] {$p\seq q$};
+  \draw[ed] (c)--(.3,-.35) node[midway,right,font=\scriptsize,xshift=3pt] {$q\seq p$};
+  \node[v] (y) at (5.2,.9) {$y$};
+  \node[v] (b1) at (4.6,3.1) {ax}; \node[v] (b2) at (6.5,3.1) {};
+  \draw[ed] (y)--(b1) node[midway,left,font=\scriptsize] {$p\seq p$};
+  \draw[ed] (y)--(b2) node[midway,right,font=\scriptsize,xshift=2pt] {$q\seq C$};
+  \draw[ed] (b2)--(6.1,3.7); \draw[ed] (b2)--(6.9,3.7);
+  \draw[ed] (y)--(6.5,-.35) node[midway,right,font=\scriptsize,xshift=4pt] {$[p]\to q,p\seq C$};
+  \draw[cutl] (x) to[bend right=14] node[midway,below,font=\scriptsize,text=blue!60!black] {join at $[p]\to q$} (y);
+\end{tikzpicture}}
