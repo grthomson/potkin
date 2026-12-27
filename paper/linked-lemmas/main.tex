@@ -101,7 +101,7 @@ Formulas are built from atoms by $\land,\lor,\to$. A \emph{sequent} $\Gamma\seq 
 \end{gather*}
 and the \emph{structural rule}, which passes from $\Gamma\seq C$ to $\Gamma'\seq C$ if every formula of $\Gamma$ occurs in $\Gamma'$. It combines weakening, contraction and exchange. In Cut, $A$ is the \emph{Cut formula}. These are the rules of intuitionistic logic without $\bot$, which we treat in \cref{rem:bot}.
 
-G\"odel logic adds the axiom $(A\to B)\lor(B\to A)$. We use linked rules instead. An \emph{instance} $s$ of communication is a name together with two formulas $A$ and $B$, its \emph{parameters}. It has three rules, for all $\Gamma$ and $C$:
+\emph{G\"odel logic}, also called G\"odel--Dummett logic, is intuitionistic logic with the axiom $(A\to B)\lor(B\to A)$, which is called \emph{prelinearity}. Instead of the axiom we use linked rules, which correspond to the \emph{communication} rule of hypersequent calculi \cite{Avron91}. An \emph{instance} $s$ of communication is a name together with two formulas $A$ and $B$, its \emph{parameters}. It has three rules, for all $\Gamma$ and $C$:
 \[
 \AXC{$B,\Gamma\seq C$}\RL{$s_1$}\UIC{$A,\Gamma\seq C$}\DisplayProof
 \qquad
@@ -109,7 +109,9 @@ G\"odel logic adds the axiom $(A\to B)\lor(B\to A)$. We use linked rules instead
 \qquad
 \AXC{$\Gamma\seq C$}\AXC{$\Gamma\seq C$}\RL{$s$}\BIC{$\Gamma\seq C$}\DisplayProof
 \]
-The first two are the \emph{tops} of role $1$ and of role $2$, and the third one is the \emph{bottom}. A top of role $1$ behaves like an assumption $A\to B$, and one of role $2$ like $B\to A$. The bottom says that one of the two holds. This is the system for G\"odel logic of \cite{CiabattoniGenco18}, up to details.
+The first two are the \emph{tops} of role $1$ and of role $2$, and the third one is the \emph{bottom}. A top of role $1$ behaves like an assumption $A\to B$, and one of role $2$ like $B\to A$. The bottom says that one of the two holds. This is the system for G\"odel logic of \cite{CiabattoniGenco18}, up to details. These three rules are the only ones that go beyond intuitionistic logic.
+
+We treat only this logic. \Cref{thm:hopf,prop:transpose} and \cref{prop:sound}(1) hold with the same proofs for systems of rules with more than two roles, but \cref{thm:forced} and the results on atoms and hypersequents use prelinearity.
 
 \subsection{Derivations with holes}
 
@@ -120,6 +122,8 @@ A \emph{linked derivation} $T$ is a finite forest. Its \emph{nodes} are applicat
 \end{definition}
 
 We draw leaves at the top, and write $x\ge y$ if $x$ is above or equal to $y$. The lowest nodes are the \emph{roots}, and the sequents they derive are the \emph{conclusions} of $T$. We work up to isomorphism, allowing renaming of instances and permutation of trees. The premises of each rule retain their positions, and equal premises remain distinct occurrences.
+
+A hole is not a rule of the logic. It stands for a proof of its sequent that is given elsewhere. If we cut off a lemma, a hole remains in its place, and the lemma can be put back by substitution. A derivation of one conclusion with exactly one hole is a one-hole context in the usual sense, as in McBride's dissection of data structures \cite{McBride08}. Here there can be several holes, and their labels say how they are linked.
 
 A node can depend on rules in other branches. Its label says on which.
 
@@ -1263,6 +1267,7 @@ Let $K$ be a component $\seq C$ of $H$. For $\seq D$ exchange $p$ and $q$. The s
 \bibitem{GrossmanLarson89} R. Grossman, R. G. Larson. Hopf-algebraic structure of families of trees. \emph{Journal of Algebra} 126 (1989), 184--210.
 \bibitem{Hoffman03} M. E. Hoffman. Combinatorics of rooted trees and Hopf algebras. \emph{Transactions of the American Mathematical Society} 355 (2003), 3795--3811. arXiv:math/0201253.
 \bibitem{Kfoury00} A. J. Kfoury. A linearization of the lambda-calculus and consequences. \emph{Journal of Logic and Computation} 10 (2000), 411--436.
+\bibitem{McBride08} C. McBride. Clowns to the left of me, jokers to the right (pearl): dissecting data structures. \emph{POPL} 2008, 287--295.
 \bibitem{Negri16} S. Negri. Proof analysis beyond geometric theories: from rule systems to systems of rules. \emph{Journal of Logic and Computation} 26 (2016), 513--537.
 \bibitem{Stanley70} R. P. Stanley. A chromatic-like polynomial for ordered sets. \emph{Proc. Second Chapel Hill Conference on Combinatorial Mathematics and its Applications}, 1970, 421--427.
 \bibitem{ThomsonP17} G. Thomson. Concurrent dissection in the bialgebra of finite orders. Manuscript, 2026.
