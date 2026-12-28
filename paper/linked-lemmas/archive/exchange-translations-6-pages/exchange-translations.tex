@@ -1,0 +1,446 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\com}{\mathsf{com}}
+\newcommand{\IPC}{\mathrm{IPC}}
+\newcommand{\cut}{\mathsf{Cut}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\mathsf E}
+\setlength{\emergencystretch}{2em}
+\title{Which exchanges derive communication?\\[.35em]
+\large Proof translations and the coproduct of derivations}
+\author{Working note accompanying \emph{Preserving Lemmas under Cut Elimination}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A rule derived by copying premises presents a problem for the
+Connes--Kreimer coproduct. A single inference is primitive, while its
+derivation usually admits proper divisions. We give an exact lifting
+of divisions through proof translations using the partition of target
+occurrences by source. We apply it to a classification of block
+exchanges. With the ordinary structural rules, a two-colouring test
+decides whether a family of exchanges derives Avron communication.
+With Cut, the single-component logics fall into three classes.
+\end{abstract}
+
+\section{A division of a translated proof}
+
+The running example is the simulation of a binary rule by a four-premise
+one. Use each premise twice, alternate the copies, then contract the
+duplicated conclusions. Separating just one copy of a premise yields a
+perfectly good division of the new proof. Which divisions come from the
+old proof?
+
+Use finite forests of typed proof trees. A node is an inference with
+ordered premise positions. A vacant position retains its entire
+judgement, possibly a hypersequent. Forest multiplication is disjoint
+union. A division takes an upper set $D$ of nodes, towards the premises,
+with upper forest $T|D$ and trunk $T/D$. Removing a subtree leaves its
+judgement in the vacant position. A whole tree leaves no trunk.
+The empty forest is the unit. Count choices before passing to
+isomorphism classes. This is the open proof version of the
+Connes--Kreimer coproduct \cite{CK}.
+
+Decorate the nodes by a partition $\pi$. Blocks may meet several
+trees. Restrict the partition on either side of a division, dropping
+empty blocks, and take disjoint partitions in a product. For a block
+$B$ write $B\pitchfork D$ if it meets both sides. Over $\mathbb Q[h]$
+put
+\begin{equation}\label{eq:weighted}
+ \Delta_h(T,\pi)=
+ \sum_D h^{s_\pi(D)}(T|D,\pi|D)\otimes(T/D,\pi|D^c),
+ \qquad s_\pi(D)=\#\{B\in\pi:B\pitchfork D\}.
+\end{equation}
+The counit is supported on the empty forest. At $h=1$ every division
+contributes. At $h=0$ only unions of blocks contribute.
+
+\begin{proposition}\label{p:hopf}
+Equation~\eqref{eq:weighted} gives a connected graded commutative Hopf
+algebra $H_h$. In an iterated division the exponent is the sum over
+blocks of the number of layers met minus one per block.
+\end{proposition}
+\begin{proof}
+For a division the exponent is
+$|\pi|_D+|\pi|_{D^c}-|\pi|$, where $|\pi|_U$ counts blocks meeting $U$.
+On a flag these differences telescope. Both bracketings have the same
+layers, inherited judgements and weights. Independent products add the
+exponents. The endpoints have weight one, and grading by the number of
+inferences gives connectedness.
+\end{proof}
+
+\subsection{Why a quotient is needed}
+
+Suppose a derived rule uses the proof $P$ of one premise twice. Link
+corresponding nodes of the copies. At $h=0$ an upper set must detach
+both copies together. But its upper forest still contains \emph{two}
+trees, whereas translating the original detached proof gives just one.
+The correspondence of cuts alone does not give a coalgebra map.
+
+Allow a second partition $\kappa$ refining $\pi$ to record which nodes
+are literal copies. It restricts and multiplies like $\pi$ and does not
+enter the exponent. Write $F^+$ for a decorated forest obtained from
+$F$ by duplicating one entire tree, putting each copied node in the
+same $\kappa$-block as its original. Copy every local label, hole and
+premise position. Let $J$ be the span of the differences $F^+-F$.
+These repetitions are distinct from multiplication. In a product,
+even two identical trees have disjoint blocks.
+
+\begin{proposition}[Synchronised copies]\label{p:quot}
+$J$ is a Hopf ideal of $H_0$. The quotient $\overline H_0$ is connected
+graded by the number of $\pi$-blocks. It is universal among Hopf maps
+out of $H_0$ identifying these repeated trees.
+\end{proposition}
+\begin{proof}
+A disjoint product preserves the relation. Every allowed division of
+$F$ extends uniquely to $F^+$, since membership is constant on
+$\pi$-blocks. Conversely restriction gives every such division of $F$.
+The trunks differ by at most one repeated tree. The upper forests differ
+by repetitions of the detached subtrees, one at a time. Hence
+$\Delta_0 J\subseteq J\otimes H_0+H_0\otimes J$. The counit vanishes
+on $J$. At zero all surviving divisions partition the blocks, so block
+count gives a connected grading preserved by the relation. The quotient
+bialgebra therefore has an antipode. Universality follows by factoring
+through the linear quotient.
+\end{proof}
+
+This argument fails for ordinary division. With $a$ a single axiom,
+a synchronised double $a^+$ gives the extra term $2h\,a\otimes a$ in
+$\Delta_h(a^+-a)$ modulo the relation on both sides. Thus over the
+polynomial ring the same relation cannot serve as a coideal.
+
+\subsection{Derived rules}
+
+A translation by derived rules replaces each inference instance by a
+fixed nonempty typed proof of the same conclusion from its premise
+judgements. Every premise position is used at least once, possibly
+several times. All attachment sites are specified. The template depends
+on the instance alone, so the same template is used at a vacant premise.
+Translate recursively, copying premise proofs at repeated sites. Each
+new node has a source inference $x$ and a position $p$ in its template.
+Retain the source rule and position labels for decoding. Copies of a
+source node must use identical templates. Formally we work in the
+subalgebra where $\kappa$-equivalent nodes bear identical local rule
+data. This condition is preserved by division and repetition.
+
+\begin{theorem}[Translation of proof divisions]\label{t:translate}
+Give two target nodes the same $\pi$-block when their source nodes
+share a $\pi$-block. Give them the same $\kappa$-block when the source
+nodes share a $\kappa$-block and their template positions agree.
+Translation induces a Hopf map
+\[
+        \tr:\overline H_0(\text{source})\longrightarrow
+                 \overline H_0(\text{target}).
+\]
+These maps compose, using pairs of successive positions for a composite
+template. For ordinary source proofs take both partitions discrete.
+With the decoding labels this gives an embedding of their usual proof
+Hopf algebra into the target quotient.
+\end{theorem}
+\begin{proof}
+Let $\rho$ send each translated node to its source. Every allowed upper
+set is $\rho^{-1}D$ for a unique union $D$ of source blocks, since all
+positions are used. It is upper precisely when $D$ is upper. Every
+source parent--child edge appears at an attachment, and paths in the
+target project to source paths with repetitions inside templates.
+
+The trunk is the translation of the source trunk, since a vacant
+premise is copied into every site. For each removed source root, the
+upper forest contains one or more identical copies of its translated
+subtree. These copies coincide modulo Proposition~\ref{p:quot}.
+Consequently, on representatives, writing $Q$ for the target quotient,
+\begin{equation}\label{eq:map}
+ (Q\otimes Q)\Delta_0(\tr T)
+       =\sum_D Q\tr(T|D)\otimes Q\tr(T/D).
+\end{equation}
+Repetition of a source tree gives repetition of its translation,
+so the map descends. Products and the empty forest are preserved.
+Successive inverse images compose, as do the position labels.
+
+For a discrete source each block in the image records one source
+instance. Read its children at the labelled attachment sites, keeping
+one occurrence per source child position. Repeating a whole tree
+leaves this record unchanged. Equivalently the sets of labelled nodes,
+edges, holes and roots after identifying literal copies are invariant
+under each generating relation. They recover the original forest.
+The quotient by differences has the equivalence classes as a basis,
+which proves linear injectivity.
+\end{proof}
+
+No compatibility with a chosen Cut reduction is assumed here.
+Equation~\eqref{eq:map} concerns \emph{division} of the translated proof.
+Commutation with normalisation would be a further theorem.
+
+\section{What the parameter detects}
+
+The coefficient of $h^j$ in \eqref{eq:weighted} records divisions
+splitting exactly $j$ blocks. In particular for a translation of an
+ordinary proof, $j$ is the number of source inferences only partially
+selected. An additive first-order term alone need not suffice.
+Take a chain of four unary rules coloured $a,b,a,b$ from top to bottom,
+and the flag of successive layer sizes $2,1,1$. Dividing off the last
+layer and then separating the first two has exponents $1,1$. Dividing
+off the first layer first gives $2,0$. Thus deleting degrees above one
+in the coproduct while retaining ordinary polynomial multiplication
+breaks coassociativity at degree two. Distinct typed positions distinguish
+the flag. Working modulo $h^2$ would hide the discrepancy.
+
+For the next calculation use the ambient decorated algebra in which
+$\kappa$ is independent of $\pi$. It is merely carried along. We return
+to $\kappa$ refining $\pi$ when taking the repetition quotient.
+
+\begin{proposition}[Change of basis]\label{p:phi}
+Before imposing the repetition quotient the ambient family is trivial
+as a formal Hopf deformation. For a refinement $\sigma$ of $\pi$, write
+$m_B$ for the number of $\sigma$-blocks in $B\in\pi$. Then
+\[
+ \Phi_h(T,\pi,\kappa)=
+ \sum_{\sigma\text{ refining }\pi}
+ \left(\prod_{B\in\pi}\prod_{a=1}^{m_B-1}(h-a)\right)(T,\sigma,\kappa)
+\]
+is a Hopf isomorphism from $H_h$ to $H_1$ over $\mathbb Q[h]$.
+\end{proposition}
+\begin{proof}
+It is multiplicative and unitriangular in refinement order. For a
+positive integer $h$, colour the nodes of each block independently
+from a private palette of $h$ colours, then partition by colour within
+that block. Sum over assignments and divide by $h$ per original block.
+The number of assignments giving $m$ specified colour classes is
+$h(h-1)\cdots(h-m+1)$, giving the displayed coefficient.
+
+For a fixed division, colouring the two sides independently gives
+exactly the restrictions of all global assignments, counting all
+choices of colours. The two normalisations divide by an extra $h$ per
+split block. Hence $\Delta_1\Phi_h=(\Phi_h\otimes\Phi_h)\Delta_h$.
+Polynomial identity and triangularity finish the proof.
+Over $\mathbb Q[[h]]$, $\Phi_0^{-1}\Phi_h$ identifies the deformation
+with $H_0$ by a map equal to the identity at zero.
+\end{proof}
+
+At zero this is the partition M\"obius basis of Aguiar and Mahajan
+\cite[\S9.3, Proposition~35]{AM}, applied separately at the admissible
+tree divisions. For example, a two-node template with one origin maps
+to the same decorated tree with its nodes together minus the tree with
+them separated. The proper division cancels. A positive combination of
+ordinary trees of degree at least two cannot be primitive, since every
+such tree has a proper division. Thus the change of basis does not
+preserve individual proofs. In the presence of copying, transport $J$
+inside the image of the compatible subalgebra under $\Phi_0$ before
+taking the quotient. Simply forgetting the colours loses information.
+
+\section{From exchange rules to logics}
+
+We use the ordinary intuitionistic rules with Cut, exchange, weakening
+and contraction, as well as external weakening and contraction. Side hypersequents
+are separate and carried by multiset union. We compare theorems with
+one component. The base system permits arbitrary formulas in identity,
+or equivalently their usual identity expansions. For $k\ge2$ use
+\[
+ \frac{\bigl(G_i\mid\sum_j\Gamma_{ij}\seq C_i\bigr)_{i=1}^k}
+ {G_1\mid\cdots\mid G_k\mid
+    \bigl(\sum_i\Gamma_{ij}\seq C_j\bigr)_{j=1}^k}.
+\]
+The lower family is joined by bars. Fix any family of finite directed
+graphs on the indices. For each graph allow arbitrary finite multisets
+on its arrows and on the diagonal, with all other cells empty.
+Thus every permitted route can be omitted. These are precisely the
+unions of support restrictions from the exchange criterion in the
+companion paper when stationary contexts are free. In this section a
+graph has only off-diagonal arrows. Use one graph at a time.
+
+A \emph{selection} chooses one outgoing arrow $i\to f(i)$ at each
+vertex. A selection is \emph{bipartite} if the vertices can be coloured
+red or blue with every chosen arrow changing colour. Equivalently all
+cycles of the function $f$ have even length. Colour each cycle first,
+then its incoming trees. In particular this test concerns the existence
+of a suitable choice, not bipartiteness of the entire graph.
+
+\begin{theorem}[Communication test]\label{t:test}
+The following are equivalent.
+\begin{enumerate}
+\item Some permitted graph has a bipartite selection.
+\item Binary Avron communication has a uniform Cut-free derivation from
+its two hypersequent premises, using every premise at least once.
+\item The calculus proves prelinearity $(A\to B)\lor(B\to A)$.
+\end{enumerate}
+In the positive case the derivation in (2) gives the Hopf embedding of
+Theorem~\ref{t:translate}.
+\end{theorem}
+\begin{proof}
+For (1) to (2) take the premises
+$G\mid X,\Gamma\seq C$ and $H\mid Y,\Pi\seq D$.
+Place the first at each red vertex and the second at each blue one.
+Send $X$ or $Y$ along the chosen arrow and keep $\Gamma$ or $\Pi$
+stationary. A red component now receives zero or more copies of $Y$.
+Weaken or contract to one copy. Do the same for blue components with
+$X$. Contract duplicate components and side hypersequents to the
+required multiplicities. Both colours occur, so both positions are used.
+Fix the selection and all structural steps to obtain the templates.
+For (2) to (3), communicate two identities, introduce the implications
+and disjunction, and contract.
+
+For necessity take the Kripke frame with root $o$ below two incomparable
+leaves. Read a hypersequent as saying that at least one of its component
+implications holds at the root. The ordinary lifted rules preserve this
+property, including Cut. If all conclusions of an exchange fail, every
+side component fails. When all premises hold, each row sequent must
+therefore hold throughout the frame.
+
+For each column $i$ choose a world $w_i$ forcing its antecedent and
+refuting $C_i$. Some row formula is false at $w_i$. It travels to a
+column $f(i)$, where it holds at $w_{f(i)}$. Persistence gives
+$w_{f(i)}\not\le w_i$. No selected arrow ends at the root. Colour
+vertices assigned to leaves by the two leaves. Colour vertices assigned
+to the root oppositely to their selected targets. This is a bipartite
+selection. In its absence the frame validates all rules. Taking $A,B$
+true at opposite leaves only refutes prelinearity at the root.
+\end{proof}
+
+\begin{corollary}
+Cyclic exchange of even arity derives binary communication. No family
+of odd cyclic exchanges derives it, even with Cut.
+\end{corollary}
+
+For arity four the alternating construction uses two copies of each
+premise. It is exactly the example requiring the quotient. Without
+external contraction or weakening a derivation using only four-way
+exchange and ordinary linear rules has $1+3m$ components for $m$
+exchanges, by induction. Thus the structural rules used by the
+translation make a genuine difference.
+
+\section{The intermediate case}
+
+Write $C_3$ for the schema
+\[
+       (A\to B)\lor(B\to C)\lor(C\to A).
+\]
+Cyclic intuitionistic logics have been studied previously
+\cite{LE,ACG}. The issue here is which families of simultaneous
+exchanges yield them. We make no claim of priority for the classification.
+
+\begin{theorem}[Single-component classification]\label{t:three}
+With the structural rules specified above the single-component logic is
+\[
+\begin{array}{ll}
+ \IPC & \text{if no graph has a selection},\\
+ \IPC+C_3 & \text{if some graph has a selection but none a bipartite one},\\
+ \text{G\"odel--Dummett logic} & \text{if some graph has a bipartite selection}.
+\end{array}
+\]
+The three logics are distinct. The result also applies in the
+falsity-free language, with the corresponding base logic.
+\end{theorem}
+
+\begin{proof}
+For the first case, every graph has a vertex with no outgoing arrow.
+Its premise alone suffices by internal and external weakening.
+Induction then selects one intuitionistically provable component from
+each derived hypersequent. For the last case Theorem~\ref{t:test} gives
+the lower bound. For the upper bound use a G\"odel chain. If all
+components fail, choose a least-valued $C_i$. Each row-$i$ assumption
+travels to a column $j$ and thus has value strictly above $C_j$,
+hence above $C_i$. This refutes the $i$-th premise as well. Apply
+completeness for G\"odel logic \cite{Avron}.
+
+For the middle case we give the prime theory argument in detail.
+For an intermediate logic $L$ take the proper prime filters of its
+Lindenbaum algebra, ordered by inclusion. We use that a non-theorem
+is omitted by such a filter and that
+$A\to B\notin W$ gives $V\supseteq W$ with $A\in V$, $B\notin V$.
+Indeed the filter generated by $W,A$ misses $B$ by residuation, so
+extend it disjointly from the principal ideal of $B$ by prime filter
+separation. The same argument uses only the distributive lattice and
+implication in the positive language. No frame completeness assumption
+on $L$ is involved.
+
+Fix a prime theory $T$ and on its extensions put
+\[
+                    U\,R\,V \quad\Longleftrightarrow\quad V\nsubseteq U.
+\]
+A directed triangle is equivalent to the omission at $T$ of some
+instance of $C_3$. Indeed, if $W_i R W_{i+1}$ cyclically, choose
+$P_i\in W_{i+1}\setminus W_i$. Then $P_{i-1}\to P_i$ fails at $W_i$,
+so their disjunction is outside $T$. Conversely choose extensions
+witnessing the three failed implications. Each forces the antecedent
+and omits the consequent, giving the three indicated arrows.
+
+For the upper bound set $L=\IPC+C_3$. Interpret derivability of a
+hypersequent as theoremhood in $L$ of the disjunction of its component
+implications. For ordinary lifted rules this follows by cases on
+the premises, with the ordinary sequent rule in the active case.
+If an exchange failed this interpretation, choose a prime $T$ omitting
+the conclusion. By primeness the active row implications belong to
+$T$. Choose extensions $W_i$ witnessing failure of the respective
+column implications. As in Theorem~\ref{t:test}, each row sends a
+missing formula to some $f(i)$, so $W_i R W_{f(i)}$. The selection has
+an odd cycle. This yields a closed odd walk for $R$. Since $R$ has no
+loops, a shortest closed odd walk is a simple cycle of length at least
+three. Between any two different theories there is an arrow in at least
+one direction. A simple directed cycle of length greater than three
+therefore contains a shorter directed cycle of length at least three,
+by a chord between nonconsecutive vertices. Repeating gives a triangle,
+contrary to $C_3$.
+
+For the lower bound let $L$ be the single-component logic generated by
+the calculus. It contains $\IPC$ and is closed under substitution and
+modus ponens, using Cut. Suppose some instance of $C_3$ fails. Take
+$T$ and a triangle of extensions as above. Some two vertices of this
+triangle are incomparable, since a chain cannot have such a triangle.
+We thus have a directed triangle and a two-way edge on it.
+
+Fix any selection $f$ in an allowed graph. Assign an extension $W_i$
+to each vertex so that $W_i R W_{f(i)}$. Map each even cycle round
+the two-way edge and each odd cycle round the triangle once, adding
+back-and-forth pairs to obtain its length. Extend backwards along
+incoming trees, using a predecessor on the triangle. Choose
+$P_i\in W_{f(i)}\setminus W_i$. Exchange the identities $P_i\seq P_i$,
+sending each assumption on its selected arrow. The resulting
+hypersequent has components
+\[
+                     (P_j)_{f(j)=i}\seq P_i .
+\]
+Encode each as an implication, using just $P_i$ for an empty
+antecedent. Introduce their common disjunction in each component and
+contract externally. This gives a theorem of $L$, yet every disjunct
+fails in its designated $W_i$ and hence is absent from $T$.
+This contradicts primeness.
+
+Finally three incomparable leaves above a root refute $C_3$ by the
+triangle construction (or put each atom at just one successive leaf).
+The two-leaf frame validates the three-cycle rule by
+Theorem~\ref{t:test}'s argument and refutes prelinearity.
+\end{proof}
+
+\paragraph{Scope.}
+The colouring criterion proves logical admissibility by a concrete
+translation and rules it out by a countermodel. The Hopf quotient
+establishes the additional conclusion that the translation preserves
+and reflects divisions with occurrence multiplicity. A classification
+of theorem sets alone supplies no such correspondence. Neither argument
+covers arbitrary structural rules with side conditions or rules changing
+the number of active succedents.
+
+\begin{thebibliography}{9}\small
+\bibitem{AM} M. Aguiar and S. Mahajan.
+\href{https://pi.math.cornell.edu/~maguiar/hmonoid.pdf}{Hopf monoids in
+the category of species}, \S9.3, Proposition 35.
+\bibitem{ACG} F. Aschieri, A. Ciabattoni and F. A. Genco.
+\href{https://ticamore.logic.at/publications/AscCiaGen-TCS-2020.pdf}{On the
+concurrent computational content of intermediate logics}, \S2.
+\bibitem{Avron} A. Avron. Hypersequents, logical consequence and
+intermediate logics for concurrency. \emph{Annals of Mathematics and
+Artificial Intelligence} 4 (1991), 225--248.
+\bibitem{CK} A. Connes and D. Kreimer. Hopf algebras, renormalization
+and noncommutative geometry. \emph{Communications in Mathematical
+Physics} 199 (1998), 203--242.
+\bibitem{LE} E. G. K. L\'opez-Escobar. Implicational logics in natural
+deduction systems. \emph{Journal of Symbolic Logic} 47 (1982), 184--186.
+\end{thebibliography}
+\end{document}

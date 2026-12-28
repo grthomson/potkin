@@ -1,0 +1,357 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\li}{\multimap}
+\newcommand{\subf}{\sqsubseteq}
+\newcommand{\Res}{\mathsf{Res}}
+\newcommand{\up}[2]{#1{\restriction}#2}
+\newcommand{\trunk}[2]{#1/#2}
+\newcommand{\keep}[1]{\mathsf{Cut}_{#1}}
+\setlength{\emergencystretch}{2em}
+\title{Which Cuts can remain analytic?}
+\author{Companion note to \emph{Linked Lemmas}, \S6}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Designate some logical Cuts of a linear proof and eliminate the others.
+Can all designated occurrences remain analytic? We give two Cuts that can
+be preserved analytically one at a time but never together. A shortest path
+in the lattice of divisions of the source proof gives the least number of
+violations and a witnessing order. This uses the Boolean coproduct identity.
+Keeping inference occurrences distinct also gives a counting version of the
+identity and an antipode formula for the distribution of violations.
+\end{abstract}
+
+\section{A conflict between two analytic Cuts}
+
+Write $A\subf B$ for the reflexive subformula relation. A logical Cut is
+\emph{analytic} if its formula is a subformula of a formula in the conclusion
+of that very inference, as in Ciabattoni, Lang and Ramanayake
+(\href{https://arxiv.org/abs/2304.13657}{\emph{Cut-restriction}}, Definition~6).
+Our question concerns the fate of specified occurrences in a given proof.
+Throughout, elimination means the steps of \emph{Linked Lemmas}, \S6,
+with the designated Cuts kept as visible rules. A lower-case cut divides
+a cluster into lemmas and a trunk. It is never a logical inference.
+
+For now write $A\li B$ for $[A]\to B$. Suppose that $A\seq B$ and $B\seq A$
+have cut-free proofs. Put $C=(A\li B)\li B$. Consider
+\[
+ \frac{
+    \displaystyle\frac{B\seq A\qquad A\seq C}{B\seq C}\ \keep A
+    \qquad
+    \displaystyle\frac{C\seq B\qquad B\seq A}{C\seq A}\ \keep B
+ }{B\seq A}\ \keep C .
+\]
+The displayed leaves have cut-free proofs. For $A\seq C$ use implication
+left on $A\seq A$ and $B\seq B$, then implication right. For $C\seq B$
+apply implication left to $\seq A\li B$ and $B\seq B$. Designate the Cuts
+on $A,B$. Both are analytic by the occurrence of $C$ in their conclusions.
+
+\begin{theorem}\label{bridge}
+Either designated Cut can remain analytic when the Cut on $C$ is eliminated.
+They can both remain analytic in a single result if and only if
+$A\subf B$ or $B\subf A$.
+\end{theorem}
+\begin{proof}
+Removing the Cut on $C$ joins the two lower sequents at $C$. The two
+designated Cuts are the only possible first outputs. Whichever we output,
+the other is last in the part containing the join. Elimination in the
+middle gives a cut-free proof of $A\seq B$ by progress. The two spines are
+\[
+ \frac{B\seq A\quad
+       \displaystyle\frac{A\seq B\quad B\seq A}{A\seq A}\ \keep B}
+      {B\seq A}\ \keep A
+ \qquad
+ \frac{\displaystyle\frac{B\seq A\quad A\seq B}{B\seq B}\ \keep A
+       \quad B\seq A}
+      {B\seq A}\ \keep B .
+\]
+The root is analytic in either case. The inner Cut needs $B\subf A$ on the
+left and $A\subf B$ on the right. The argument applies to every cut-free
+choice of the middle proof.
+\end{proof}
+
+For distinct atoms $p,q,r$ take $A=p\li(q\li r)$ and $B=q\li(p\li r)$.
+Exchange gives the two derivations, and the formulas are incomparable.
+Both formulas occur in the final sequent. A test against that sequent alone
+would miss the obstruction. This example concerns preservation under the
+specified steps. The endsequent itself already has a cut-free proof.
+
+\section{Reading the minimum from the source}
+
+Use the linear clusters of \S6 with fixed occurrence matchings, before
+contraction, without linked tops. Each designated Cut becomes an ordinary
+visible left rule
+\[
+ \frac{\Gamma\seq A\qquad A,\Delta\seq B}
+      {\underbrace{[A]\to A}_{i},\Gamma,\Delta\seq B}.
+\]
+The occurrence $i$ is fresh. Carry it passively to the final antecedent,
+including through logical Cuts, and retain its mark on boundary sequents.
+It never serves as an argument, a discharged assumption or a joined formula.
+Erase these extra occurrences when testing a sequent. Reading the marked
+left rules back as Cuts then recovers their two ordered premises. No other
+inference changes under erasure. In particular a coincidentally equal
+unmarked formula still counts in the subformula test.
+
+Let $c$ be the marked input. An \emph{event} is a visible nonaxiom rule or
+a whole block of partner axioms. Give events distinct names. Order them by
+the prerequisites of \S6, following paths also through silent rules.
+This gives a poset $P$ after the axiom blocks have been identified.
+Indeed, in a complete run any path containing a strict step up a tree
+orders its endpoints strictly in the removal order, while partners disappear
+together. A cycle between distinct events is therefore impossible.
+
+For an ideal $I$ of $P$, let $D(I)$ contain precisely the rules all of whose
+visible prerequisites, including themselves if visible, are in $I$.
+This is the greatest completion of the visible cut. Write
+\[
+ c_I=\up c{D(I)},\qquad
+ d(I,e)=\trunk{c_I}{D(I\setminus\{e\})}\qquad(e\in\max I).
+\]
+Here the smaller cut is taken inside $c_I$. Its trunk has the single event
+$e$. To see admissibility, a silent rule in the difference has an upward
+path, allowing partner steps, to $e$. The path stays in the difference
+since the smaller cut is closed under prerequisites. Hence no silent rule
+is idle there.
+
+\begin{lemma}\label{boundary}
+The conclusion at $e$ in a one-event factor is determined before elimination.
+In its connected component discard the two ends of every join and retain
+the unjoined formulas of the conclusion sequents. Erase the extra marked
+assumptions. The resulting sequent is the conclusion to be tested.
+\end{lemma}
+\begin{proof}
+The connected graph is a tree, with one succedent per member and one joined
+succedent per edge. Thus precisely one succedent remains. Removing a logical
+Cut adds a join at its formula. Removing a silent pair replaces one join by
+the joins on its immediate parts. Both operations preserve the unjoined
+boundary, with its occurrence matchings. The only output is the root of
+this component. Hole-only components contribute the unit.
+\end{proof}
+
+Set $b(I,e)=1$ if $e$ is marked and its Cut formula fails this test, and
+$b(I,e)=0$ otherwise. Set $m(\varnothing)=0$ and compute in increasing
+order of ideal size
+\begin{equation}\label{bellman}
+ m(I)=\min_{e\in\max I}\bigl(b(I,e)+m(I\setminus\{e\})\bigr).
+\end{equation}
+
+\begin{theorem}\label{minimum}
+The number $m(P)$ is the minimum number of nonanalytic designated Cuts in
+any elimination result. Choices attaining the minima specify an order of
+output realising the bound. In particular, simultaneous preservation is
+equivalent to reachability of $\varnothing$ from $P$ along zero-cost edges.
+\end{theorem}
+\begin{proof}
+Take a result and traverse its forest roots first, with each parent
+preceding its premises. The remaining nodes at each stage give nested
+cuts. Unique lifting gives a descending chain of source ideals, losing one
+event at a time. Restricting a proof to a layer replaces the missing premises
+by holes with the same sequents. Thus each test agrees with the test at the
+original inference.
+
+Conversely every such chain specifies a term of the iterated coproduct.
+Each one-event factor has a result by progress. The converse inclusion in
+\[
+ \Delta\Res=(\Res\otimes\Res)\Delta
+\]
+assembles these results successively, with the prescribed boundary
+occurrences. Lemma~\ref{boundary} gives exactly the costs of the chain.
+Minimising over its first step proves \eqref{bellman}.
+\end{proof}
+
+The input to \eqref{bellman} is the original proof. No normal proof needs
+to be constructed to decide the question. For a negative certificate give
+a set of ideals containing $P$, closed under zero-cost steps and omitting
+$\varnothing$. For a positive certificate give the path.
+
+One can also ask which analytic Cuts to sacrifice. Partition the designated
+occurrences into a mandatory set $K$ and an optional set $O$. Charge $|O|+1$
+for a failure in $K$ and one for a failure in $O$. The weighted minimum
+is at most $|O|$ exactly when the Cuts in $K$ can all remain analytic.
+In that case it is the fewest failures in $O$ compatible with this requirement.
+Indeed, one failure in $K$ outweighs every possible saving in $O$.
+
+There are at most $|P||J(P)|$ transitions, each with polynomial work on
+the proof. For width $w$, partitioning $P$ into $w$ chains gives
+$|J(P)|\le (|P|+1)^w$ by recording the prefix of each chain. The bound
+is polynomial for fixed width and can be exponential in general.
+
+\begin{example}
+Join two copies of $p\seq p$ at the succedent of the first and antecedent
+of the second, after applying $m$ left rules on the free antecedent of the
+first and $m$ right rules on the free succedent of the second, each time
+wrapping the formula $F$ as $[\,]\to F$. The two chains can be interleaved
+arbitrarily, yielding $\binom{2m}{m}$ different unary proof trees. The ideal
+lattice has just $1+(m+1)^2$ elements, since the paired axioms precede both
+chains. This illustrates the difference between the numbers of states and
+results. It is not a lower bound on the complexity of Cut restriction.
+\end{example}
+
+For Theorem~\ref{bridge} we can omit cost-free work on independent branches.
+The two choices at the root have cost zero. Exposing $A$ first leaves the
+test of $B$ at $A\seq A$, and exposing $B$ first leaves the test of $A$
+at $B\seq B$. The solver returns the order $A,B$ if $B\subf A$, the order
+$B,A$ if only $A\subf B$, and cost one with either order optimal in the
+incomparable case. In the last case, making $B$ mandatory forces $B$ first.
+
+\section{Counting distinct outcomes}
+
+Summing over all paths in \eqref{bellman} would count several traversals
+of the same branching result. For the counting question keep the event names
+on the output rules, including the name of each axiom block. Keep premise
+positions and occurrence matchings, but forget the order of steps and any
+temporary names of work in progress. Write $\mathcal R(c)$ for this set of
+labelled outcomes on a fixed representative.
+
+\begin{lemma}\label{order}
+An ordered list of emitted events determines at most one labelled outcome
+of a given input.
+\end{lemma}
+\begin{proof}
+Keep the partially written forest in the state, with a position for each
+unfinished connected part. Close groups of holes at the end. Work up to
+renaming internal representatives, preserving all event names and positions.
+A specified enabled event determines its output and successor. For a left
+rule the matching fixes the argument premises, even for equal formulas.
+For an axiom block there is just one output axiom.
+
+Two different enabled silent steps have disjoint last rules. Each replaces
+its own last trees by their premises and each incident join follows its
+specified occurrence. The replacements commute. For a silent step and an
+output in the same part, the silent step acts on a single tree or on two
+trees adjacent along their partner join. Deleting the output vertex in
+the tree of joins places these trees together at one premise. Doing the
+silent step first replaces them by a connected tree with the same external
+ports, so the same premise receives all its members. The output record and
+the remaining joins therefore agree in the two orders. An axiom output
+finishes a whole part and cannot compete there with a silent step.
+
+It follows by induction along a completed run that any initially enabled
+silent step can be moved to the front, with the word and result unchanged.
+If the first named event is already enabled it too can be moved before the
+silent prefix. Comparing two runs, match a silent step of the first by
+moving that step to the front of the second, or match their first event
+in the same way. Induction on the first run proves uniqueness.
+\end{proof}
+
+\begin{theorem}\label{count}
+On the rational version of the unlinked cluster bialgebra, with cuts counted
+by occurrence, the following map is an idempotent Hopf endomorphism:
+\[
+    \mathcal N(c)=\sum_{R\in\mathcal R(c)} [R].
+\]
+The brackets forget the temporary event names only after the outcomes have
+been distinguished. Marks specifying the designated Cuts are retained.
+\end{theorem}
+\begin{proof}
+Renaming input occurrences induces a bijection of labelled outcomes.
+An outcome of a disjoint union restricts uniquely to the two sets of event
+names, and the two outcomes can be combined independently. This proves
+multiplicativity. For the coproduct compare
+\[
+ \coprod_{R\in\mathcal R(c)} J(R)
+ \quad\longrightarrow\quad
+ \coprod_{D\text{ admissible}}
+      \mathcal R(\up cD)\times\mathcal R(\trunk cD).
+\]
+An output cut lifts uniquely from its set of event names. Restrict its
+outcome to the two parts. Partners stay together, so the event names of
+the factors are inherited without splitting a block. The replay argument
+of \S6 gives surjectivity, keeping the boundary groups until assembly.
+
+For injectivity fix the same pair on the right and choose a root-first
+traversal of its trunk, then one of its upper forest. Both preimages admit
+this word. Indeed their trunk nodes precede all upper nodes, and any
+root-first order of a result can be realised by interleaving the runs of
+the separate parts at each output. Lemma~\ref{order} identifies the results.
+The names in the upper factor identify the output cut as well. This proves
+the coproduct equality with multiplicities.
+
+The unit and counit are preserved by progress and the absence of idle
+components. The occurrence coproduct is coassociative by the flag bijection
+of \S6 and connected graded by input rules, hence has an antipode. A
+bialgebra endomorphism commutes with it by uniqueness of convolution
+inverses. Every output is fixed since it has no joins or eliminable Cuts.
+This proves idempotence. The map need not preserve the input rule grading.
+\end{proof}
+
+For the two-rule square of \S6 the map gives the sum of both chains with
+coefficient one each. Total mass two is essential here. This is compatible
+with the obstruction to normalised weights in Proposition~6.15.
+
+\section{Inverting a local test}
+
+Let $W(R)=t^{b(R)}\in\mathbb Q[t]$ on output forests, where $b(R)$ counts failures of the
+local test. Put $P_c(t)=(W\circ\mathcal N)(c)$. Define $\eta_t(1)=1$ and
+extend multiplicatively from connected components with the following rule.
+On a component with more than one event put $\eta_t=0$. On a one-event
+component put $\eta_t=-t^b$, with $b$ read from its unjoined boundary by
+Lemma~\ref{boundary}.
+
+\begin{corollary}
+For the unlinked occurrence coproduct with antipode $S$,
+\[
+                  P_c(t)=\eta_t(S(c)).
+\]
+The constant term counts the outcomes preserving all designated Cuts,
+and the lowest exponent is $m(P)$.
+\end{corollary}
+\begin{proof}
+On normal forests let $V$ vanish unless each tree has a single node, in
+which case put $V(R)=(-1)^{|R|}W(R)$, including the empty forest.
+In $(W*V)(R)$ the surviving trunks correspond to subsets of the roots.
+Every summand has the common weight $W(R)$ times the sign of that subset,
+since restriction preserves each local conclusion. Thus $W*V=\varepsilon$.
+Precomposition with $\mathcal N$ preserves convolution. Each connected
+component yields one tree with one node per event, and a one-event component
+has exactly one outcome by progress and Lemma~\ref{order}. Hence
+$V\circ\mathcal N=\eta_t$. The inverse of this character is
+$\eta_t\circ S$, proving the formula.
+\end{proof}
+
+For computation one can also count on the ideal lattice. Fix an ordering
+of event names. At $I$ choose the connected part of $c_I$ containing the
+least remaining name. Allow only maximal events of that part, summing
+$t^{b(I,e)}P_{c_{I\setminus\{e\}}}(t)$ over them, with empty value $1$.
+Each result now has exactly one traversal. The chosen component supplies
+one output tree, so its root determines the next event. The remaining
+parts are those of the lifted cut, and induction continues. Conversely
+every allowed traversal is realised by Theorem~\ref{minimum} and determines
+one outcome by Lemma~\ref{order}. This removes the multiplicities caused by
+interleavings of independent branches. The antipode gives the inverse
+character identity independently of this ordering convention.
+
+\paragraph{Implementation and scope.}
+The decision procedure requires only the Boolean result of \S6.
+In \texttt{Hopfkin/Linked/SelectiveCuts.lean}, \texttt{Schedule.solve}
+takes distinct event names, strict prerequisites and local costs. It
+generates reachable ideals by successive removals, merges duplicate lists
+at each size and computes a minimum and a witnessing order from the empty
+ideal upwards. Theorem \texttt{optimal} proves feasibility and optimality
+for arbitrary natural costs. The transition bound counts edges of the
+lattice. The list implementation also spends time on lookup and merging.
+
+For unary linear implication \texttt{preservation\_iff} identifies a zero
+answer with simultaneous local analyticity given the boundary formulas.
+Theorem \texttt{pair\_correct} relates the two-event calculation directly
+to exposure of the two proof spines, allowing any cut-free middle proof.
+Extraction of the prerequisites and boundaries from general clusters and
+the correspondence in Theorem~\ref{minimum} are paper proofs.
+
+The file \texttt{CountingLift.lean} proves word uniqueness and a bijection
+criterion under explicit hypotheses. Their verification for the concrete
+steps and the antipode formula are paper proofs. The counting theorem
+concerns linear clusters with fixed matchings. Its scope excludes
+contraction, arbitrary communication rules and quotients by proof equivalence.
+\end{document}

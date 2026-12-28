@@ -1,0 +1,850 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Lin}{\mathsf{Lin}}
+\newcommand{\LJ}{\mathsf{LJ}}
+\newcommand{\G}{\mathsf{G}}
+\newcommand{\pre}{\preccurlyeq}
+\newcommand{\Pow}{\operatorname{up}_2}
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\emergencystretch}{3em}
+\title{How many instances of prelinearity suffice?}
+\author{Companion note to \emph{Linked Lemmas}, \S\S7--8}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many instances of prelinearity suffice to recover all G\"odel sequents
+on $n$ variables in intuitionistic logic? We give an exact recurrence.
+The minimum is attained with polynomial total formula size and implication
+depth at most three. For six variables the minimum is fourteen in the
+positive language and fifteen with falsity. If each formula
+of a sequent uses only some of the variables, comparisons within these
+vocabularies suffice, and for disjoint vocabularies the costs add exactly.
+We also determine the cost
+relative to Harrop assumptions and compare a fixed family of instances
+with a tree of adaptive case distinctions. For assumptions given by a
+partial order, convolution over ideals computes the two costs. The antipode
+passes from weak comparisons to strict tests. With arbitrary hypotheses
+even deciding whether two instances suffice is NP-hard.
+\end{abstract}
+
+\section{The proof-theoretic question}
+
+Work first in the language $\land,\lor,\to$ on a nonempty finite set $X$
+of atoms. Put
+\[
+  \Lin(P,Q)=(P\to Q)\lor(Q\to P).
+\]
+Write $\G$ for intuitionistic sequent calculus $\LJ$ extended by all
+initial sequents $\seq\Lin(P,Q)$, with Cut. Call a finite family
+$\mathcal L$ of such formulas over $X$ \emph{adequate} if, for every
+sequent over $X$,
+\[
+ \G\vdash\Gamma\seq F
+ \quad\Longleftrightarrow\quad
+ \LJ\vdash\mathcal L,\Gamma\seq F .
+\]
+The right side has a cut-free intuitionistic proof whenever it is derivable.
+Discharging the extra assumptions by Cut with the initial sequents confines
+all uses of prelinearity to one interface. We minimise $|\mathcal L|$.
+The family is fixed before the goal is given. This is a cost for an embedding,
+distinct from the number of rule applications in an unrestricted proof.
+
+Ciabattoni, Lang and Ramanayake \cite[\S8]{CLR} ask how to pass directly
+from arbitrary Cuts to Cuts on specified axiom instances. We treat their
+linearity example and ask for the minimum size of a uniform family.
+The starting point is Sasaki's variable axiomatisation
+\cite{Sasaki,CLR}. Write
+\[
+ V_{ab}=(a\to b)\lor((a\to b)\to a),\qquad
+ J_X=\{\Lin(a,a\to b): a,b\in X,\ a\ne b\}.
+\]
+The corresponding formulas are intuitionistically equivalent since
+$a\to(a\to b)$ is equivalent to $a\to b$. When using an actual prelinearity
+initial sequent we always use the displayed $\Lin$ form.
+
+\begin{lemma}\label{basis}
+$J_X$ is adequate. A family $\mathcal L$ is adequate if and only if
+$\mathcal L\vdash_{\LJ} V_{ab}$ for every $a\ne b$.
+\end{lemma}
+\begin{proof}
+Choose a disjunct of each $V_{ab}$. Modulo these assumptions, the atoms
+and $\top$ form a chain in the intuitionistic Lindenbaum algebra.
+Indeed $(a\to b)\to a$ implies $b\to a$. Moreover, if
+$(a\to b)\le a$, then $a\to b=b$ by residuation. Otherwise the chosen
+disjunct gives $a\to b=\top$. Here $\top$ can be represented by $a\to a$.
+Thus the chain is closed under all three operations. Comparing the values
+of $P,Q$ proves $\Lin(P,Q)$ under each choice. Disjunction left reassembles
+the cases. Every initial sequent of $\G$ is therefore available from $J_X$.
+Necessity follows by taking the $V_{ab}$ themselves as goals.
+\end{proof}
+
+\begin{proposition}\label{independent}
+No member can be deleted from $J_X$, even if all comparisons
+$\Lin(a,b)$ between atoms are added for free.
+\end{proposition}
+\begin{proof}
+For the omitted ordered pair $(a,b)$ take a Kripke frame with a root,
+two incomparable successors $u,v$ and a common greatest world $t$.
+Force $a$ at $u,t$, force $b$ just at $t$, and force all other atoms
+everywhere. The upset of $b$ is contained in that of $a$, so the atomic
+comparisons hold. At $u$ the implication $a\to b$ fails, while $v$
+forces $a\to b$ and fails to force $a$. Hence $V_{ab}$ fails at the root.
+The reverse comparison and every $V$ involving a constantly true atom hold.
+\end{proof}
+
+\section{The separation criterion}
+
+An ordered partition $w=(B_1,\ldots,B_k)$ lists the nonempty blocks of
+equal atom values in increasing order. A \emph{prefix} $p$ consists of
+any initial list of blocks, including the empty list. It assigns to the
+listed blocks distinct values strictly below $1$ in increasing order and
+to all unlisted atoms the value $1$. Write $p\pre q$ for extension by
+appending blocks. Let $v_p$ evaluate formulas in this G\"odel chain, where
+$x\to y=1$ if $x\le y$ and $x\to y=y$ otherwise. Only relative order matters.
+The order on prefixes is precisely the one read by deconcatenation in the
+dual Hopf monoid of set compositions \cite{AM}. Cutting a full word after
+its first $j$ blocks leaves a prefix and a composition on the unused atoms.
+
+Write $\mathcal L=(\Lin(P_i,Q_i))_{i=1}^m$. Associate to $p$ a nonempty
+subcube $C(p)$ of $\{0,1\}^m$. Bit $0$ at position $i$ is allowed when
+$v_p(P_i)\le v_p(Q_i)$, and bit $1$ when the reverse inequality holds.
+A tie leaves both bits available. If $p\pre q$, collapsing the added
+final segment of values to $1$ gives a homomorphism of G\"odel chains.
+It follows that $C(q)\subseteq C(p)$.
+
+\begin{theorem}[Separation]\label{separate}
+The family $\mathcal L$ is adequate if and only if incomparable prefixes
+have disjoint subcubes. It suffices to test distinct children of each prefix.
+\end{theorem}
+\begin{proof}
+Suppose $p,q$ first differ in their next blocks $U,V$.
+After interchanging them if necessary, choose $a\in U\setminus V$ and
+$b\in V$. At $p$ we have $v_p(a)\le v_p(b)$ and $v_p(a)<1$.
+At $q$ we have $v_q(b)<v_q(a)$. Realise each chain valuation by a finite
+linear Kripke model. For $k$ listed blocks use $k+1$ worlds and assign
+to block $j$ the upset of the last $j$ worlds. Unlisted atoms hold everywhere.
+
+If the cubes meet, attach the two chains above a new root forcing no atoms.
+For each instance the shared bit supplies an implication true on both
+branches. At the root, if neither parameter holds, that implication still
+holds. If one parameter holds there, the implication \emph{to} it holds.
+Thus the root forces $\mathcal L$. But the $p$ branch refutes
+$(a\to b)\to a$ and the $q$ branch refutes $a\to b$. The root fails
+$V_{ab}$, contradicting Lemma~\ref{basis}.
+
+Conversely, by intuitionistic Kripke completeness, inadequacy gives
+a rooted model forcing $\mathcal L$ and failing some test. Among worlds
+still failing a test take $x$ forcing as many of the finitely many tests as
+possible. Choose $V_{ab}$ failing there. There are worlds $u,v\ge x$ with
+\[
+ u\Vdash a\to b,\quad u\nVdash a,\qquad
+ v\Vdash a,\quad v\nVdash b .
+\]
+Both witnesses force $V_{ab}$, the first by its left disjunct and the
+second because it forces $a$. By persistence and maximality both force
+every test. In each cone above $u$ or $v$ the upsets of atoms together with the
+whole cone form a chain closed under the operations, by the argument of
+Lemma~\ref{basis}. Thus each cone determines a prefix. At $u$ the atom $a$
+is listed no later than $b$, possibly with $b$ unlisted. At $v$ the atom
+$b$ is listed and $a$ is unlisted. These prefixes are incomparable.
+For every instance a disjunct forced at $x$ is forced in both cones.
+The resulting common bit vector contradicts separation. The last assertion
+follows from nesting of the cubes.
+\end{proof}
+
+\section{The exact number of instances}
+
+For a positive integer $s$ let $\Pow(s)$ be the least power of two at
+least $s$. Define $u_0=1$ and, for $n\ge1$,
+\begin{equation}\label{cost}
+ u_n=\Pow\left(\sum_{k=1}^n\binom nk u_{n-k}\right),
+ \qquad d_n=\log_2 u_n .
+\end{equation}
+
+\begin{theorem}\label{exact}
+The least size of an adequate family on $n$ atoms is $d_n$.
+\end{theorem}
+\begin{proof}
+At a prefix with $r$ unused atoms, the next block can be any nonempty
+subset of those atoms. We show by induction that its cube has at least
+$u_r$ points. A leaf needs one. The cubes of the children are disjoint
+subsets by Theorem~\ref{separate}. A block of size $k$ leaves $r-k$ atoms.
+Adding the lower bounds gives the sum in \eqref{cost}. The parent cube
+has power-of-two size, which gives the rounding. At the empty prefix
+$2^m\ge u_n$.
+
+For the converse start with the cube of $d_n$ bits. At each prefix reserve
+a subcube of size $u_{r-k}$ for every next block of size $k$. This can be
+done by fixing successive initial bits. In the binary interval for the
+parent, allocate the required intervals consecutively in decreasing order
+of length. All lengths are powers of two and the starting point of each
+interval is a multiple of its length. The sum fits by \eqref{cost}.
+This assigns a distinct bit word $c(w)$ to each full ordered partition.
+
+It remains to realise these allocations by formulas. For a full word $w$ let
+\[
+ H_w=\bigwedge_{a\ne b}
+ \begin{cases}
+  a\to b & w(a)\le w(b),\\
+  (a\to b)\to a & w(a)>w(b),
+ \end{cases}
+\]
+where $w(a)$ denotes the block index. Then $v_p(H_w)=1$ exactly when
+$p\pre w$. Indeed the tests determine the order of the listed atoms and
+place every listed atom strictly below every unlisted one. Both tests
+hold between unlisted atoms. Discard any coordinate constant on all leaf
+words, since such a bit cannot separate siblings. For each remaining
+coordinate $i$ take
+\[
+ P_i=\bigvee_{c(w)_i=1} H_w,\qquad
+ Q_i=\bigvee_{c(w)_i=0} H_w .
+\]
+If a reserved subcube fixes bit $i$ to zero, all completions of its prefix
+have this bit. Hence $Q_i$ has value $1$ and $P_i$ has value less than $1$
+there, so only bit zero is allowed. The other case is symmetric. Two disjoint
+binary subcubes fix some common coordinate to opposite bits, and each
+contains a descendant leaf. That coordinate was retained. Theorem~\ref{separate}
+therefore proves adequacy with at most $d_n$ instances. The lower bound
+forces equality. For $n=1$ the empty family suffices.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Number of atoms $n$ & 1&2&3&4&5&6&7\\
+\midrule
+Ordered partitions &1&3&13&75&541&4683&47293\\
+Counting bound $\lceil\log_2 |{\rm Comp}(X)|\rceil$ &0&2&4&7&10&13&16\\
+Exact minimum $d_n$ &0&2&4&7&10&14&18\\
+Ordered atomic instances $n(n-1)$ &0&2&6&12&20&30&42\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At six atoms the children already require $8451$ points, exceeding
+$2^{13}$. Counting only complete cases misses this obstruction.
+The recurrence for the number of ordered partitions uses the same
+first-block decomposition without rounding. Thus the coproduct identifies
+the intermediate objects on which the extra constraint is imposed.
+The rounding itself comes from binary disjunction.
+
+\begin{corollary}
+$d_n=\log_2(n!)+O(n)$.
+\end{corollary}
+\begin{proof}
+The singleton first blocks give $u_n\ge n!$. Inductively $u_n\le 4^n n!$,
+since rounding costs a factor of at most two and
+$2\sum_{k\ge1}4^{-k}/k!<1$.
+\end{proof}
+
+\subsection{Falsity}
+
+\begin{theorem}\label{falsity}
+With $\bot$ in the language, the optimum for $n\ge1$ is $d_n+1$.
+\end{theorem}
+\begin{proof}
+Include $\bot$ as an extra symbol fixed at zero. It must belong to the
+first block. In Lemma~\ref{basis} the additional nontrivial tests are
+$V_{a\bot}$, intuitionistically equivalent to $\neg a\lor\neg\neg a$.
+The chain now includes the empty upset. In the representation of a prefix
+with $k$ blocks use $k$ worlds and assign block $j$ the last $j-1$ worlds.
+The root construction of Theorem~\ref{separate} still works. For different
+zero blocks one can always choose $b=\bot$ and $a$ in their symmetric
+difference. In the converse, failure of $V_{a\bot}$ gives the same two
+strict successors.
+
+Use the whole bit cube as the parent for the first split. This parent
+represents no valuation, since $\bot$ must already have value zero.
+Any subset of the $n$ atoms can accompany $\bot$, including the empty
+subset. Below that split the previous recurrence applies. The disjoint
+subcubes need, and the same construction supplies, a cube of size
+\[
+ \Pow\left(\sum_{k=0}^n\binom nk u_{n-k}\right)=2u_n.
+\]
+Indeed the sum is strictly greater than $u_n$ and at most $2u_n$.
+The selectors $H_w$ now include the comparisons with $\bot$.
+\end{proof}
+
+\subsection{A direct transformation in \texorpdfstring{$\LJ$}{LJ}}
+For an input derivation over $\G$, replace auxiliary variables throughout
+by a fixed member of $X$. Fix the chosen family $\mathcal L$. For each
+ordered pair prepare a cut-free $\LJ$ derivation of $\mathcal L\seq V_{ab}$.
+For the optimal family these certificates exist by Theorems~\ref{separate}
+and~\ref{exact} and can be obtained by ordinary intuitionistic proof search.
+For the atomic family the certificates just use the equivalence in \S1.
+
+Carry $\mathcal L$ on the left throughout the derivation. Replace each
+prelinearity initial sequent by the case proof of Lemma~\ref{basis} with
+the certificates cut in. The case proof can be built inside $\LJ$ by
+induction on parameters, deriving their equivalences to atoms, $\top$
+or, when present, $\bot$,
+and using the chosen comparisons. Restore each original rule, with exchange
+and contraction on the added context as needed. Apply intuitionistic Cut
+elimination to this one derivation. Finally discharge the members of
+$\mathcal L$ by one Cut each with their initial sequents. The only
+remaining Cuts are on the prescribed prelinearity instances.
+
+This is a special case of the transformation sought in \cite[\S8]{CLR}.
+The optimal family has a semantic justification, while the proof conversion
+uses only sequents. It does not preserve individual Cut occurrences or
+require local analyticity as in \cite{Cut}. Even allowing a different
+family for each goal cannot improve the worst-case interface bound.
+Take the conjunction of the $V_{ab}$ as one goal. Any family proving it
+is adequate by Lemma~\ref{basis}. The disjunctions in the first construction
+are large. We next replace them without increasing the number of instances.
+This concerns formula size. It gives no upper bound on the size of the
+cut-free intuitionistic proof.
+
+\section{Sequents with several vocabularies}\label{sec:local}
+
+A single family for all of $X$ compares atoms that may never occur together.
+We stay in the language without $\bot$.
+Let $X=X_1\cup\cdots\cup X_m$ and $n_i=|X_i|\ge1$. Call a sequent \emph{local}
+if each of its formulas is over some $X_i$. Call $\mathcal L$, over $X$,
+\emph{locally adequate} if the equivalence of \S1 holds for all local
+sequents. Let $d(X_1,\dots,X_m)$ be the least size of such a family.
+Let $G$ be the graph on $X$ in which $a,b$ are adjacent if they
+lie in a common $X_i$. Write $\alpha(G)$ for the number of its acyclic
+orientations.
+
+\begin{theorem}[Local cost]\label{localcost}
+\begin{enumerate}
+\item $\lceil\log_2\alpha(G)\rceil\le d(X_1,\dots,X_m)\le\sum_i d_{n_i}$.
+\item If the $X_i$ are pairwise disjoint, then $d(X_1,\dots,X_m)=\sum_i d_{n_i}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Upper bound.} Take an adequate family $\mathcal L_i$ of size $d_{n_i}$
+over each $X_i$. It derives $\Lin(A,B)$ for all $A,B$ over $X_i$. Let
+$\Gamma\seq F$ be local and derivable in $\G$. By case distinctions on these
+formulas it suffices to derive $\Gamma\seq F$ from a choice of one
+direction for any two subformulas of the same formula of the sequent.
+This is the theorem on local comparisons in \emph{Linked Lemmas}, \S6.3.
+
+\emph{Conflicts.} Let $\mathcal L$ be locally adequate. Say that prefixes
+$p,q$ \emph{conflict} at an edge $ab$ of $G$ if, after interchanging $p,q$
+or $a,b$ if necessary, $v_p(a)\le v_p(b)$, $v_p(a)<1$ and $v_q(b)<v_q(a)$.
+Then $C(p)\cap C(q)=\varnothing$. Otherwise the first half of the proof of
+Theorem~\ref{separate} gives a model that forces $\mathcal L$ and fails
+$V_{ab}$. But $\seq V_{ab}$ is local and derivable in $\G$.
+
+\emph{Lower bound in (1).} Each acyclic orientation of $G$ is induced by some
+linear order of $X$. Two orders that induce different orientations
+conflict as full words. So there are $\alpha(G)$ disjoint nonempty subcubes
+of $\{0,1\}^{|\mathcal L|}$.
+
+\emph{Lower bound in (2).} We show that $|C(p)|\ge\prod_iu_{r_i}$ if $p$
+leaves $r_i$ atoms of $X_i$ unlisted. This is clear if all $r_i\le1$.
+Otherwise let $r_1\ge2$, say. Extend $p$ by each nonempty set of
+unlisted atoms of $X_1$ as the next block. Two such extensions first
+differ in a block within $X_1$, so they conflict at an edge. Their cubes are
+disjoint and contained in $C(p)$. By induction
+\[
+ |C(p)|\ \ge\ \sum_{k=1}^{r_1}\binom{r_1}k u_{r_1-k}\prod_{i>1}u_{r_i}.
+\]
+The left side is a power of two, and so is the product on the right.
+Hence $|C(p)|\ge u_{r_1}\prod_{i>1}u_{r_i}$ by \eqref{cost}. For the empty
+prefix this gives $2^{|\mathcal L|}\ge\prod_iu_{n_i}$.
+\end{proof}
+
+\begin{corollary}
+If $G$ is connected with $N$ atoms, then
+$N-1\le d(X_1,\dots,X_m)\le\min\{d_N,\sum_i d_{n_i}\}$.
+\end{corollary}
+\begin{proof}
+Each orientation of a spanning tree extends to an acyclic orientation of
+$G$, so $\alpha(G)\ge2^{N-1}$. A family adequate over $X$ is locally adequate.
+\end{proof}
+
+Since $d_N=\log_2(N!)+O(N)$, for connected $G$ locality saves at most a
+factor of order $\log N$. This is attained, up to a constant, for a chain of
+vocabularies $\{a_1,a_2\},\{a_2,a_3\},\dots$, where $2(N-1)$ instances
+suffice. If many vocabularies overlap, one family for all of $X$ can be
+smaller than the sum. The exact value for overlapping vocabularies is open.
+
+\paragraph{The antipode.}
+The lower bound in (1) is a value of an antipode. In the Hopf monoid of graphs
+\cite{AA}, with $\Delta_{I,J}G=G|_I\otimes G|_J$, let $\xi(G)$ be $1$ if $G$
+has no edges and $0$ otherwise. The convolution powers of $\xi$ count proper
+colourings, so $(\xi\circ S)(G)$ is the chromatic polynomial at $-1$, which is
+$(-1)^{|X|}\alpha(G)$ by Stanley's theorem. Thus
+$d(X_1,\dots,X_m)\ge\log_2|(\xi\circ S)(G)|$.
+
+\section{Optimal families of polynomial size}\label{sec:small}
+
+The selectors $H_w$ above make the coding argument transparent, but writing
+one disjunct per full word can cost more symbols than the entire atomic
+family. We now count formula symbols with every repeated subformula written
+out. As in the distinction between proof length and formula evaluation in
+\cite{Bonet,Buss}, a bound here concerns the displayed formulas alone.
+
+\begin{theorem}\label{small}
+Both exact minima can be attained by families of polynomial total symbol
+count. Each parameter has implication depth at most two and total formula
+depth $O(\log(n+1))$. The family can be constructed in polynomial time.
+\end{theorem}
+\begin{proof}
+We first describe how to read one bit of the allocation in
+Theorem~\ref{exact} from a single block. Fix a numbering of the atoms.
+At a node with remaining set $R$ of size $r$, sort its possible next blocks
+by increasing size, then in colexicographic order within each size. In this
+order the largest element of the symmetric difference belongs to the later
+set. Intervals start at zero relative to the parent interval. The local
+offset of a block $B$ of size $k$ is
+\begin{equation}\label{offset}
+ L(R,B)=\sum_{j=1}^{k-1}\binom rj u_{r-j}
+                   +\rank_{R,k}(B)\,u_{r-k}.
+\end{equation}
+The rank starts at zero. If $B$ occupies positions
+$1\le b_1<\cdots<b_k\le r$ in the numbered set $R$, it is
+$\sum_{j=1}^k\binom{b_j-1}{j}$. Indeed, count earlier sets by their
+last differing position, fixing the common larger elements.
+
+\paragraph{One block determines a bit.}
+Number the bits from zero at the least significant end. For $0\le i<d_n$
+put
+\[
+ t=n-\max\{s:0\le s\le n,\ d_s\le i\},\qquad d_0=0.
+\]
+In a full word take the block containing the $t$-th atom when blocks
+are read from low to high. On entering this block the parent has
+$d_r>i$, and the child has $d_{r-k}\le i$. Here we use monotonicity,
+which follows from the singleton summands in \eqref{cost}.
+The parent starts at a multiple of $2^{i+1}$. The child starts at a
+multiple of its own length $2^{d_{r-k}}$, so moving to any point of the
+child cannot change bit $i$. Thus bit $i$ of every descendant leaf is
+bit $i$ of \eqref{offset}. No earlier or later offset is needed.
+
+\paragraph{Local comparisons.}
+For each atom $a$ let $R_a$ consist of the atoms at least as high as $a$,
+and $B_a$ of the atoms tied with $a$. These sets use only comparisons
+with $a$. For $b\in\{0,1\}$ form the Boolean predicate
+\[
+ T_{a,i,b}:\quad
+ \text{if } n-|R_a|<t\le n-|R_a|+|B_a|
+ \text{ then bit }i\text{ of }L(R_a,B_a)\text{ is }b .
+\]
+On full words the conjunction over all $a$ tests exactly bit $b$ at $i$.
+The implication in this display is a Boolean instruction for constructing
+a formula. Write the Boolean formula in negation normal form. Replace a
+positive comparison $x\le y$ and its negative literal, respectively, by
+\[
+                   x\to y,\qquad (x\to y)\to x .
+\]
+Keep $\land,\lor$. Boolean constants true and false, if needed, may be
+replaced in the test for $a$ by $a\to a$ and $(a\to a)\to a$.
+Write $F_{i,b}$ for the conjunction of these translated tests.
+
+On a full word every atom has value below $1$, so exactly one literal
+of each pair has value $1$. On a prefix both literals may have value $1$
+when both atoms are unlisted. This is why we use a conjunction over
+candidate atoms. If a prefix fixes bit $i$ to $b$ in its reserved interval,
+it already includes the block crossing position $t$. Then $F_{i,b}$ is
+true by collapse from any full completion. For $a$ in that block, every
+comparison in its own test has at least one listed argument. All its
+literals remain exact and $T_{a,i,1-b}$ is false. Hence $F_{i,1-b}$
+has value below $1$. The instances $\Lin(F_{i,1},F_{i,0})$ therefore
+separate siblings as before.
+
+\paragraph{Symbol count.}
+For clarity, all constants in \eqref{offset} can be tabulated in polynomial
+time and have $O(n\log(n+1))$ bits. Counts, ranks and offsets can be computed
+by a constant number of stages of bounded fan-in Boolean circuits, each
+of depth $O(\log(n+1))$. First compute all prefix counts of membership in
+$R_a,B_a$ in parallel. At an atom in $B_a$ these give its position $b_j$
+and its index $j$. Use equality tests and balanced disjunctions for the
+binomial table, contributing zero off $B_a$. Sum the contributions in
+parallel. The first sum of \eqref{offset} is another table lookup, and the
+last multiplication is a shift selected by $r-k$.
+
+For each sum, group three binary numbers into two by columnwise sum and
+shifted carry, in constant depth per round. Logarithmically many rounds
+leave two numbers. Carries for their sum are computed by balanced
+composition of the two-valued carry maps on intervals of bits. This gives
+the claimed depth with polynomially many gates. Unfolding a bounded
+fan-in circuit of logarithmic depth into a formula costs only polynomially
+many symbols. Pushing negations to the literals preserves this bound.
+There are only polynomially many tests and the replacements have constant
+size and implication depth at most two.
+
+\paragraph{The zero block.}
+With falsity use $N=n+1$ symbols including $\bot$ and put
+$t=N-\max\{s\le n:d_s\le i\}$ for $0\le i\le d_n$.
+The initial parent has exponent $d_n+1$. Its children all contain $\bot$.
+For this split use \eqref{offset} on the $n$ ordinary atoms, with
+$B\setminus\{\bot\}$ in place of $B$ and the sum starting at $j=0$.
+The rank of the empty set is zero. At subsequent splits use the original
+formula. Whether the candidate block is the first is detected by its
+containing $\bot$. The same proof applies, since the atom chosen in the
+crossing block, possibly $\bot$ itself, has value below $1$.
+\end{proof}
+
+\section{What do the hypotheses already decide?}\label{sec:relative}
+
+Return to the positive language. Fix a finite background $\Gamma$ over $X$.
+Call a family \emph{adequate over $\Gamma$} if the embedding of \S1 holds
+with $\Gamma$ added on both sides, for every additional context and goal.
+By the same replacement argument it suffices to derive the tests $V_{ab}$
+from $\Gamma,\mathcal L$. The prefixes $p$ satisfying $v_p(\Gamma)=1$
+form a tree $T_\Gamma$ closed under prefixes, by collapse. Its root is
+the empty prefix. Its leaves, called \emph{terminal prefixes}, can have
+unlisted atoms. This use of chains is related to the dual description of
+free G\"odel algebras \cite{Carai}.
+
+For any prefix $p$ define $H_p$ as before, comparing all atoms according
+to $v_p$, and add as conjuncts the unlisted atoms themselves. Thus
+\begin{equation}\label{selector}
+                      v_q(H_p)=1\quad\Longleftrightarrow\quad q\pre p .
+\end{equation}
+Indeed, no unlisted atom of $p$ can be listed by $q$. The tests on the
+remaining atoms prevent splitting a tie, reversing two listed blocks or
+omitting a block and then listing a later one.
+
+A family is \emph{decisive over $\Gamma$} if each choice of one direction
+per instance, added to $\Gamma$, proves $H_w$ intuitionistically for some
+terminal $w$. Such a choice determines a case in which all parameter
+comparisons can be made. In particular, a decisive family is adequate.
+For $p\in T_\Gamma$ put
+\[
+ u(p)=
+ \begin{cases}
+ 1 & p\text{ terminal},\\
+ \Pow\bigl(\sum_{q\text{ child of }p}u(q)\bigr)&\text{otherwise}.
+ \end{cases}
+\]
+
+\begin{theorem}[Fixed comparisons]\label{relative}
+A family is decisive over $\Gamma$ exactly when its cubes separate
+incomparable elements of $T_\Gamma$. The least size is
+$\log_2 u(\varnothing)$. For Harrop $\Gamma$ this is also the minimum for
+adequacy over $\Gamma$.
+\end{theorem}
+\begin{proof}
+If two prefixes admit the same directions, decisiveness places them both
+below one terminal prefix by soundness and \eqref{selector}.
+Conversely fix directions $\sigma$. The prefixes in $T_\Gamma$ allowing
+$\sigma$ form a chain. Extend its greatest member to a terminal $w$.
+In any intuitionistic model of $\Gamma$ and these directions, failure of
+a test would give two incomparable prefixes allowing $\sigma$, by the
+two-witness argument of Theorem~\ref{separate}. Thus every test holds,
+and the cone of the root determines a prefix allowing $\sigma$. This
+prefix lies below $w$, so the root forces $H_w$. Completeness gives the
+required proof. The packing and allocation of Theorem~\ref{exact} apply
+node by node, using the terminal selectors \eqref{selector}.
+
+Harrop formulas here are generated from atoms by conjunction and
+$F\to H$ with arbitrary $F$ and Harrop $H$. When joining two chains,
+force an atom at the new root exactly if both old roots force it.
+Any Harrop formula forced at both old roots persists at the new one.
+For an implication, if its antecedent holds at the new root, both old
+roots force its consequent, so induction applies to that consequent.
+Thus the countermodel for overlapping cubes preserves $\Gamma$.
+Adequacy forces separation in this case.
+\end{proof}
+
+\paragraph{Why the hypothesis on $\Gamma$ matters.}
+Take $\Gamma$ to consist of all $V_{ab}$. Every prefix remains possible,
+yet the empty family is already adequate. In fact the exact obstruction
+for arbitrary backgrounds can involve more than two branches.
+
+\begin{proposition}[Arbitrary backgrounds]\label{fork}
+Take an antichain $D$ of at least two prefixes in $T_\Gamma$. Join their
+chain models at a new root, allowing any set of root atoms common to all
+branches. Call $D$ an obstruction if some such root forces $\Gamma$.
+Then $\mathcal L$ is adequate over $\Gamma$ exactly when
+$\bigcap_{p\in D}C(p)=\varnothing$ for every obstruction.
+\end{proposition}
+\begin{proof}
+If a bit vector is common to all branches the new root forces each
+instance as in Theorem~\ref{separate}, and two branches refute a test.
+Conversely use the finite model property of intuitionistic logic and
+take a maximal world failing some test in a countermodel. Each strict
+successor forces every test and determines a prefix. Keep only the
+maximal prefixes among these and the original root atoms. The two
+witnesses to failure ensure that at least two incomparable prefixes
+remain. Replacing the successors by the corresponding chains preserves
+truth at the root by induction. For an implication one needs its local
+condition there and its truth at all strict successors. The latter is
+unchanged, since truth passes to shorter prefixes by collapse.
+This gives an obstruction. A disjunct of each instance forced at the
+original root supplies the common vector.
+\end{proof}
+
+This criterion also synthesises formulas. A bit amounts to two prefix-closed
+subsets covering $T_\Gamma$, the sets where zero and one are allowed.
+Conversely, for any such cover $(D_0,D_1)$ use
+$P=\bigvee_{p\in\max D_1}H_p$ and $Q=\bigvee_{p\in\max D_0}H_p$.
+By \eqref{selector} the allowed bits of $\Lin(P,Q)$ are exactly the
+prescribed ones. A cover with an empty side can be discarded. Hence the
+minimum is a finite set cover problem. A cover excludes $D$ when $D$ is
+contained in neither side. Select as few covers as possible so that every
+obstruction is excluded.
+
+\begin{theorem}[Adaptive comparisons]\label{adaptive}
+Suppose that an instance may be chosen according to earlier answers.
+At its two children assume its two directions respectively. Require each
+leaf to prove a specified terminal selector from $\Gamma$ and the path
+assumptions. If $T_\Gamma$ has $l$ leaves, the minimum number of leaves of
+such a decision tree is $l$ and the minimum worst-case depth is
+$\lceil\log_2 l\rceil$.
+\end{theorem}
+\begin{proof}
+Each terminal valuation follows at least one path, and by
+\eqref{selector} two different terminals cannot use the same leaf.
+Conversely split the current set of terminals into halves $A,B$ and
+compare $\bigvee_{w\in B}H_w$ with $\bigvee_{w\in A}H_w$.
+Take the forward implication on the branch for $A$. Every prefix satisfying
+the path so far extends to a terminal in the current set. If it extends
+to one in $B$, the forward implication gives an extension in $A$ as well.
+The other branch is symmetric. Hence all prefixes satisfying a complete path
+lie below the terminal at its leaf. The two-witness argument again rules
+out failure of any test in an intuitionistic model of that path. As in
+Theorem~\ref{relative}, this yields the required derivation.
+\end{proof}
+
+With six unrestricted atoms one therefore needs fourteen fixed instances
+but only thirteen comparisons along a worst-case adaptive path. This
+comparison concerns decisive leaves. Total tree size and adaptive depth
+are different measures.
+
+\section{Two costs from the coproduct of orders}\label{sec:orders}
+
+Let $P$ be a finite order on $X$. Compare the Harrop backgrounds
+\[
+ \Gamma_{\mathrm w}(P)=\{a\to b:a<_P b\},\qquad
+ \Gamma_{\mathrm s}(P)=\{(b\to a)\to b:a<_P b\}.
+\]
+The second test enforces $v(a)<v(b)$ when $v(b)<1$. It also allows
+both values to be $1$. In either tree every prefix extends to a full
+word by listing the remaining atoms in a linear extension. The terminal
+words are precisely the weakly and strictly increasing words, respectively.
+
+Use the Hopf monoid of posets with disjoint union and restriction to an
+ideal and its complement \cite{AA}. For $j=\mathrm w,\mathrm s$ let
+$F_j(P)$ sum the corresponding terminal words in the dual Hopf monoid
+of set compositions. This gives the two maps $W,Q$ of \emph{Linked Lemmas},
+\S8. Disjoint union gives quasi-shuffle. For $X=I\sqcup J$ we have
+\[
+ \Delta_{I,J}F_j(P)=
+ \begin{cases}
+ F_j(P|_I)\otimes F_j(P|_J)& I\text{ an ideal of }P,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+Indeed any contributing prefix lies on an ideal, and concatenation
+recovers a unique full word from the two factors. A one-block first factor
+is allowed on every nonempty ideal in the weak case. In the strict case
+the ideal must also be an antichain.
+
+For functions of finite orders use convolution
+$(f*g)(P)=\sum_{I\in J(P)}f(P|_I)g(P|_{X\setminus I})$.
+Let $\varepsilon$ be supported on the empty order with value one, let
+$\zeta(P)=1$, and write $S$ for the antipode on orders.
+
+\begin{theorem}[Weak and strict comparisons]\label{conv}
+Put $\theta_{\mathrm w}=\zeta$ and
+$\theta_{\mathrm s}(P)=(-1)^{|P|}(\zeta\circ S)(P)$.
+Define $l_j(\varnothing)=u_j(\varnothing)=1$ and for $P\ne\varnothing$ set
+\[
+ l_j(P)=((\theta_j-\varepsilon)*l_j)(P),\qquad
+ u_j(P)=\Pow\bigl(((\theta_j-\varepsilon)*u_j)(P)\bigr).
+\]
+Over $\Gamma_j(P)$ the exact adaptive depth is
+$\lceil\log_2 l_j(P)\rceil$ and the exact size of a fixed adequate family
+is $\log_2 u_j(P)$.
+\end{theorem}
+\begin{proof}
+The inverse character $\zeta\circ S$ equals $(-1)^{|P|}$ on antichains
+and vanishes otherwise. Indeed its proposed convolution with $\zeta$
+on a nonempty order sums $(-1)^{|I|}$ over subsets of the minimal elements
+and is zero. Thus $\theta_{\mathrm s}$ selects exactly the antichain ideals
+in the first factor. After any permitted first block $I$ the continuation
+tree is the tree for $P|_{X\setminus I}$. Each equation now follows from
+the first-block decomposition and Theorems~\ref{relative} and~\ref{adaptive}.
+\end{proof}
+
+For an antichain both equations for $u_j$ reduce to \eqref{cost}. For an
+$n$-element nonempty chain the weak background requires $n-1$ fixed
+instances, since every initial segment is allowed and
+$u_{\mathrm w}(P)=2^{n-1}$. The strict background requires none.
+
+The cost of rounding can be localised. Define $e_j(\varnothing)=0$ and
+let $e_j(P)$ be $u_j(P)$ minus its unrounded right side for nonempty $P$.
+Then
+\[
+                       u_j-l_j=l_j*e_j.
+\]
+Indeed $l_j$ is the convolution inverse of
+$\varepsilon-(\theta_j-\varepsilon)$, by the finite geometric series
+in each degree. Apply this inverse to the difference of the two recursions.
+The right side counts the unused capacity at a residual order once for
+every possible history of first blocks leading to it. The antipode selects
+the admissible first blocks in the strict case. Rounding is a separate,
+nonlinear operation on the resulting integer.
+
+\paragraph{An atomic hypersequent supplies both problems.}
+For an atomic hypersequent $H$ draw an edge $a\to b$ for each component
+$\Gamma\seq a$ and $b\in\Gamma$. Suppose the graph is acyclic and let
+$P$ be its reachability order. Let $R_X(H)$ be the sum of the full words
+refuting $H$, with the atoms retained as labels. By the labelled reciprocity
+of \emph{Linked Lemmas}, \S8,
+\[
+ F_{\mathrm s}(P)=R_X(H),\qquad
+ F_{\mathrm w}(P)=(-1)^{|X|}\mathrm{rev}\,S_{\Sigma^*}R_X(H).
+\]
+The first equality uses strict increase along each edge. The second
+reverses the blocks after applying the antipode. It takes us to the
+cases supporting all the implications $a\to b$ along those edges.
+Thus one can start from a single countermodel sum and read the two
+comparison problems from its support and that of its antipode.
+Repeated deconcatenation recovers the permissible prefixes, hence the
+two cost recurrences. Here the Hopf monoid keeps the names of atoms.
+The incidence Hopf algebra suffices for the numerical convolution alone.
+
+\section{An application to the selection of axiom instances}\label{sec:keys}
+
+Changing the background can change the optimum even when it leaves
+every chain valuation available. We use a hypergraph to specify which
+sets of branches must be distinguished in Proposition~\ref{fork}.
+Let $\mathcal H$ be a nonempty family of subsets of
+$X$, each of size at least two. A proper colouring assigns colours to the
+atoms so that no edge is monochromatic. Write $\chi(\mathcal H)$ for the
+least number of colours. Put
+\[
+ A=\bigwedge_{x\ne y} V_{xy},\qquad
+ D_x=\bigvee_{y\ne x}(y\to x),\qquad
+ B_x=(A\to D_x)\to A,\qquad
+ G_{\mathcal H}=\bigvee_{e\in\mathcal H}\ \bigwedge_{x\in e} B_x.
+\]
+Since $A$ is G\"odel-valid, so is $G_{\mathcal H}$. By Lemma~\ref{basis}
+the question is exactly when $\mathcal L,G_{\mathcal H}\seq A$ has an
+intuitionistic proof.
+
+\begin{theorem}[Colouring]\label{colour}
+The least size of an adequate family over $G_{\mathcal H}$ is
+$\lceil\log_2\chi(\mathcal H)\rceil$.
+\end{theorem}
+\begin{proof}
+For the lower bound, give $x$ the Boolean valuation $s_x$ making precisely
+$x$ false. Given any adequate family $(\Lin(P_i,Q_i))_{i=1}^m$,
+colour $x$ by the $m$ truth values $s_x(P_i)$. Suppose an edge $e$ is
+monochromatic. Put one terminal world $s_x$ for each $x\in e$ above a
+new root forcing no atoms. The root fails $A$, as witnessed by any two
+distinct members of $e$. At $s_x$, $A$ holds and $D_x$ fails. Hence
+$A\to D_x$ fails at the root, while all proper successors force $A$.
+It follows that the root forces $B_x$ for each $x\in e$.
+
+For each $i$, either all terminals force $P_i$ or all fail to force it.
+Accordingly they share the direction $Q_i\to P_i$ or $P_i\to Q_i$.
+As in Theorem~\ref{separate}, the root forces the instance. This
+contradicts adequacy and proves the lower bound for arbitrary parameters.
+
+Conversely take a proper colouring by $m$-bit words $c(x)$. For each
+coordinate $i$ compare the two formulas
+\[
+                 E_{i,b}=\bigwedge_{x:\ c(x)_i=b} D_x,
+                 \qquad b\in\{0,1\}.
+\]
+Use $\top$ for an empty meet. Suppose a world forces $G_{\mathcal H}$ and
+fails $A$. Choose a witnessing edge $e$. For each $x\in e$ the world
+forces $B_x$ and so fails $A\to D_x$. At some extension $A$ holds and
+$D_x$ fails. There $D_y$ holds for every $y\ne x$, since $A$ makes $x,y$
+comparable and $y\to x$ fails. Thus $E_{i,c(x)_i}$ fails and the other
+side holds. Two different bits on the edge refute both directions of the
+corresponding instance at the original world. This proves sufficiency.
+\end{proof}
+
+With just one edge $X$ the optimum is one. Yet the full tree of prefixes
+survives, so the decisive cost is still $d_n$. The terminal worlds
+$\{s_x:x\in X\}$ also give an inclusion-minimal obstruction of arbitrary
+size in Proposition~\ref{fork}. Indeed, after deleting any of these worlds,
+an omitted $x$ has $D_x$ true at every remaining terminal. If the new
+root fails $A$, it then forces $A\to D_x$ and fails $B_x$.
+
+\begin{corollary}
+Deciding whether two instances suffice over a given positive background
+is NP-hard, even for G\"odel-valid backgrounds of implication depth at
+most four.
+\end{corollary}
+\begin{proof}
+Adjoin a universal vertex to a graph with at least one vertex.
+The new graph is four-colourable exactly when the original graph is
+three-colourable, an NP-complete problem \cite{GJS}. Apply
+Theorem~\ref{colour} to its edges. The displayed construction of
+$G_{\mathcal H}$ has polynomial size even when all occurrences of $A$
+are written out. The implication depths of $A,D_x,B_x$ are at most
+two, one and four respectively. Hardness persists if the permitted
+parameters have implication depth at most one, since the $E_{i,b}$
+already satisfy that bound.
+\end{proof}
+
+\paragraph{Selecting instances from a given list.}
+Demetrovics and Katona \cite[\S3]{DK} study minimal keys of a relation.
+Let a binary table have distinct rows indexed by $X$ and at least two
+rows. A key is a set of columns distinguishing every pair of rows.
+Use the complete graph on $X$ and form one instance per column by the
+formula $E_{i,b}$ above. Then a set of columns is a key if and only if
+its instances are adequate over $G_{\mathcal H}$. Sufficiency follows
+from the upper bound. For necessity observe that $s_x(E_{i,0})$ is
+precisely the bit $c(x)_i$. The lower bound therefore recovers the
+given table on the selected columns. In particular inclusion-minimal
+keys correspond exactly to inclusion-minimal adequate sublists.
+
+More generally, any nonconstant upward-closed property of subsets of a
+finite list of indices can occur as adequacy of the selected sublist.
+Take one vertex for each maximal failing set $M$ and join it to a central
+vertex. Give the centre the zero word and $M$ the characteristic word of
+its complement. The selected columns distinguish both ends of every
+edge exactly when they are contained in no maximal failing set.
+
+\paragraph{Formalisation.}
+\texttt{Hopfkin/Linked/RelativeCost.lean} proves the Kripke versions of
+Theorem~\ref{colour} and the prescribed-column criterion for persistent
+parameters with fixed truth values at the terminal valuations. The passage
+to formulas and $\LJ$, packing, size and convolution are paper proofs.
+
+\begingroup
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+\bibitem{AA} M. Aguiar and F. Ardila.
+\href{https://arxiv.org/abs/1709.07504}{Hopf monoids and generalized permutahedra}. arXiv:1709.07504.
+\bibitem{AM} M. Aguiar and S. Mahajan.
+\href{https://arxiv.org/abs/1210.3120}{Hopf monoids in the category of species}, \S11. arXiv:1210.3120.
+\bibitem{Bonet} M. L. Bonet. Number of symbols in Frege proofs with and
+without the deduction rule. In P. Clote and J. Kraj\'i\v cek (eds.),
+\emph{Arithmetic, Proof Theory, and Computational Complexity},
+Oxford Logic Guides 23, Clarendon Press, 1993, pp.~61--95.
+\bibitem{Buss} S. R. Buss. Algorithms for Boolean formula evaluation and
+for tree contraction. In the same volume, pp.~96--115.
+\bibitem{Carai} L. Carai.
+\href{https://arxiv.org/abs/2406.05480}{Free algebras and coproducts in varieties of G\"odel algebras}. arXiv:2406.05480.
+\bibitem{CLR} A. Ciabattoni, T. Lang and R. Ramanayake.
+\href{https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/boundedanalytic-sequent-calculi-and-embeddings-for-hypersequent-logics/1DAA23B256242A6420DDA98B2B364BC2}{Bounded-analytic sequent calculi and embeddings for hypersequent logics}.
+\emph{Journal of Symbolic Logic} 86 (2021), 635--668.
+\bibitem{Cut} A. Ciabattoni, T. Lang and R. Ramanayake.
+\href{https://arxiv.org/abs/2304.13657}{Cut-restriction: from cuts to analytic cuts}.
+\emph{LICS} (2023).
+\bibitem{DK} J. Demetrovics and G. O. H. Katona.
+Combinatorial problems of database models. In J. Demetrovics, G. Katona
+and A. Salomaa (eds.), \emph{Algebra, Combinatorics, and Logic in Computer
+Science}, Colloquia Mathematica Societatis J\'anos Bolyai 42, 1986.
+\bibitem{GJS} M. R. Garey, D. S. Johnson and L. Stockmeyer.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems}.
+\emph{Theoretical Computer Science} 1 (1976), 237--267.
+\bibitem{Sasaki} K. Sasaki. The simple substitution property of the intermediate
+propositional logics. \emph{Bulletin of the Section of Logic} 18 (1989), 94--99.
+\end{thebibliography}
+\endgroup
+\end{document}

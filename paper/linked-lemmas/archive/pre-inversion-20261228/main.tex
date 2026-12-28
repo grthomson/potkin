@@ -1,0 +1,1361 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd}
+\usepackage{booktabs,longtable}
+\usepackage{bussproofs}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\lab}{\mathrm{lab}}
+\newcommand{\up}[2]{#1{\restriction}#2}      % the linked lemmas
+\newcommand{\trunk}[2]{#1/#2}                % the trunk
+\newcommand{\Hl}{\mathcal{H}}
+\newcommand{\com}{\mathsf{com}}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\newcommand{\Res}{\mathsf{Res}}
+\setlength{\emergencystretch}{3em}
+\EnableBpAbbreviations
+\input{figures}
+
+\title{Preserving Lemmas under Cut Elimination\\[.3em]\large Communication, linked proofs and the coproduct of derivations}
+\author{Gavin Thomson}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which subproofs from different results of Cut elimination can be kept together? For linear hypersequents with communication and fixed occurrence matchings, pairwise compatibility suffices. Each pair must use disjoint surviving occurrences or one proof must contain the other. More strongly, any realisations of disjoint lemmas fit any proof around them. We prove this by a Hopf algebra morphism that retains the whole hypersequent at each open premise. We characterise which restrictions on the sizes of exchanged contexts preserve this replay property. The lemma side of the coproduct also detects failures of analyticity at retained Cuts. For linked proofs in G\"odel logic we determine which divisions are sound and follow occurrences through a fixed expansion of contraction.
+\end{abstract}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 4pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 4pt}
+
+\section{Introduction}\label{sec:intro}
+
+Eliminating Cuts in different orders can preserve different lemmas. Can we keep the lemmas we want from several results in a single proof? We ask for the subderivations themselves, down to their individual rule occurrences.
+
+Avron's communication rule $\com$ exchanges parts of the antecedents of two sequents \cite{Avron91}. Write a bar between the components of a hypersequent. In the linear calculus of \cref{sec:linear}, abbreviate $[A]\to B$ to $A\to B$. For distinct atoms $s,p,t,q$ put $\Gamma=s,s\to p$ and $\Pi=t,t\to q$. Consider
+\[
+ D=\frac{s\seq s\qquad p\seq p}{\Gamma\seq p}\ {\to L}
+ \qquad E=\frac{t\seq t\qquad q\seq q}{\Pi\seq q}\ {\to L}
+ \qquad C=\frac{q\seq q\qquad p\seq p}{p\seq q\mid q\seq p}\ \com .
+\]
+Cut $D$ and $E$ against the first and second components of $C$ on $p$ and $q$ respectively. Communicating whole antecedents preserves $D,E$. Postponing the left rules preserves $C$.
+\[
+ \frac{\overset{E}{\Pi\seq q}\qquad\overset{D}{\Gamma\seq p}}
+      {\Gamma\seq q\mid\Pi\seq p}\ \com
+ \qquad
+ \frac{t\seq t\qquad
+    \dfrac{s\seq s\qquad\overset{C}{p\seq q\mid q\seq p}}
+          {\Gamma\seq q\mid q\seq p}\ {\to L}}
+      {\Gamma\seq q\mid\Pi\seq p}\ {\to L}.
+\]
+Can we keep $D$ and $C$ together? Elimination fuses the two identities on $p$. Both lemmas use the surviving occurrence, yet neither contains the other.
+
+This is the only obstruction (\cref{thm:together}). Fix the occurrence matchings and give each surviving inference a name, with one name for each fused identity. In the linear calculus, complete subproofs drawn from different results can coexist exactly when each pair is disjoint in names or one is literally a subproof of the other. We can also test requests given just by names, directly on the input.
+
+\paragraph{Dividing a proof.}
+Call the part using the lemmas the \emph{trunk}. For proof trees the Connes--Kreimer coproduct \cite{ConnesKreimer98} sums $\text{lemmas}\otimes\text{trunk}$ over all ways of detaching subtrees. Coassociativity identifies the two ways of dividing a proof into three layers. The product puts independent proofs side by side.
+
+We distinguish the logical rule \emph{Cut} from a division or \emph{cut} of a proof.
+\paragraph{Division and Cut elimination.}
+Let $\Res(c)$ collect the results of eliminating Cuts in proofs joined at specified occurrences. Our basic identity is
+\[
+              \Delta\Res(c)=(\Res\otimes\Res)\Delta(c).
+\]
+Every division of a result lifts to the input. Conversely, \emph{any} results on the two sides of an input division fit together. For communication the difficulty is to recover the two premises with exactly their required components. A sequent hole per component loses this information. Keeping a whole hypersequent per premise gives a bijection, with multiplicities, and hence independent substitution (\cref{thm:com-replay,thm:together}).
+
+\paragraph{Scope.}
+\Cref{sec:linear,sec:preserve} treat the external rule and its extensions. In \cref{sec:morphism} we instead allow several inferences to be linked across branches. They can be performed separately but must stay together at a division. This second morphism lets us follow repeated uses of a rule. \Cref{sec:select} applies both constructions to analyticity. For G\"odel logic we then ask which links soundness requires, and what survives contraction. We can reprove layers with a common choice of roles or track copies in one fixed expansion.
+
+\section{Linear proofs with communication}\label{sec:linear}
+
+A sequent $\Gamma\seq C$ has a finite multiset of assumptions and one succedent. A hypersequent is a finite nonempty multiset of sequents. Both premise positions and occurrences of equal formulas are distinguished.
+
+\subsection{Linear derivations}
+
+Linear formulas are atoms, $[F_1,\dots,F_n]\to G$ ($n\ge0$), $[F_1,\dots,F_n]\land[G_1,\dots,G_m]$ ($n+m\ge1$) and $\lor_iF$ ($i=1,2$). Brackets record finite multisets of uses and $i$ the chosen disjunct. The rules are
+\begin{gather*}
+\AXC{\vphantom{$\Gamma$}}\UIC{$a\seq a$}\DisplayProof\qquad
+\AXC{$F_1,\dots,F_n,\Gamma\seq G$}\UIC{$\Gamma\seq[F_1,\dots,F_n]\to G$}\DisplayProof\qquad
+\AXC{$\Gamma\seq F$}\AXC{$F,\Delta\seq C$}\RL{Cut}\BIC{$\Gamma,\Delta\seq C$}\DisplayProof\\[1.2ex]
+\AXC{$\Delta_1\seq F_1$}\AXC{$\cdots$}\AXC{$\Delta_n\seq F_n$}\AXC{$G,\Delta\seq C$}\QIC{$[F_1,\dots,F_n]\to G,\Delta_1,\dots,\Delta_n,\Delta\seq C$}\DisplayProof\\[1.2ex]
+\AXC{$\Delta_i\seq F_i\,(i\le n)$}\AXC{$\Theta_j\seq G_j\,(j\le m)$}\BIC{$\Delta_1,\dots,\Delta_n,\Theta_1,\dots,\Theta_m\seq[F_1,\dots,F_n]\land[G_1,\dots,G_m]$}\DisplayProof\quad
+\AXC{$F_1,\dots,F_n,G_1,\dots,G_m,\Gamma\seq C$}\UIC{$[F_1,\dots,F_n]\land[G_1,\dots,G_m],\Gamma\seq C$}\DisplayProof\\[1.2ex]
+\AXC{$\Gamma\seq F$}\UIC{$\Gamma\seq\lor_iF$}\DisplayProof\qquad
+\AXC{$F,\Gamma\seq C$}\UIC{$\lor_iF,\Gamma\seq C$}\DisplayProof
+\end{gather*}
+There is no weakening or contraction. Each rule matches passive occurrences and pairs the entries of the displayed multisets bijectively with the corresponding assumptions or premises. Even the two $p$'s in $[p,p]\to G$ remain distinct. At Cut a specified formula isomorphism matches equal parts recursively. To describe the proof after removing a Cut we allow several derivations, including single holes.
+
+\begin{definition}[Cluster]\label{def:cluster}
+A \emph{cluster} is a finite family of linear derivations with possible holes. A partial matching \emph{joins} succedent occurrences to equal antecedent occurrences of other conclusions, with the same data as Cut. The multigraph on derivations with joins as edges must be acyclic.
+\end{definition}
+
+Isomorphisms preserve matchings and premise positions. Connectedness is that of the graph, and multiplication is disjoint union.
+
+\begin{definition}[Bound, partners, silent]\label{def:partners}
+Cut formulas, joined formulas and their parts are \emph{bound}. The right rule and the left rule that introduce the same bound occurrence are \emph{partners}, and so are two axioms with a common bound atom. The rule Cut, and the rules for bound formulas other than axioms, are \emph{silent}. All other rules are \emph{visible}.
+\end{definition}
+
+A visible inference survives elimination, with a block of partner axioms giving one identity. A hole is a vacant premise with its sequent. We draw the conclusion at the bottom and the premises above it.
+
+A cut $D$ of $c$ is an up-set in the tree order. Replace each maximal subtree in $D$ by a hole of the same sequent to obtain the \emph{trunk} $\trunk cD$. A whole member in $D$ leaves a hole as a member of the trunk. The \emph{lemma part} $\up cD$ consists of the removed subtrees and the old holes outside them. In each part join the boundary formulas representing the same occurrence in $c$. We retain these groups of holes for reconstruction. A connected component consisting entirely of holes represents the unit $1$.
+
+\subsection{Eliminating the Cuts}
+
+A rule is \emph{last} if its conclusion is a conclusion of the cluster. We construct results from the conclusion upwards.
+
+\begin{definition}[Steps]\label{def:steps}
+\begin{enumerate}
+\item \emph{Silent.} Remove a last Cut and join its premises at the Cut formula. When two partners other than axioms are both last, remove them and restrict their matching to the immediate parts of the formula. For $\land$ this joins each premise of the right rule to the premise of the left rule, and for $\lor$ it joins the two premises. For $\to$ it joins $F_1,\dots,F_n,\Gamma\seq G$ to each $\Delta_i\seq F_i$ at the matched occurrence of $F_i$, and to $G,\Delta\seq C$ at $G$.
+\item \emph{Output.} A last visible rule which is not an axiom is removed and becomes the last rule of the result. Each derivation joined to its conclusion goes with the premise that contains the joined formula. The results for the premises are put above the rule.
+\item \emph{End.} A connected cluster of axioms is removed and becomes one axiom. A connected cluster of holes is removed and becomes one hole, whose sequent has the formulas that are not joined.
+\end{enumerate}
+\end{definition}
+
+Write $\Res(c)$ for the set of forests obtained by running these steps to completion, taking unions on sums. Each step removes rules or finishes a group of holes. Acyclicity persists. In particular, an output splits its connected part into one part per premise. Results have neither Cuts nor joins.
+
+\begin{lemma}\label{lem:state}
+After any steps the remaining cluster is $\up cD$, where $D$ is the set of remaining rules. Steps act within connected parts.
+\end{lemma}
+\begin{proof}
+Induct on the steps. Removing a Cut exposes the matched occurrences, removing partners restricts the matching, and output distributes existing joins. These are precisely the inherited joins. Keep the positions of finished holes for reconstruction.
+\end{proof}
+
+\begin{theorem}[Trunks with a result]\label{thm:walk}
+Let $c$ be a cluster without holes, and $D$ a cut of $c$. Then $\Res(\trunk cD)$ is not empty iff $D$ does not separate partners. In particular $\Res(c)$ is not empty.
+\end{theorem}
+\begin{proof}
+A bound introduction can disappear only with its partner, and a bound axiom only with its whole block. This proves necessity. Conversely, partner closure persists by \cref{lem:state}. Suppose a connected part is stuck. It cannot consist of axioms and holes alone, since an axiom facing a hole would lack a partner. Each other member ends in a bound introduction and selects its principal join. The opposite member is neither an axiom (the formula is compound) nor a hole (the partner survives). It cannot select the same join, for then the partners could step. Thus $m>0$ members select $m$ distinct edges among themselves, contradicting acyclicity.
+\end{proof}
+
+\subsection{Communication as one rule}\label{sec:onecom}
+
+Lift a rule from $S_1,\dots,S_l$ to $S$ to the rule from $G_j\mid S_j$ ($1\le j\le l$) to $G_1\mid\cdots\mid G_l\mid S$. The side hypersequents may be empty and are separate. Add Avron's communication rule in this convention \cite{Avron91}.
+\begin{equation}\label{eq:com}
+\AXC{$G_1\mid\Theta_2,\Gamma_1\seq C_1$}\AXC{$G_2\mid\Theta_1,\Gamma_2\seq C_2$}\RL{$\com$}\BIC{$G_1\mid G_2\mid\Theta_1,\Gamma_1\seq C_1\mid\Theta_2,\Gamma_2\seq C_2$}\DisplayProof
+\end{equation}
+Call the two active sites of one communication its \emph{tops}.
+Split each $\com$ into its two tops, one per active component. The transferred occurrences in $\Theta_1,\Theta_2$ pass to the opposite premise. We obtain one tree per component. Add the paired tops as edges alongside joins and again require acyclicity. This holds for derivations since the rules connect previously separate premises.
+
+Output $\com$ when both tops are last. A tree joined at $\Theta_1$ follows that occurrence to the second premise, and similarly for $\Theta_2$. The connected part splits into the two premise proofs.
+
+\begin{proposition}[Linear communication]\label{prop:onecom}
+In the linear hypersequent calculus with $\com$ Cut can be eliminated without weakening or contraction, of formulas or of components.
+\end{proposition}
+\begin{proof}
+In a stuck connected part each nonaxiom selects either its principal join as in \cref{thm:walk} or the edge to the other top of its communication. The latter leads to another nonaxiom and cannot be selected twice, since then $\com$ could step. Again $m$ members select $m$ edges, contradicting acyclicity. The steps preserve all unbound occurrences of the conclusion.
+\end{proof}
+
+\begin{example}\label{ex:run}
+In \cref{fig:cluster} the rule $x$ blocks $\com$. Removing partners $x,y$ exposes both tops. The axiom joined at $p$ in $\Theta_1$ follows it to the second premise, leaving $q\seq q$ with the first. Hence the result is
+\[
+\AXC{$q\seq q$}\AXC{$p\seq p$}\RL{$\com$}\BIC{$p\seq q\;\mid\;q\seq p$}\DisplayProof
+\]
+\end{example}
+
+\begin{figure}[ht]
+\centering\figcluster
+\caption{A cluster. The left side proves $\seq[p]\to q\mid q\seq p$ with one $\com$, here drawn as one vertex, and the right side proves $[p]\to q,p\seq q$. The dashed line joins them at the Cut formula $[p]\to q$, whose rules $x$ and $y$ are partners.}
+\label{fig:cluster}
+\end{figure}
+
+\section{Preserving lemmas together}\label{sec:preserve}
+
+Fix a hole-free linear derivation, or a cluster as in \cref{sec:onecom}, with all tops paired and all occurrence matchings fixed. We keep $\com$ as one inference and name the surviving inferences in each result. Which complete subproofs can we prescribe simultaneously?
+
+\subsection{The premise at a division}
+
+From $p\seq q\mid q\seq p$, obtained by communication on identities, introduce implication on the right in each component. Either introduction can be last. Detaching the communication leaves one premise $p\seq q\mid q\seq p$. Replacing it by two independent sequent holes would put the introductions in separate trees, losing the choice of last inference.
+
+Accordingly each connected part still to be proved constitutes \emph{one} obligation. To compute its hypersequent, temporarily omit the edges pairing tops. In each remaining tree of joins combine the conclusion sequents and delete the joined occurrences. A tree on $n$ members consumes $n-1$ distinct succedents, leaving one. Take the resulting sequents together. We retain at a hole this entire hypersequent, the correspondence of occurrences and the identity of the obligation. An axiom closes its branch and leaves no obligation.
+
+\paragraph{The occurrence order.}
+Group the two tops of each $\com$ into one visible step, each pair of bound introductions into one silent step, and each block of partner axioms into one identity. Follow transferred occurrences to the opposite premise when finding partners. Each Cut is silent. Other rules are individual visible steps.
+
+Give each visible step a distinct name. Order the grouped steps from conclusion to premises in each component tree, ignoring self-edges. Take transitive closure \emph{before} restricting to visible names, to keep paths through silent steps. Write $x\prec y$ when $x$ must be read before $y$. This input order may differ from ancestry in any single result.
+
+\begin{lemma}[Residual proofs]\label{lem:residual-com}
+The possible lists of visible inferences are the linear extensions of $\prec$. After an initial segment, perform all available silent steps. The remaining obligations with their occurrence matchings depend only on the set of names read. Each list determines a unique labelled result, and every traversal of that result from conclusions to premises gives the same result.
+\end{lemma}
+\begin{proof}
+First retain the silent steps. A complete run exists by \cref{prop:onecom} and respects all the prescribed precedences, so they have no cycle. Conversely consider a step whose predecessors have been removed. Its rules are last in their members. For a paired introduction we must also know that the two principal occurrences now face one another on a join.
+
+Trace each end of a join separately. Removing a Cut exposes its two matched ends. Reducing a pair restricts the matching to immediate subformulas. Passing an ordinary rule sends a passive end to its specified premise. At a communication an end in an exchanged block follows the specified occurrence in the other premise. Induction gives the composite of these occurrence correspondences up to the first unprocessed rule on each path. A rule still intervening on either path would be a predecessor, since the two sites of every exchange form a single step. Thus the paired rules can be removed. The same argument exposes an entire block of identities. For a communication the condition is precisely that both tops are last.
+
+Two distinct available steps act on disjoint last members. Each replaces its members by their premises and reattaches the other incidences at their prescribed ends. Even when a join runs between the two groups these operations act on opposite ends. Hence the remaining forest agrees in either order. At a communication deleting the paired edge separates two parts. A join attached at a transferred occurrence takes its whole branch to the other premise. On the boundary this replaces that occurrence by the free antecedent contributed by the branch. Unjoined occurrences go across unchanged. This gives exactly \eqref{eq:com} with its two separate sides. A silent step preserves the boundary and connectedness of the part on which it acts.
+
+Any two linear extensions of a finite order are related by adjacent swaps of incomparable elements. This proves independence of the residual forest for a fixed set of processed steps. For a visible prefix take all silent steps whose visible predecessors belong to it. This is the greatest initial segment with that visible part. Equivalently perform available silent steps first. Such a step can be moved before a visible one without changing the output, since its connected support stays in a single premise and its boundary is unchanged. Every linear extension of the visible order therefore runs. The next name determines its obligation, its rule and its ordered premises. This gives uniqueness, and interleaving different premise proofs leaves the result unchanged.
+\end{proof}
+
+\subsection{The morphism for communication}
+
+In a bialgebra the coproduct and counit are algebra maps. The antipode $S$ of a Hopf algebra is the convolution inverse of the identity, where $f*g=m(f\otimes g)\Delta$ and the convolution unit is $\eta\varepsilon$. We use the standard existence theorem for connected graded bialgebras \cite{ABS06}.
+
+For a residual forest $r$ with available silent steps exhausted, let $[r,I]$ prescribe an initial set $I$ of visible names, leaving the remaining obligations as holes. Retain the residual proofs above these holes. For an initial $U\subseteq I$ write $r_U$ for the residual after $U$. Split independent obligations as a product. Inactive ones contribute the unit, retaining their typed positions in any surrounding proof.
+
+For an output forest $R$ we use the coproduct $\Delta R=\sum_D\up RD\otimes\trunk RD$ over all up-sets of its nodes. Each removed subtree leaves its entire conclusion as a hole if its parent remains. The product is disjoint union.
+
+Work over $\mathbb Q$ on isomorphism classes, making names disjoint in products. Let $N[r,I]$ sum the distinct labelled fragments in the Connes--Kreimer algebra of open hypersequent proofs with ordered premises. Count divisions and proofs before forgetting temporary names. Different traversals of one proof contribute once.
+
+\begin{theorem}[Replay for communication]\label{thm:com-replay}
+The interval coproduct
+\[
+ \Delta[r,I]=\sum_{U\subseteq I\ \mathrm{initial}}
+                 [r_U,I\setminus U]\otimes [r,U]
+\]
+makes the source a connected graded Hopf algebra. The map $N$ is a morphism of Hopf algebras. More precisely, for a fixed $U$, cutting a labelled result at $U$ gives a bijection with pairs consisting of any upper result and any trunk result in that summand.
+\end{theorem}
+\begin{proof}
+By \cref{lem:residual-com}, taking two successive residuals is taking the residual at the larger initial set. Both iterated coproducts are therefore indexed by flags of two initial sets with identical factors. Initial sets and residuals split over independent obligations. The two endpoints give the counit, and grading by $|I|$ gives connectedness.
+
+For the bijection, read the trunk of a divided proof first. Its names form an initial set $U$ and leave precisely $r_U$. Conversely take the prescribed trunk and upper forest. Each nonempty upper tree belongs to a unique obligation of $r_U$ by its names, even when several holes have the same hypersequent. Attach it using the occurrence correspondence there. A whole obligation on which the trunk is empty supplies a separate root. Unfilled positions remain holes. By \cref{lem:residual-com} this is a legal traversal with the prescribed pieces. Cutting again and filling again are inverse. This proves
+\[
+                  \Delta N=(N\otimes N)\Delta .
+\]
+Independent inputs give arbitrary pairs of results. The unit and counit are preserved, so the morphism commutes with the antipodes.
+\end{proof}
+
+\subsection{Prescribing complete subproofs}
+
+We return to a complete input $c$ without holes. A lemma here is a whole subproof of a result, down to its identities, with all names and premise positions. A set $B$ of names is \emph{upper} if $x\in B$ and $x\prec y$ imply $y\in B$. Call it connected if any two of its elements are joined in $B$ by a chain of comparable elements, allowing either direction at each step.
+
+\begin{lemma}\label{lem:whole}
+Leave an upper set $B$ of names unprocessed. The sets of names in the remaining obligations are exactly the connected components of $B$.
+\end{lemma}
+\begin{proof}
+Read the complement of $B$ first and complete the proof. Each remaining tree has an upper set of names, since branches can be traversed in either order. Thus no connected component of $B$ is split. Conversely write $a(x)$ for the number of premises of $x$. The number of remaining trees is
+\[
+                         \sum_{x\in B}(1-a(x)).
+\]
+Every premise of the remaining forest is occupied, and every nonroot node occupies one premise. Each connected component of $B$ is itself upper. Leaving just that component unprocessed shows that its contribution is at least one. Adding over components proves the converse inequality.
+\end{proof}
+
+\begin{theorem}[Independent substitution and simultaneous preservation]\label{thm:together}
+Fix disjoint name sets, each realised by a complete subproof of some result of $c$. Every choice of such subproofs fits every trunk obtained by detaching them in any realisation of the sets. Filling gives a bijection between these independent choices of proofs and trunk and the results realising the sets.
+
+More generally, individually realisable lemmas occur together iff each pair uses disjoint names or one is a subproof of the other.
+
+For names alone the criterion is that each set be nonempty, upper and connected, and each pair disjoint or nested. Each set determines its conclusion.
+\end{theorem}
+\begin{proof}
+Two subtrees of a forest are disjoint or nested. Any one can be left to last. By \cref{lem:whole} its names form a connected upper set. Conversely leave such a set to last. There is just one obligation, whose boundary is fixed by \cref{lem:residual-com}.
+
+Remove duplicates and consider the maximal requests, with name sets $B_1,\ldots,B_l$. Their sets are disjoint. A name in one cannot be comparable with a name in another, since both sets are upper. Leave their union $B$ to last. By \cref{lem:whole} there is one obligation for each $B_i$. It is the same obligation as when $B_i$ is left alone, since completing the other branches does not change it.
+
+Write $N(c)$ for the image of the full interval, and $N(c_{B_i})$ for the image of the full interval on the corresponding obligation. Let $T$ be the interval writing the complement of $B$. Before forgetting the names, take the part of the output coproduct having exactly $B$ on the lemma side. \Cref{thm:com-replay} and multiplicativity give
+\begin{equation}\label{eq:preserve}
+        \Delta_{B}N(c)=
+        \bigl(N(c_{B_1})\cdots N(c_{B_l})\bigr)\otimes N(T).
+\end{equation}
+Each prescribed maximal lemma occurs in its factor by lifting its own division. The product permits independent choices and the tensor leaves the trunk free. Filling is bijective by \cref{thm:com-replay}, since the names determine a unique division at $B$. Nested requests are already present in the prescribed proofs. For names alone, repeat the construction inside each maximal obligation with the induced order.
+\end{proof}
+
+\paragraph{What changes with contraction?}
+The proof uses fixed names twice. They identify the obligation to fill and make its division unique. Contraction can give one original rule two copies, only one of which belongs to a requested lemma (\cref{ex:repeated}). The theorem applies to a fixed linear input. It makes no identification of proofs across different choices of copies.
+\begin{example}
+In the opening example name the left rules $d,e$, the communication $u$ and the surviving identities $s,p,t,q$. The only comparisons are $d\prec s,p$, $e\prec t,q$ and $u\prec p,q$. Thus $D,E,C$ have connected upper sets $\{d,s,p\}$, $\{e,t,q\}$ and $\{u,p,q\}$. The first two are disjoint. The third meets both without containing either.
+\end{example}
+
+\begin{corollary}[Several divisions]\label{cor:several}
+For each proposed division of a complete result, take the names intended for its lemma side. There is a result admitting all the divisions if and only if these sets are upper and the connected components collected from all of them are pairwise disjoint or nested.
+\end{corollary}
+\begin{proof}
+Apply \cref{lem:whole,thm:together}. In the resulting proof detach the subtrees of each proposed division separately.
+\end{proof}
+
+Completeness matters in \cref{lem:whole}. The two introductions at the start of this section are incomparable, yet share an open premise. Only in the full proof does the communication above them connect their names.
+
+\subsection{Counting the proofs that keep the lemmas}\label{sec:completion-count}
+
+We may retain a logical Cut as a visible binary rule, leaving its matched formulas in the premises. To count proofs in which every retained Cut is analytic, test the prescribed lemmas and then just the trunk. Filling a hole preserves each local conclusion. The test can use the active component or the entire hypersequent, with the same convention throughout.
+
+More generally assign each inference a weight in a commutative $\mathbb Q$-algebra, depending only on the local rule instance preserved by division. Let $w$ multiply the weights in a forest. On $b=[r,I]$ put $\eta(b)=0$ if some obligation contains two or more names of $I$. Otherwise the active obligations prescribe single inferences. Put $\eta(b)=(-1)^{|I|}$ times the product of their weights, with $\eta(1)=1$.
+
+\begin{corollary}\label{cor:completion-count}
+For the compatible maximal lemmas $L_i$ in \cref{thm:together}, the sum of weights of the labelled results containing them is
+\[
+                \Bigl(\prod_i w(L_i)\Bigr)\,\eta(S(T)),
+\]
+where $S$ is the interval antipode and $T$ the trunk in \eqref{eq:preserve}. With weights $0,1$ this counts proofs passing a local test.
+\end{corollary}
+\begin{proof}
+The character $w$ has convolution inverse zero on forests containing a tree with more than one node and $(-1)^n w$ on forests of $n$ single nodes. Indeed in $w*w^{-1}$ the surviving trunks select subsets of the roots. Each contributes the same weight of the whole forest with the sign of the subset. Summing gives the counit.
+
+Each active obligation gives one tree and a single prescribed inference has a unique result. Hence $w^{-1}N=\eta$. By \cref{thm:com-replay} precomposition with $N$ preserves convolution, so $wN=\eta\circ S$. Apply this to the trunk factor of \eqref{eq:preserve}.
+\end{proof}
+
+\begin{example}
+Take the unrestricted test in the opening example. Keep $C$ and the identities on $s,t$. These identities occur in every result. The trunk $T$ has the two incomparable inferences $d,e$ in a single obligation. Writing $L_x$ and $T_x$ for the one-rule factors containing $x$ above and below the division respectively, we have
+\[
+ S(T)=-T+L_dT_e+L_eT_d.
+\]
+Here $\eta(T)=0$ and each one-rule factor has value $-1$. Thus there are two proofs keeping $C$, according to which left rule is last. Keeping $D,E$ instead leaves a single communication $u$, giving $\eta(-u)=1$. The two orders of visiting its premises give the same proof.
+\end{example}
+
+\subsection{Which exchanges admit replay?}\label{sec:blocks}
+
+At a communication, an assumption supplied by another proof is replaced by that proof's free context. This constrains the side conditions we can impose on the rule. For $k\ge2$ let $\Gamma_{ij}$ be the block sent from premise $i$ to conclusion component $j$. Allow the rule
+\begin{equation}\label{eq:blocks}
+ \frac{\bigl(G_i\mid\sum_j\Gamma_{ij}\seq C_i\bigr)_{i=1}^k}
+ {G_1\mid\cdots\mid G_k\mid
+  \bigl(\sum_i\Gamma_{ij}\seq C_j\bigr)_{j=1}^k},
+\end{equation}
+where sums are multiset unions and the lower family is joined by bars. Record the route of each occurrence. A rule label may restrict the matrix $(|\Gamma_{ij}|)$ to a set $\mathcal A$ of natural number matrices. Unrestricted $k=2$ gives \eqref{eq:com}. Allowing only diagonal entries juxtaposes the premises. Allowing diagonal and cyclic successor entries gives a cyclic exchange.
+
+The rule is sound under the usual disjunctive reading in a G\"odel chain. If the conclusion fails, all side components fail. Choose $C_i$ of least value. Every formula sent to column $j$ has value strictly above that of $C_j$, hence above that of $C_i$. Thus premise $i$ fails too.
+
+\begin{theorem}[Exchange under substitution]\label{thm:blocks}
+For a fixed label the following are equivalent.
+\begin{enumerate}
+\item One may replay the rule with the same routes after substituting an arbitrary proof for any one transferred or stationary assumption, sending its free context along that route.
+\item Membership in $\mathcal A$ depends only on the support of the matrix, and the permitted supports are closed under taking subsets.
+\end{enumerate}
+For any family of labels satisfying (2), the interval and proof Hopf algebras restrict to Hopf subalgebras on the permitted inputs and outputs. The morphism $N$ restricts between them, and \cref{thm:together} holds for the enlarged calculus.
+\end{theorem}
+\begin{proof}
+Substitution replaces one unit in a nonzero entry by any $n\ge0$. All these changes occur already with $F=[p]\to p$. There are proofs of $F^n\seq F$ for every $n$, by applying the $n$ assumptions successively to $p$ and discharging $p$. Here $F^n$ denotes $n$ copies. Fill every cell with copies of $F$ and take all $C_i=F$. Substituting at a specified occurrence changes only its cell. Repetition reaches every matrix with smaller or equal support. Conversely (2) allows every such substitution.
+
+First allow unrestricted matrices at each arity. In the acyclicity argument replace each paired edge by a new vertex incident with its $k$ sites in distinct premise trees. A blocked last site points to this vertex, which points to a member whose site is not last. Together with the selected joins of \cref{prop:onecom}, the nonaxioms and selected vertices of a stuck part would form a nonempty finite directed graph with an outgoing edge everywhere and no return along the same edge, impossible in a forest.
+
+Removing a ready vertex separates $k$ branches. Each join at a transferred occurrence carries its attached subtree to the indicated premise. The forest condition makes these subtrees disjoint and each reattaches once. The same applies to stationary occurrences with unchanged destination. Thus the output has precisely the $k$ premises of \eqref{eq:blocks}. Two available steps still act on disjoint members and update opposite ends of any shared join. The proof of \cref{lem:residual-com} now applies, grouping all $k$ sites as one step. Replay and independent substitution use only this lemma and the fixed arities.
+
+In the source require every recorded rule of the residual input to be permitted, including rules above the holes. Products and divisions preserve this restriction, since residuals only expose sites and redirect joins. In the target, division retains each local rule instance. These graded subbialgebras are connected. Condition (2) ensures that the substitutions at output remain permitted, hence $N$ maps between them.
+\end{proof}
+
+For example, requiring exactly one formula to cross each way fails (1). Supply the crossing $F$ by $\seq F$ and its block becomes empty. This concerns replay of the prescribed inference. It leaves open the existence of another proof using different inferences. Indeed \cref{thm:interleave} below gives Cut-free completeness with singleton exchanges in the presence of structural rules. The criterion assumes a single route per occurrence. Rules copying a context, including contraction, require separate treatment.
+
+\section{Divisions constrained by links}\label{sec:morphism}
+
+The external rule in \cref{thm:com-replay} is one inference with several active components. A different situation arises when copying creates several uses of a common assumption. Each use can be performed separately, yet a division must keep the uses together. We now give the morphism for these links. It acts directly on clusters, including the silent rules on either side of a division.
+
+Return to the sequent rules of \cref{sec:linear} without the external rule. Mark selected visible left rules as \emph{tops}, each bearing an instance name and a role. All tops with one name are linked. They retain their decorations under elimination, and products rename instances apart. A division respecting the links is called \emph{linked}.
+
+\subsection{The coproduct of clusters}
+
+Recall the factors $\up cD$ and $\trunk cD$ of \cref{sec:linear}.
+
+A silent rule is \emph{idle} if no path leads from it to a visible rule by moving upwards or crossing between partners. Transferring such a rule out of the trunk leaves no trace in the result. We therefore take the greatest cut with a given visible part (\cref{prop:visible}).
+\begin{definition}[Admissible cut]\label{def:admissible}
+A cut $D$ of $c$ is \emph{admissible} if it separates neither partners nor two tops of the same instance, and no rule is idle in $\trunk cD$. Let
+\[
+  \Delta(c)=\sum_{D\text{ admissible}}\up cD\otimes\trunk cD .
+\]
+\end{definition}
+
+Let $\mathcal C_{\mathbb Q}$ have as basis the smallest class containing hole-free clusters and closed under products and both factors of admissible cuts. Count cuts by occurrence. For sets of results use the same basis over the Boolean semiring $\mathbb B$, writing $\mathcal C$ for this algebra. Here addition is union, so repeated terms count once.
+
+\begin{proposition}\label{prop:cbialg}
+The cluster coproduct gives a connected graded Hopf algebra $\mathcal C_{\mathbb Q}$ and a bialgebra $\mathcal C$ over $\mathbb B$, both with counit supported on $1$.
+\end{proposition}
+\begin{proof}
+No basis cluster has an idle rule. For a cluster without holes each rule has an axiom above it, and axioms are visible. The property is preserved by products and by admissible trunks. It passes to the upper factor because every path witnessing that a rule is needed stays inside a partner-closed cut containing its starting point.
+
+For a flag $E\subseteq D$ of cuts respecting partners and tops, each boundary inherits the occurrence matching of $c$. In particular, a join across a new hole pairs the same parts in either order of restriction. Thus the three factors agree under either bracketing. Write $M$ for the middle factor. Assuming $\trunk cD$ has no idle rule, $\trunk cE$ has none exactly when $M$ has none. Indeed $M$ is the upper factor of the induced cut in $\trunk cE$. Conversely a witness in either $M$ or $\trunk cD$ is still a witness in $\trunk cE$. Thus both iterates sum over precisely the same flags.
+
+Only the two endpoint cuts give a unit factor. Admissibility is componentwise on products with disjoint instance names. The number of rules gives a connected grading, hence an antipode over $\mathbb Q$.
+\end{proof}
+
+\subsection{Which side contains a disappearing rule?}
+
+Write $x\leadsto y$ for a possibly empty path going up trees or crossing partners. Generate the prerequisite preorder by $y\preceq_c x$ for $x\leadsto y$ and both directions between tops of one instance. Its ideals $J_c$ are the cuts respecting partners and tops. Let $J_V$ be the ideals of the induced preorder on visible occurrences $V$, retaining paths through silent rules.
+
+\begin{proposition}[The visible part determines the cut]\label{prop:visible}
+Restriction $r:J_c\to J_V$, $r(E)=E\cap V$, has a right adjoint
+\[
+ D(U)=\{x\mid (\mathord{\downarrow}x)\cap V\subseteq U\}.
+\]
+It satisfies $rD=\mathrm{id}$. The admissible cuts are precisely the fixed points of the closure operator $Dr$. In particular they form a distributive lattice isomorphic to $J_V$.
+\end{proposition}
+\begin{proof}
+Downward closure gives $r(E)\subseteq U$ iff $E\subseteq D(U)$, and $rD(U)=U$ since $U$ is an ideal. A silent $x$ outside $D(U)$ has a prerequisite path to a visible rule outside $U$. The path stays outside $D(U)$. Stop at the first visible rule. No link between tops has yet been crossed, so $x$ is needed in the trunk. Conversely, if $r(E)=U$ and $x\in D(U)\setminus E$, then $x$ is silent with all visible prerequisites in $E$, hence idle in the trunk.
+\end{proof}
+
+The meet of two admissible cuts is intersection. Their join is $Dr$ applied to their union. The closure can add a silent rule whose visible prerequisites are divided between the two cuts.
+
+The progress argument of \cref{thm:walk} applies to every basis cluster. Trace a bound occurrence to its two introductions. A partner-closed division leaves both in the trunk or exposes holes on both paths, retaining the pair in the lemma part by the inherited join or Cut. Further divisions and products preserve this condition. Thus both factors always admit results.
+
+\subsection{Lifting a cut through elimination}
+
+Fix a run from $c$ to a result $R$, distinguishing occurrences even when two subtrees are isomorphic. It gives a surjection $\pi:V\to V(R)$. A visible non-axiom has its own output, and a whole connected block of partner axioms maps to the axiom that ends that part of the run.
+
+\begin{lemma}[Unique lift]\label{lem:lift}
+For each linked cut $U$ of $R$ the unique admissible cut of $c$ with visible part $\pi^{-1}U$ is $D(\pi^{-1}U)$. The map from cuts of $R$ to cuts of $c$ is a lattice embedding. The run can be arranged to produce the trunk of $R$ first, leaving just the lemma part of this lifted cut to be processed.
+\end{lemma}
+\begin{proof}
+The map $\pi$ is monotone for the prerequisite preorders. Along a path $x\leadsto y$ each strict upward move leads to a rule removed later and each partner move stays within one step. Once $x$ is output, the path remains in the parts arising from its premises, since separate parts never rejoin. For an axiom it stays within the block of partner axioms. Hence for visible endpoints $\pi(y)$ lies above or equals $\pi(x)$. Tops retain their instances, proving monotonicity. Thus inverse image is a lattice homomorphism on ideals and is injective by surjectivity of $\pi$. Composing with the isomorphism $D$ of \cref{prop:visible} gives the asserted embedding.
+
+Put $D=D(\pi^{-1}U)$. Mark for the first part of the run exactly the steps removing rules outside $D$. Partners have the same mark. To move these steps to the front, consider two consecutive steps in the wrong order. Steps on separate connected parts commute. If the first step is an output, every subsequent step within its premises either produces an output in $U$ or is silent and can reach only outputs in $U$. None of these steps is marked. If the first step is silent, a marked step cannot use a rule exposed by it, since all rules above the first belong to $D$. Its rules were therefore already last. Removing them first leaves the silent step available. Indeed a silent pair stays connected by its join, so an output assigns both its members to the same premise. In either order the joins at the remaining occurrences agree by \cref{lem:state}. If the marked step ends a block of axioms in the part just exposed by a silent step, at least one of those axioms lies above the silent rule. This would mark the silent step as well. Ends at holes can be taken when their part is finished.
+
+After these interchanges the first steps act equally well with the subtrees in $D$ replaced by holes. They give $\trunk RU$. With the subtrees present they leave $\up cD$ by \cref{lem:state}, and the remaining steps give $\up RU$.
+\end{proof}
+
+\begin{theorem}[Cut elimination is a morphism of bialgebras]\label{thm:morphism}
+For all $c,c'\in\mathcal C$,
+\[
+  \Res(c\,c')=\Res(c)\,\Res(c'),\qquad \Delta\,\Res(c)=(\Res\otimes\Res)\,\Delta(c),\qquad\varepsilon(\Res(c))=\varepsilon(c).
+\]
+\end{theorem}
+\begin{proof}
+A run on a product restricts to runs on its two factors, and any two such runs can be interleaved. The empty forest has just the empty result. Every other basis cluster has a visible rule, since none of its silent rules is idle, and hence every result has an output. This proves the product and counit assertions.
+
+For the coproduct it suffices to compare supports on a basis cluster. \Cref{lem:lift} gives the inclusion from left to right. Conversely take an admissible $D$ and runs producing $R_0$ from $\trunk cD$ and $R_1$ from $\up cD$. Replay the first run in $c$, stopping at its groups of holes. Its steps inspect only last rules and the sequents on the joins. Replacing a hole by its original subtree leaves these data unchanged. By \cref{lem:state} the trees now present, grouped by the joins at those holes, form $\up cD$. Run the second computation there, placing each output tree at the corresponding group. A group consisting entirely of old holes contributes just its hole. Here we use representatives of the parts, with their boundary occurrences identified before passing to isomorphism classes. This gives a result $R$ of $c$ with an upper cut $U$ satisfying
+\[
+                  \up RU=R_1,\qquad \trunk RU=R_0 .
+\]
+The cut is linked since tops retain their instances. This proves the other inclusion. This direction also works for a cut respecting partners and tops whose trunk has idle rules, whenever the two runs exist.
+
+For clarity, all the results used here belong to $\mathcal C$. On a cluster without holes this follows directly. At each subsequent division either part has a result by the progress argument after \cref{thm:walk}. Pair any result of one part with a result of the other. The preceding construction exhibits both as admissible parts of a result of the parent cluster. Induction over divisions and products proves the claim.
+\end{proof}
+
+The argument iterates. For a fixed run an entire chain of cuts lifts at once by \cref{lem:lift}. Conversely runs on the successive factors of a term of the iterated coproduct can be assembled starting with the lowest factor.
+
+\begin{corollary}[Dependencies common to all results]\label{cor:dependency}
+The prerequisite preorder on visible occurrences is the intersection of the preorders pulled back along all runs. In symbols,
+\[
+       x\preceq_c y\quad\Longleftrightarrow\quad
+       \pi(x)\preceq_R\pi(y)\ \text{for every run }c\longrightarrow R .
+\]
+\end{corollary}
+\begin{proof}
+Monotonicity of $\pi$ gives the forward implication. If $x\not\preceq_c y$, the principal ideal of $y$ in $V$ omits $x$. Lift it by \cref{prop:visible} and choose a run on each factor. Assembling them by \cref{thm:morphism} gives an output ideal containing $\pi(y)$ and omitting $\pi(x)$. Thus $\pi(x)\not\preceq_R\pi(y)$.
+\end{proof}
+
+\begin{example}[Why take all results?]\label{ex:diamond}
+Apply implication left $x$ and implication right $y$ to separate copies of $p\seq p$, obtaining $[\,]\to p\seq p$ and $p\seq[\,]\to p$. Join at $p$. The partner axioms form a block $A$. Between $A$ and the full cut lie $A\cup\{x\}$ and $A\cup\{y\}$. Outputting $y$ first puts $x$ above $y$ and realises the first division. The reverse order realises the second. Neither result accounts for both.
+\end{example}
+
+Over $\mathbb Q$ we will count distinct labelled proofs (\cref{prop:count}). Normalising their coefficients would lose the coproduct.
+
+\begin{proposition}\label{prop:weights}
+Even over $\mathbb R$ no coalgebra endomorphism supported on results can assign them weights of total mass one on each input.
+\end{proposition}
+\begin{proof}
+For such a map $T$ the character $\zeta$ equal to one on basis clusters satisfies $\zeta T=\zeta$, hence $(\zeta*\zeta)T=\zeta*\zeta$. But this convolution counts admissible cuts. In \cref{ex:diamond} the trunk left after removing $A$ has four cuts and each result has three.
+\end{proof}
+
+\begin{example}\label{ex:idle}
+Join the right and left introductions of $[p]\to p$ on three copies of $p\seq p$. The silent pair disappears and the three partner axioms give one axiom. The only intermediate partner-closed cut takes those three axioms. Its trunk consists of the idle pair, with result $1$. Excluding this cut makes the input primitive like its result. Admitting that trunk as a nonunit would violate the counit equation.
+\end{example}
+
+\section{Which Cuts remain analytic?}\label{sec:select}
+
+A Cut is \emph{analytic} if its formula is a subformula of a formula in its conclusion \cite[Definition~6]{CiabattoniLangRamanayake23}. Retain designated Cuts and eliminate the rest. Do the designated occurrences remain analytic in some order, or in every order? Even a Cut-free proof of the endsequent leaves these questions open.
+
+Start in the linear calculus of \cref{sec:morphism} with fixed matchings and no links. To use the cluster morphism, encode each designated Cut by implication left
+\[
+ \frac{\Gamma\seq A\qquad A,\Delta\seq B}
+      {\underbrace{[A]\to A}_{i},\Gamma,\Delta\seq B}.
+\]
+Carry the fresh occurrence $i$ passively to the final antecedent, recording it at holes. Never discharge or join it. Erasing these occurrences reads the marked rules back as Cuts with their original premise positions. All tests below use the erased sequents. An unmarked copy of the same formula still counts.
+
+\subsection{A conflict between two analytic Cuts}
+
+Write $A\le B$ for the reflexive subformula relation. Suppose $A\seq B$ and $B\seq A$ have Cut-free proofs. Put $C=[\,[A]\to B\,]\to B$. Retain the two inner Cuts and eliminate the outer one in
+\begin{equation}\label{eq:bridge}
+ \frac{\displaystyle
+    \frac{B\seq A\qquad A\seq C}{B\seq C}\ {\rm Cut}_A
+    \qquad\displaystyle
+    \frac{C\seq B\qquad B\seq A}{C\seq A}\ {\rm Cut}_B}
+      {B\seq A}\ {\rm Cut}_C .
+\end{equation}
+For $A\seq C$ use implication left on expanded identities for $A,B$, then implication right. For $C\seq B$ apply implication left to $\seq[A]\to B$ and $B\seq B$. Both designated Cuts are analytic via $C$.
+
+Joining at $C$ leaves just the two designated Cuts as possible roots. Either choice leaves the other Cut as the only available output in the joined part. With $A$ at the root, $B$ is tested at $A\seq A$, and conversely. Thus both tests can succeed together iff $A\le B$ or $B\le A$. For distinct atoms take $A=[p]\to([q]\to r)$ and $B=[q]\to([p]\to r)$. Exchange gives both proofs. Each Cut can remain analytic separately, yet joint preservation fails even though both formulas occur in the endsequent.
+
+\subsection{Choosing an order from the source}
+
+An \emph{event} is a visible nonaxiom or a block of partner axioms. Their prerequisite order $P_c$ from \cref{prop:visible} is the reverse of the reading order in \cref{sec:preserve}. A strict upward move forces later removal, so progress excludes cycles between distinct events. For an ideal $I$ put $c_I=\up c{D(I)}$. The boundary $\partial d$ of a connected factor deletes joined occurrences and passive marks from its conclusions. Each join consumes one succedent, leaving one overall. Silent steps preserve this sequent.
+
+For $e\in\max I$ put $b(I,e)=1$ if $e$ is designated and fails the test at its component boundary in $c_I$, and $0$ otherwise. This is its cost if emitted first, since the one-event trunk at $I\setminus\{e\}$ retains precisely that conclusion. Set
+\begin{equation}\label{eq:minimum}
+  m(\varnothing)=0,\qquad m(I)=\min_{e\in\max I}
+            \bigl(b(I,e)+m(I\setminus\{e\})\bigr)\quad(I\ne\varnothing).
+\end{equation}
+
+\begin{proposition}\label{prop:minimum}
+The least possible number of nonanalytic designated Cuts is $m(P_c)$. Choices attaining the successive minima specify a witnessing order.
+\end{proposition}
+\begin{proof}
+Traverse a result roots first, each inference before its premises. The remaining nodes give a descending chain of ideals losing one event at a time, which lifts by \cref{lem:lift}. Conversely each such chain in the source gives successive one-event factors. Progress and replay in \cref{thm:morphism} assemble their outputs in this order. Filling a hole preserves the tested sequent, so the costs agree in both directions.
+\end{proof}
+
+No normal proof need be constructed. At width $w$ a partition into $w$ chains gives at most $(|P_c|+1)^w$ ideals, by recording the length of each chain prefix. Each ideal has at most $w$ choices.
+
+\paragraph{Counting with occurrences.}
+Name each event. Let $\mathcal R(c)$ distinguish results by names, premise positions and matchings, identifying different traversals of the same proof.
+
+\begin{proposition}\label{prop:count}
+On the rational cluster algebra with or without linked tops, $\mathcal N(c)=\sum_{R\in\mathcal R(c)}[R]$ is an idempotent Hopf endomorphism. Brackets forget the temporary names after counting, retaining Cut marks and instance data.
+\end{proposition}
+\begin{proof}
+An output word determines at most one labelled result. As in \cref{lem:residual-com}, move available silent steps first. They commute on disjoint last rules (\cref{lem:state}) and stay in one premise through an output, since paired rules share a join. They preserve the boundary. Once they are exhausted, the next name fixes the output and successor. Close groups of holes as they finish.
+
+By \cref{lem:lift,thm:morphism} a divided labelled result gives a source division and a result on each side, and every such pair occurs. For injectivity traverse the prescribed trunk first, then the upper forest. All preimages admit this word by interleaving premise runs. The word fixes the result and the names fix its division. This bijection respects links because it preserves precisely which tops lie above the division. Restricting to all or none of each instance leaves the greatest completion unchanged by \cref{prop:visible}. Renaming acts bijectively, products combine independently, and every result is fixed. This proves the assertion, including commutation with the antipode.
+\end{proof}
+
+\subsection{A test for every order}
+
+Call a cluster \emph{safe} if every result passes all the tests, and \emph{possible} if some result does. Put $s(S)$ for the down-set of formulas of a sequent $S$ under $\le$. Colour each retained Cut with its formula. For each output rule $r$ with premises $S_i$ and conclusion $S$ we have
+\begin{equation}\label{eq:support}
+ \bigcup_i s(S_i)\ \subseteq\ s(S)\ \cup\
+ \begin{cases}
+  \varnothing & r\text{ uncoloured},\\
+  {\downarrow} B & r\text{ of colour }B.
+ \end{cases}
+\end{equation}
+Only a retained Cut can lose an auxiliary formula. The same inclusion holds for the simple introductions of \cite[Definition~1]{CiabattoniLangRamanayake23}. We also need replay (\cref{thm:morphism}) to emit any maximal event first and fill its premises independently.
+
+\begin{theorem}[Minimal obstruction]\label{thm:obstruction}
+If $c$ is unsafe, choose an inclusion-minimal ideal $I$ for which $c_I$ is unsafe. Then $c_I$ is connected and, for some $A$,
+\[
+       \varnothing\ne\max I\subseteq\{e:e\text{ has colour }A\},
+             \qquad A\notin s(\partial c_I).
+\]
+Every result of $c_I$ fails exactly once, at its root. Conversely any connected upper factor satisfying the display witnesses unsafety of $c$.
+\end{theorem}
+\begin{proof}
+An unsafe component alone would give an unsafe upper factor. After any first emission the remaining ideal is proper and safe. Hence a failing result fails at its root $e$, of colour $A$ say, with $A\notin s(\partial c_I)$.
+
+Let $f$ be any other maximal event. Emit $f$ first and $e$ next. Now $e$ succeeds by minimality. Its conclusion is a premise of $f$, so \eqref{eq:support} forces $f$ to have a colour $B$ with $A\le B$. Since $s(\partial c_I)$ is a down-set, $B$ also fails at the root. Interchanging $e,f$ gives $B\le A$. Conversely the displayed condition forces any root to fail, and replay extends a failing result to $c$.
+\end{proof}
+
+In particular, if no two incomparable designated Cuts have the same formula, only the principal ideals of designated events need testing. In general take the downward closures of nonempty antichains of one colour. Emitting such a maximal set consecutively in a connected factor gives a derived multicut. The $k$ binary Cuts on $A$ connect $k+1$ premises in a tree. In any binary expansion along the tree, each nonroot Cut concludes a premise of another Cut on $A$, so it is analytic. The theorem also covers orders with intervening rules.
+
+\begin{example}[Unbounded arity]\label{ex:arity}
+Let $A=[\,]\to p$, $D=[\,]\to A$, $X_0=X_k=p$ and $X_i=D$ for $0<i<k$. For $k\ge2$ compose the following $k$ derivations by Cuts on $D$, retaining the displayed Cuts:
+\[
+  \frac{X_{i-1}\seq A\qquad A\seq X_i}{X_{i-1}\seq X_i}\ {\rm Cut}_{A,i}.
+\]
+Use a single rule on atomic identity at each end. At each interface derive $A\seq D$ by right introduction on expanded identity for $A$ and $D\seq A$ by left introduction on another such identity. All retained Cuts start analytic via $D$. They are the maximal events, and the boundary $p\seq p$ lacks $A$.
+
+The two introductions of each $D$ are silent partners, so their prerequisites precede both neighbouring Cuts. In the downward closure of a proper nonempty subset of the displayed Cuts, each consecutive run keeps its internal interfaces. At a missing neighbour its partner proof still occurs, exposing the free $A$ of $A\seq D$ or $D\seq A$. Thus every run has $A$ on its boundary. By \cref{thm:obstruction} no proper ideal is unsafe.
+\end{example}
+
+\paragraph{A sufficient rule annotation.}
+Mark a witness of analyticity at each retained Cut. Trace it along passive occurrences and from auxiliary to principal formulas, allowing it to stop at a retained Cut. Forbid it at eliminated Cuts and joins. Then every witness remains unbound and is present when its designated inference is exposed. In particular, initially analytic Cuts are safe if no retained formula is a subformula of an eliminated or joined formula.
+
+\subsection{Why the lemma side suffices}
+
+Use the rational occurrence coproduct on the marked clusters. Let $E$ and $U$ be the sets of possible and safe basis clusters respectively.
+\begin{corollary}\label{cor:coideal}
+A cluster is safe iff every upper factor in its coproduct is possible. The span of $U$ is the largest right coideal spanned by elements of $E$, with $\Delta(V)\subseteq V\otimes\mathcal C_{\mathbb Q}$. It is a Hopf subalgebra.
+\end{corollary}
+\begin{proof}
+Safety passes to both factors by replay, since any result on either side extends and filling preserves the tested conclusions. Conversely a minimal unsafe upper factor has no successful result. In a coideal spanned by basis elements every upper factor of a basis member lies in the subset, by positivity. Safety is preserved by disjoint union and includes the unit. The antipode recursion therefore preserves this subbialgebra.
+\end{proof}
+
+The other tensor position does not suffice. In \eqref{eq:bridge} take $A=p$, $B=[\,]\to p$ and remove all events except the two designated Cuts, leaving a trunk $d$. They are incomparable maxima. Holes retain the premise sequents, so the same two tests apply. Writing $u_X$ for the upper factor and $t_X$ for the trunk retaining only $X$, we have
+\[
+ \Delta d=1\otimes d+d\otimes1+u_A\otimes t_B+u_B\otimes t_A .
+\]
+Both trunks test at $B\seq A$ and succeed. The factor $u_A$ succeeds at $B\seq B$ while $u_B$ fails at $A\seq A$. Thus $d\in E\setminus U$ and every trunk is possible. Moreover $S(d)=-d+u_A t_B+u_B t_A$ since one-event factors are primitive. The last forest has no successful result and cannot cancel against either of the others. Thus $S$ need not preserve the span of $E$.
+
+\paragraph{Selecting the obstructions by the antipode.}
+Let $\zeta$ be one on every basis cluster and let $\chi_A$ indicate absence of events of colour $A$. Both are characters. Then
+\[
+   m_A=\zeta*(\chi_A\circ S),\qquad
+   m_A(d)=\mathbf1_{\{\text{every maximal event of }d\text{ has colour }A\}} .
+\]
+Indeed the inverse of $\chi_A$ vanishes unless the events form an antichain avoiding colour $A$, when it is $(-1)^{|P_d|}$. Convolving this candidate on the left by $\chi_A$ kills every term if $A$ occurs. Otherwise the surviving trunks are subsets of the maximal events, giving the counit by cancellation. Replacing $\chi_A$ on the left by $\zeta$ leaves the signed sum over subsets of maximal events of colours other than $A$, including uncoloured events. This proves the formula.
+
+Let $g_A$ indicate nonempty connected factors whose boundary lacks $A$ as a subformula. With the dot denoting pointwise multiplication on the basis,
+\[
+                 \sum_A \bigl((g_A\cdot m_A)*\zeta\bigr)(c)
+\]
+counts the obstructing upper factors by occurrence, summing once over each designated formula. It vanishes precisely on $U$ by \cref{thm:obstruction}.
+
+\paragraph{Analyticity with external communication.}
+For a hypersequent $H$ let $s(H)$ collect subformulas over \emph{all} components. A retained Cut is tested at its conclusion hypersequent. This convention matters because communication can change the component containing a witness.
+
+\begin{corollary}\label{cor:external-safe}
+For the interval algebra of \cref{thm:com-replay}, including the restrictions in \cref{thm:blocks}, every result passes these tests iff each upper factor has a passing result. Safe intervals span the largest right coideal spanned by possible intervals, and their span is a Hopf subalgebra.
+\end{corollary}
+\begin{proof}
+In $[r,I]$ order $I$ by reverse reading order. The upper factors are precisely the residual intervals after initial segments. By \cref{lem:residual-com,thm:com-replay} each maximal remaining inference can be read first and every residual proof extends. A minimal unsafe upper factor has one active obligation, since different obligations are independent. Its boundary is the hypersequent of that obligation. Equation~\eqref{eq:support} holds because \eqref{eq:blocks} preserves the union of formulas. If $e,f$ are distinct possible roots, reading $f$ then $e$ puts the conclusion of $e$ at a premise of $f$. The two comparisons in the proof of \cref{thm:obstruction} therefore force every possible root to fail on the same formula. Now apply the proof of \cref{cor:coideal}.
+\end{proof}
+
+\subsection{When the tops are linked}\label{sec:linkedtest}
+
+Restore the top labels of \cref{sec:morphism}, initially keeping their assumptions in the test. Links constrain divisions alone. Thus \eqref{eq:minimum} still applies on $P_c$ after forgetting links, which the names restore uniquely. Linked ideals belong to the preorder $Q_c$ generated by identifying tops of each instance in $P_c$. On these ideals the two greatest completions agree, since crossing a link adds only prerequisites already included.
+
+Call a component of the graph of joins a \emph{piece} here, ignoring links between tops. For a designated event $e$ in a piece $K$ consider the condition
+\begin{equation}\label{eq:reflect}
+           K\cap{\downarrow}_{Q_c}e={\downarrow}_{P_c}e ,
+\end{equation}
+where $K$ denotes its events. Thus a path following prerequisites and links can bring in work from other pieces but adds no prerequisite of $e$ in its own piece. This is a reachability test on the input.
+
+\begin{theorem}[Detection by a linked division]\label{thm:linkedtest}
+Suppose \eqref{eq:reflect} holds for each designated event. Every result passes the tests iff each upper factor of the \emph{linked} coproduct admits a result passing them. If safety fails, a witnessing linked ideal is generated in $Q_c$ by designated events of a single colour in one piece.
+\end{theorem}
+\begin{proof}
+The forward implication follows by linked replay in \cref{thm:morphism}. For the converse forget the links. By \cref{thm:obstruction} there is a minimal failing ideal $I$ in a single piece $K$, generated by its maximal events $M$, all designated and of one colour. Put $J={\downarrow}_{Q_c}M$. Taking the union of \eqref{eq:reflect} over $M$ gives $J\cap K=I$. Hence the linked upper factor at $J$ contains exactly the old obstruction on $K$, including the same silent prerequisites and boundary. The other pieces have no joins with it. Runs restrict to the pieces even when divisions do not, so every result of that upper factor fails.
+\end{proof}
+
+It suffices that the bipartite multigraph of pieces and instances, with one edge per top, be a forest. A path leaving and re-entering a piece must backtrack. Each immediate return uses the same edge, hence the same top. Removing these excursions leaves an ordinary prerequisite path. Parallel edges count as a cycle.
+
+\paragraph{Erasing the top assumptions.}
+Consider the binary left rules for passive assumptions $[P]\to Q$ representing tops. Erase these assumptions too when testing a designated Cut. With the extra context suppressed, the two premises of a top and its conclusion now read
+\[
+        \frac{\Gamma\seq P\qquad Q,\Delta\seq C}
+             {\Gamma,\Delta\seq C}\ s_i .
+\]
+This abbreviates a top replacing $Q$ by $P$ followed by Cut on $P$. It may lose subformulas of $P,Q$. Thus impose one further hypothesis for \cref{thm:linkedtest}. For each designated $e$ of colour $A$, no incomparable top in its piece may have $A\le P$ or $A\le Q$. Indeed \cref{thm:obstruction} uses \eqref{eq:support} only for two distinct maxima. If emitting a top first turned failure at $e$ into success, $A$ would be one of the excluded subformulas. The minimum in \eqref{eq:minimum} uses the erased boundary directly and needs no extra hypothesis.
+
+\begin{example}[Why links can hide a failure]\label{ex:hidden}
+Put $A=[p]\to p$, $B=[A]\to A$. Write $f$ and $f'$ for two uses of one role with assumption $[p]\to A$. Join the two displayed trees at the indicated occurrence of $B$, suppressing all passive assumptions:
+\[
+  \frac{B,p\seq p\qquad A\seq B}{B,p\seq \underline B}\ f
+  \qquad\qquad
+  \frac{\underline B\seq B\qquad
+        \displaystyle\frac{B,p\seq p\qquad A,p\seq p}
+                              {B,p,p\seq p}\ f'}
+       {\underline B,p,p\seq p}\ {\rm Cut}_{B}.
+\]
+The underline on the right traces the joined assumption into the first premise. The Cut on $B$ is designated. For $B,p\seq p$ apply $B$ to the closed identity of type $A$ and apply the result to $p$. For $A\seq B$ compose two endomorphisms of $p$ and abstract one. Use expanded identities elsewhere.
+
+Emitting the designated Cut first tests it at $B,p,p,p\seq p$ and succeeds. Emitting $f$ first sends the joined tree to its second premise, where the Cut is tested at $A,p,p\seq p$ and fails. A linked ideal containing the Cut contains $f'$ and hence $f$, so it is the whole ideal. All other linked upper factors have no designated Cut. Thus every linked upper factor is possible, although the source is unsafe. The lost test concerns $B$, which is a subformula of neither top parameter. It is \eqref{eq:reflect} that fails.
+\end{example}
+
+\section{Which inferences must stay linked?}\label{sec:derivations}
+
+So far the links have been given. To apply the cluster morphism to G\"odel logic we need a logical reason for imposing them. We shall show that among divisions specified by rule positions, keeping all uses of one instance together is exactly what soundness requires.
+
+\subsection{Rules}
+
+Formulas are built from atoms by $\land,\lor,\to$. A \emph{sequent} $\Gamma\seq C$ consists of a finite list $\Gamma$ of formulas and a formula $C$. The \emph{ordinary rules} are the axioms $a\seq a$ for atoms $a$, the rules
+\begin{gather*}
+\frac{\Gamma\seq A\quad\Gamma\seq B}{\Gamma\seq A\land B}\qquad
+\frac{A,B,\Gamma\seq C}{A\land B,\Gamma\seq C}\qquad
+\frac{\Gamma\seq A_i}{\Gamma\seq A_1\lor A_2}\qquad
+\frac{A,\Gamma\seq C\quad B,\Gamma\seq C}{A\lor B,\Gamma\seq C}\\[1ex]
+\frac{A,\Gamma\seq B}{\Gamma\seq A\to B}\qquad
+\frac{\Gamma\seq A\quad B,\Gamma\seq C}{A\to B,\Gamma\seq C}\qquad
+\frac{\Gamma\seq A\quad A,\Gamma\seq C}{\Gamma\seq C}\ \text{Cut}
+\end{gather*}
+and a structural rule taking $\Gamma\seq C$ to $\Gamma'\seq C$ when every formula of $\Gamma$ occurs in $\Gamma'$. This combines weakening, contraction and exchange. We defer $\bot$ to \cref{rem:bot}.
+
+G\"odel--Dummett logic adds prelinearity to intuitionistic logic. Following \cite{CiabattoniGenco18}, we present it by linked rules. An instance $s$ with parameters $A,B$ has two \emph{tops} of roles $1,2$ and a \emph{bottom}, respectively
+\[
+\AXC{$B,\Gamma\seq C$}\RL{$s_1$}\UIC{$A,\Gamma\seq C$}\DisplayProof
+\qquad
+\AXC{$A,\Gamma\seq C$}\RL{$s_2$}\UIC{$B,\Gamma\seq C$}\DisplayProof
+\qquad
+\AXC{$\Gamma\seq C$}\AXC{$\Gamma\seq C$}\RL{$s$}\BIC{$\Gamma\seq C$}\DisplayProof
+\]
+The tops act under $A\to B$ and $B\to A$ respectively. The bottom discharges the alternatives. The algebra in \cref{sec:cuts} works for any finite number of roles. The necessity and common-choice arguments in \cref{thm:forced,thm:layers} use prelinearity.
+
+For G\"odel logic the rules themselves can link branches \cite{Negri16,CiabattoniGenco18}. Consider prelinearity for atoms $A,B$.
+\begin{equation}\label{eq:lin}
+\AXC{$B\seq B$}\RL{$s_1$}\UIC{$A\seq B$}\UIC{$\seq A\to B$}\UIC{$\seq (A\to B)\lor(B\to A)$}
+\AXC{$A\seq A$}\RL{$s_2$}\UIC{$B\seq A$}\UIC{$\seq B\to A$}\UIC{$\seq (A\to B)\lor(B\to A)$}
+\RL{$s$}\BIC{$\seq (A\to B)\lor(B\to A)$}\DisplayProof
+\end{equation}
+A division taking $s_1$ alone would claim $A\seq B$. Taking both tops gives a \emph{linked lemma} with conclusions $A\seq B\mid B\seq A$, read disjunctively (\cref{fig:cuts}).
+
+\begin{figure}[ht]
+\centering\figtwocuts
+\caption{Two divisions of \eqref{eq:lin}, with $\Fm=(A\to B)\lor(B\to A)$. The dotted line links the tops, the dashed line divides the proof and shading marks the lemma part.}
+\label{fig:cuts}
+\end{figure}
+
+The \emph{interface} records what the trunk may assume. If one choice supplies $P,Q$ together and another supplies $R$, it is $(P\land Q)\lor R$. A single disjunction loses the guarantee that $P,Q$ come together.
+
+\subsection{Derivations with holes}
+
+\begin{definition}[Linked derivation]\label{def:linked}
+A \emph{linked derivation} $T$ is a finite forest of rule applications. Each premise is supplied by another node or is a \emph{hole} bearing a sequent and a finite set of pairs $(s,i)$ of instances and roles. Each instance has at most one bottom. If present, its $i$-th premise must have above it every top of role $i$ of that instance and every hole labelled with that pair.
+\end{definition}
+
+Write $x\ge y$ if $x$ lies above or equals $y$. The lowest nodes are the roots and give the conclusions. Isomorphisms may permute trees and rename instances, but preserve premise positions even for equal sequents. A hole is a vacant premise, as in a one-hole context \cite{McBride08}. Its label records outstanding dependencies.
+
+\begin{definition}[Label]\label{def:label}
+The label $\lab(x)$ contains $(s,i)$ exactly when a top of that role or a hole bearing the pair occurs at or above $x$, and the bottom of $s$ does not.
+\end{definition}
+
+\begin{definition}[Product, connected]\label{def:product}
+The \emph{product} $T\cdot T'$ is disjoint union after renaming instances apart. Form the bipartite incidence graph of trees and instances, joining a tree to the instances occurring in its rules or hole labels. A nonempty linked derivation is \emph{connected} if this graph is connected.
+\end{definition}
+
+The components give unique factorisation. Thus the classes form the free commutative monoid on connected classes, with unit the empty forest. A connected factor may have several roots.
+
+\begin{definition}[Closed]\label{def:closed}
+A linked derivation is \emph{closed} if it has one root, no holes, a bottom for each instance, and above each premise of a bottom a top of the same instance.
+\end{definition}
+
+These are exactly proofs in G\"odel logic. Expanded identities extend \eqref{eq:lin} to arbitrary parameters. Conversely, simulate each bottom by cases on prelinearity, using the corresponding implication for each top. A branch using no such top already suffices alone.
+
+\section{Linked cuts and their Hopf algebra}\label{sec:cuts}
+
+\begin{definition}[Linked cut]\label{def:cut}
+A \emph{cut} $D$ of $T$ is an up-set of rule occurrences in the tree order. It is \emph{linked} if, for each instance, it contains either all its tops or none.
+\end{definition}
+
+Order nodes by prerequisite, generating $y\sqsubseteq x$ when $y\ge x$ and identifying all tops of an instance. In the quotient poset $P(T)$ of mutually reachable nodes, linked cuts are precisely the order ideals. Write $J(T)$ for their distributive lattice.
+
+\begin{definition}[Lemma part, trunk]\label{def:parts}
+The nodes of $D$ form the \emph{lemma part} $\up TD$, whose connected factors are the \emph{linked lemmas}. The remaining nodes form the \emph{trunk} $\trunk TD$. Each old hole stays with its parent. Each root of $\up TD$ used as a premise in the trunk leaves a hole with that root's sequent and label.
+\end{definition}
+
+In \cref{fig:cuts}(b) the trunk has holes $A\seq B$ and $B\seq A$ with labels $\{(s,1)\}$ and $\{(s,2)\}$ respectively.
+
+\begin{lemma}[Intervals of linked cuts]\label{lem:cutcut}
+For a linked cut $D$ the maps
+\[
+ [\varnothing,D]\cong J(\up TD),\quad E\mapsto E,
+ \qquad [D,T]\cong J(\trunk TD),\quad F\mapsto F\setminus D
+\]
+are lattice isomorphisms, writing $T$ for the full cut. For a flag $E\subseteq D$ the layer between the two cuts is independent of the order of division,
+\[
+ \trunk{(\up TD)}E=\up{(\trunk TE)}{(D\setminus E)} .
+\]
+The outer parts are $\up TE$ and $\trunk TD$ in either order.
+\end{lemma}
+\begin{proof}
+Both parts are order-convex and keep each set of tops intact, hence carry the induced orders. The inverse on trunk ideals is $U\mapsto D\cup U$. The middle layer has the same nodes and premise positions either way. To compute \cref{def:label}, union the premise labels, adding a role at its top and deleting the instance at its bottom. Replacing any subtree by a hole of equal label leaves this recursion unchanged.
+\end{proof}
+
+\begin{theorem}[The Hopf algebra of linked derivations]\label{thm:hopf}
+The monoid algebra $\Hl$ of linked derivations is a commutative graded Hopf algebra with coproduct
+\[
+  \Delta(T)=\sum_{D}\up TD\otimes\trunk TD ,
+\]
+where $D$ runs over the linked cuts of $T$.
+\end{theorem}
+\begin{proof}
+By \cref{lem:cutcut} both iterates sum the same three factors over flags $E\subseteq D$ in $J(T)$. The endpoint cuts give the counit, supported on the empty forest. Renaming instances apart gives $P(TT')=P(T)\sqcup P(T')$, so ideals and both of their factors split independently. Thus $\Delta$ is multiplicative. Grading by number of rules gives connectedness and hence the antipode.
+\end{proof}
+
+Forgetting rules and retaining $P(T)$ defines a Hopf algebra morphism to the incidence Hopf algebra of finite posets with disjoint union and the ideal coproduct. Indeed \cref{lem:cutcut} identifies the two factors on every ideal, preserving multiplicities. This map need not preserve degree, since several rules may give a single class. The derivations without instances or labels span the Connes--Kreimer variant with ordered premise positions and open premises.
+
+\begin{example}\label{ex:lattice}
+Of the $26$ cuts of \eqref{eq:lin}, $14$ are linked (\cref{fig:lattice}). The axioms can be detached independently. Including the tops joins the branches into one lemma, which has two conclusions until the bottom is included.
+\end{example}
+
+\begin{figure}[ht]
+\centering\figlattice
+\caption{The $14$ linked cuts of \eqref{eq:lin}, ordered by inclusion. Each is given by the conclusions of the part that is cut off. The dot is the product, and the bar joins the conclusions of a linked lemma.}
+\label{fig:lattice}
+\end{figure}
+
+\begin{definition}[Linked substitution]\label{def:subst}
+On fixed representatives $L,M$ choose a partial matching of their instances, matching only equal parameters and never two instances both of which have tops. Identify matched names and keep all others distinct. Choose a partial matching of roots of $L$ to holes of $M$ with equal sequents and, after identification, equal labels. Fill these holes simultaneously. Unmatched roots remain conclusions. The two matchings form a \emph{linked substitution} if the result is a linked derivation.
+\end{definition}
+
+For example, a lemma with two conclusions may fill one hole and retain the other conclusion. In the linear dual $\Hl^*$ let $\delta_T$ be the coordinate functional at $T$ and put $a_T=|\operatorname{Aut}(T)|$. We use the span of the $\delta_T$, since the homogeneous components need not be finite dimensional.
+
+\begin{proposition}[The coproduct reverses substitution]\label{prop:transpose}
+The support of $\delta_L*\delta_M$ consists precisely of the results of linked substitutions of $L$ into $M$. In the basis $e_T=a_T\delta_T$ the coefficient counts substitutions on the chosen representatives. Thus
+\[
+ e_L*e_M=\sum_{\text{linked substitutions }g} e_{\mathrm{result}(g)} .
+\]
+\end{proposition}
+\begin{proof}
+Count substitutions giving $T$ equipped with an isomorphism onto $T$. Restriction gives a linked cut $D$ and isomorphisms $L\cong\up TD$, $M\cong\trunk TD$. These recover the matchings of both instances and holes, since linkedness forbids tops on both sides and holes retain their labels. Thus the number of substitutions giving $T$, multiplied by $a_T$, is $a_La_M(\delta_L*\delta_M)(T)$. Finiteness of the matchings gives closure under convolution.
+\end{proof}
+
+For an axiom $A$ there is just one substitution of $A$ into $A$, leaving both roots free. Yet $\Delta(A^2)$ contains $2A\otimes A$, since either copy can be cut off. The factor $a_{A^2}=2$ accounts for the difference. This is the symmetry factor in the duality between Connes--Kreimer and Grossman--Larson trees \cite{GrossmanLarson89,Hoffman03}.
+
+\section{The logical content of a linked lemma}\label{sec:meaning}
+
+\subsection{Choosing roles}
+
+A choice $\sigma$ selects a role for each instance. A label agrees with $\sigma$ if every pair in it has the chosen role. For parameters $A,B$ put $\chi_{s,1}=A\to B$, $\chi_{s,2}=B\to A$ and $\chi_\sigma=\{\chi_{s,\sigma(s)}:s\text{ an instance}\}$. In the subtree at $x$, replace each bottom $s$ by premise $\sigma(s)$ to obtain $T_\sigma(x)$.
+
+\begin{lemma}[Choosing roles]\label{lem:choice}
+Let $r$ be a root of $T$ whose label agrees with $\sigma$. Then all tops in $T_\sigma(r)$ have the roles given by $\sigma$, and the labels of its holes agree with $\sigma$. So the conclusion of $r$ is derivable in intuitionistic logic from $\chi_\sigma$ and the sequents of these holes.
+\end{lemma}
+\begin{proof}
+Each surviving top or labelled hole either contributes its role to $\lab(r)$ or lies above the chosen premise of its bottom, where \cref{def:linked} forces that role. Use the corresponding implication at each top.
+\end{proof}
+
+We write $\widehat S=(\bigwedge\Gamma)\to C$ for $S=(\Gamma\seq C)$, taking $\widehat S=C$ when $\Gamma$ is empty. Elsewhere an empty conjunction denotes $\top$, for example $p\to p$. Write $\vdash$ for provability in G\"odel logic.
+
+\begin{definition}[Interface formula]\label{def:promise}
+For a cut $D$ let
+\[
+ I(D)=\bigvee_\sigma\bigwedge\{\,\widehat{S_r}\mid r\text{ is a root of }\up TD\text{ and }\lab(r)\text{ agrees with }\sigma\,\},
+\]
+where $\sigma$ runs over the choices for the instances with tops in $D$, and $S_r$ is the conclusion of $r$.
+\end{definition}
+
+\begin{proposition}[Linked cuts are sound]\label{prop:sound}
+Let $T$ be a closed derivation of $S$, and $D$ a linked cut omitting its root.
+\begin{enumerate}
+\item $\vdash I(D)$, and $\widehat S$ follows from $I(D)$ in G\"odel logic.
+\item If a linked lemma of $D$ has the conclusions $S_1,\dots,S_n$, the hypersequent $S_1\mid\dots\mid S_n$ is valid in G\"odel logic, that is, $\vdash\widehat{S_1}\lor\dots\lor\widehat{S_n}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Split by prelinearity on instances with tops in $D$. Under $\chi_\sigma$, \cref{lem:choice} proves the corresponding conjunction. Conversely assume that conjunction alone. Split on the remaining instances and prune the trunk by the extended choice. Linkedness ensures that each surviving top belongs to a remaining instance, so its implication is available. Each surviving new hole agrees with $\sigma$ and is supplied by the conjunction. This also works with unlabelled holes in $T$ when those left in the trunk are supplied.
+
+(2) For each $\sigma$ find an agreeing root of the given lemma $L$. Follow any root down towards the conclusion. At the lowest bottom of an instance of $L$ entered by an unchosen premise, switch to a root of $L$ above its chosen premise. Such a root exists since closedness gives a top there and linkedness puts it in $L$. The path below the switch is unchanged. The lowest disagreement thus moves strictly upwards until none remains.
+\end{proof}
+
+\subsection{Linked cuts are forced}
+
+\begin{example}[A cut that is not linked]\label{ex:forced}
+In \eqref{eq:lin} use parameters $p,q$ and replace the left identity by a hole $q\seq r$, changing the first disjunct to $p\to r$ throughout. Detach only the left top with its hole. For role $2$ the conjunction is empty, so $I(D)$ is provable. The conclusion $(p\to r)\lor(q\to p)$ fails at truth values $q>p>r$.
+\end{example}
+
+Allow empty-labelled holes in an otherwise closed proof. A cut omitting the root is \emph{sound} if the conclusion follows in G\"odel logic from $I(D)$ and the old holes remaining in the trunk. The \emph{shape} records only the ordered tops and bottoms, their grouping into instances, roles, premise branches at bottoms and membership in $D$. It forgets names, parameters and ordinary rules. A class given by positions is closed under replacement by any pair of the same shape.
+
+\begin{theorem}[Linked cuts are forced]\label{thm:forced}
+The linked cuts are the largest class of sound cuts that is given by positions. If $D$ is a cut of $T$ that is not linked, there is a pair $(T',D')$ of the same shape such that $D'$ is not sound.
+\end{theorem}
+
+The proof in \cref{app:forced} varies parameters. For fixed parameters there are exceptions, for example when $A=B$ and both tops act as identities.
+
+\subsection{Recovering the forest product}
+
+For $L=\up TD$ in a closed proof, let $R$ be its roots and call instances with tops in $L$ but bottom outside \emph{open}. Write $R_\sigma$ for the roots agreeing with a choice on the open instances. Give even equal conclusions distinct variables. Before substituting $\widehat S_r$ for $X_r$ we have
+\[
+    F_L(X)=\bigvee_\sigma\bigwedge_{r\in R_\sigma}X_r,\qquad
+    F_{L_1 L_2}\ \longleftrightarrow\ F_{L_1}\land F_{L_2}.
+\]
+The equivalence follows by distributivity since the factors have disjoint instances. We show that the interface also determines the factors.
+
+Call $H\subseteq R$ a \emph{cover} if it meets every $R_\sigma$. Equivalently $F_L$ entails $\bigvee_{r\in H} X_r$ intuitionistically. Sufficiency of the cover condition follows by cases. For necessity make just the variables of a missed $R_\sigma$ true. By finite distributivity,
+\begin{equation}\label{eq:covers}
+      F_L\ \longleftrightarrow\
+      \bigwedge_{H\text{ minimal cover}}\ \bigvee_{r\in H} X_r .
+\end{equation}
+Throughout, minimality is by inclusion and concerns the independent variables. Substituting sequent formulas may introduce further entailments.
+
+\begin{theorem}[Recovering the product]\label{thm:recover}
+The finest partition of $R$ for which $F_L$ is equivalent to a conjunction of formulas on the separate blocks is the partition into linked lemmas. Two roots are in the same block precisely when they can be connected by a chain of minimal covers with successive covers intersecting.
+\end{theorem}
+\begin{proof}
+No minimal cover crosses such a partition. Otherwise on each block we could satisfy its conjunct while falsifying its share of the clause. Indeed if a conjunct entailed its share even just classically, the missed-choice valuation would make that share a cover. Combining the assignments contradicts \eqref{eq:covers}.
+
+We claim that two roots $r_1,r_2$ carrying opposite roles of an open instance $s$ occur together in a minimal cover. View the trunk from its conclusion towards its holes. Starting with target $r_1$, follow the path to the target, branching only at bottoms of open instances. At such a bottom $t$ keep the target on its own branch, called the default branch. On the other branch choose a new target carrying the opposite role of $t$. Such a root exists by closedness and linkedness. At $s$ choose $r_2$ specifically. Continue recursively on both branches. The premise subtrees are disjoint and each instance has only one bottom.
+
+The leaves of this decision tree form a cover. Following any choice reaches a root agreeing with it, since the path queried every bottom in its label. Now take the all-default assignment and the assignment differing from it only at $s$, extending both alike on unqueried names. Among the leaves only $r_1$ agrees with the first and only $r_2$ with the second. Indeed any other leaf was last made a target on a nondefault branch $t\ne s$ and carries that role. Deleting redundant leaves therefore leaves a minimal cover containing both roots.
+
+An instance whose bottom is in $L$ lies within one tree. For each open instance the claim connects every root of one role to every root of the other, and both roles occur. This connects each linked lemma. Multiplicativity gives the converse.
+\end{proof}
+
+\section{Linked lemmas and hypersequents}\label{sec:hyper}
+
+Return to the external rule \eqref{eq:com}, now with the ordinary rules of \cref{sec:derivations} lifted to components with separate side hypersequents. External weakening and contraction derive $G\mid S$ from $G$ and $G\mid S\mid S$ respectively.
+
+\begin{proposition}\label{prop:family}
+For a linked lemma $L$ of a closed proof, each minimal cover $H$ gives a valid hypersequent $\mathop{\mid}_{r\in H}S_r$. Their conjunction, reading each hypersequent as a disjunction, is equivalent intuitionistically to $I(L)$.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:covers} and substitute $\widehat S_r$ for $X_r$. Validity follows from \cref{prop:sound}, since $L$ itself is a linked cut.
+\end{proof}
+
+For instance, suppose $\seq P,\seq Q$ carry $(s,1)$ and $\seq R$ carries $(s,2)$. The covers give $\seq P\mid\seq R$ and $\seq Q\mid\seq R$, jointly expressing $(P\land Q)\lor R$. Weakening both to $\seq P\mid\seq Q\mid\seq R$ loses this information.
+
+\subsection{Translating linear linked lemmas}
+
+Without rules like $\com$, only external weakening creates components \cite[Section V.2]{Avron96}. Here the branches themselves supply them.
+
+\begin{proposition}[Linear linked lemmas]\label{prop:linear}
+Let $T$ be a closed derivation in which each instance has exactly one top of each role, and let $L$ be a linked lemma of $T$ with the conclusions $S_1,\dots,S_n$.
+\begin{enumerate}
+\item Exactly $n-1$ instances are open in $L$.
+\item $S_1\mid\dots\mid S_n$ has a derivation without weakening of components, which uses $\com$ once for each instance in $L$, and contraction of components once for each bottom in $L$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Join the two roots below the tops of each open instance $s$ by an edge. Closed instances lie within single trees, so the graph is connected by \cref{def:product}. On a cycle choose $s$ with minimal bottom $b_s$. Its endpoints lie above opposite premises of $b_s$. Yet the rest of the cycle stays above one premise. At each successive vertex the next bottom lies on the same path to the conclusion as $b_s$, hence strictly above it by minimality. This contradiction gives a tree with $n-1$ edges.
+
+(2) Induct on the nodes of $L$, translating the connected factors left by each removal. Removing an ordinary root separates its premises into distinct factors, since a path between two would give a cycle. Reapply the rule to their hypersequents. Removing a bottom leaves its premises connected by the corresponding tops. Contract the two copies of the conclusion.
+
+If every root is a top, each vertex selects the edge of its instance. Some edge is selected twice since there are only $n-1$ edges. Remove both tops. Deleting that edge gives precisely the two factors required by $\com$.
+\end{proof}
+
+\begin{corollary}[Cost of the translation]\label{cor:external}
+In the calculus of \cref{sec:hyper}, let a derivation of $n$ components use $m$ communications, $w$ external weakenings and $k$ external contractions. Then
+\[
+                  m+w=n-1+k .
+\]
+If $L$ in \cref{prop:linear} has no bottoms, the translation uses the fewest possible communications among derivations without external weakening. If no proper nonempty submultiset of its hypersequent is derivable, this minimum holds even with external weakening.
+\end{corollary}
+\begin{proof}
+Count components minus one. The counts of the premises add under each ordinary rule, including Cut. Communication adds one to the sum, weakening adds one and contraction subtracts one. For the last assertion, every derivation yields one of a nonempty submultiset without external weakening and with no more communications. Induct on the derivation, omitting weakenings. If a selected submultiset misses the active component of a premise, keep that submultiset alone. Otherwise reapply the rule, contracting only if both copies survive. By hypothesis the resulting submultiset is the entire hypersequent.
+\end{proof}
+
+\section{Reproving the layers with one choice of roles}\label{sec:layers}
+
+Contraction makes the identity of a copied inference depend on an expansion. Without choosing copies, we can still ask whether all layers of a linked G\"odel proof admit fresh proofs from their own open premises under a single choice of roles. By \cref{lem:cutcut}, a term of the iterated coproduct of a closed $T$ gives the layers
+\[
+ \varnothing=D_0\subseteq D_1\subseteq\cdots\subseteq D_k=T,
+ \qquad M_j=\trunk{(\up T{D_j})}{D_{j-1}},
+\]
+Each hole of $M_j$ is supplied by a root of an earlier layer, possibly before $M_{j-1}$.
+
+\subsection{A linearly ordered model for a choice of tops}
+
+Fix a finite subformula-closed $P$. For each unordered pair of distinct $A,B\in P$ introduce one comparison instance, and let $\tau$ choose its role. Write $\Gamma\vdash_\tau C$ for derivability over $P$ by the ordinary rules except Cut and the chosen tops, without bottoms or holes. Contexts may be sets by the structural rule.
+
+\begin{lemma}\label{lem:chainmodel}
+For each $\tau$ there is a finite linearly ordered intuitionistic Kripke model in which every sequent over $P$ underivable with $\vdash_\tau$ fails somewhere. The model may be empty if there are no such sequents.
+\end{lemma}
+\begin{proof}
+Take as worlds the sets $W\subseteq P$ maximal for failure of some $C_W\in P$, ordered by inclusion. Thus $W\nvdash_\tau C_W$ but $W,A\vdash_\tau C_W$ for every $A\notin W$ in $P$. If $W,V$ were incomparable, choose $A\in W\setminus V$ and $B\in V\setminus W$. Apply the chosen replacement to $W,B\vdash_\tau C_W$ or $V,A\vdash_\tau C_V$ and contract, contradicting one failure.
+
+Force an atom at $W$ when it belongs to $W$, and use the usual intuitionistic clauses. We prove simultaneously for $A\in P$ that
+\[
+         A\in W\quad\Longrightarrow\quad W\Vdash A
+                      \quad\Longrightarrow\quad W\vdash_\tau A .
+\]
+For atoms use identity. If $A\land B\in W$, then both conjuncts belong to $W$. Otherwise adding the missing one proves $C_W$, and weakening and the left rule for $\land$ give the contradiction $W\vdash_\tau C_W$. If $A\lor B\in W$, at least one disjunct belongs to $W$, by the left rule for $\lor$. In each case induction gives forcing, and the right rules give the second implication.
+
+Suppose $A\to B\in W$ and $V\supseteq W$ forces $A$. By induction $V\vdash_\tau A$. If $B\notin V$, then $V,B\vdash_\tau C_V$, so the left rule for $\to$ and contraction give $V\vdash_\tau C_V$. Hence $B\in V$ and $V\Vdash B$. Conversely, if $W\nvdash_\tau A\to B$, then $W,A\nvdash_\tau B$. Extend $W\cup\{A\}$ maximally subject to this failure. The resulting world forces $A$ and fails to force $B$, by induction.
+
+Finally, extend any $\Gamma$ with $\Gamma\nvdash_\tau C$ to a world maximal for this failure. It forces $\Gamma$ and fails to force $C$.
+\end{proof}
+
+One chain witnesses all failures for $\tau$. Its up-sets are comparable, so for any two formulas, even outside $P$, one implication holds throughout. This need not be the implication chosen by $\tau$.
+
+The equivalence of (1) and (3) is Avron's Cut-free completeness \cite{Avron91,Avron11}, here with separate sides and singleton exchanges. We isolate the intermediate condition (2).
+
+\begin{theorem}[From choices to hypersequents]\label{thm:interleave}
+Let $P$ be the subformulas of a hypersequent $G$. The following are equivalent.
+\begin{enumerate}
+\item $G$ is valid in G\"odel logic.
+\item For each $\tau$ some component $\Gamma\seq C$ of $G$ satisfies $\Gamma\vdash_\tau C$.
+\item $G$ has a derivation without Cut in the calculus of \cref{sec:hyper} in which each $\com$ exchanges one formula on each side.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Suppose (2) fails for $\tau$. In the model of \cref{lem:chainmodel} every component fails somewhere, so at the least world none of the component implications is forced. This refutes (1), since intuitionistic rules are sound there and up-sets of a chain validate prelinearity.
+
+For (2) to (3), allow chosen tops on individual components. Suppose proofs of $G_1,G_2$ permit opposite roles of $s$ and otherwise the same tops. Interleave them to derive $G_1\mid G_2$ without $s$, inducting on total height. At an axiom weaken externally. For a last rule other than a top of $s$, interleave each premise with the other proof, repeat the rule and contract duplicates. This includes earlier communications. The remaining case is
+\[
+ \frac{H_1\mid B,\Gamma_1\seq C_1}{H_1\mid A,\Gamma_1\seq C_1}
+ \qquad
+ \frac{H_2\mid A,\Gamma_2\seq C_2}{H_2\mid B,\Gamma_2\seq C_2}.
+\]
+Interleave the first premise with the whole second proof, and the second premise with the whole first proof. Apply $\com$ to the displayed premise components of these two results. Both conclusions are now present twice, so contract. Starting with a chosen component for each $\tau$, this eliminates all choices. Contract surplus copies and weaken to $G$.
+
+Finally (3) implies (1) by soundness. In particular the two cases of prelinearity for $A,B$ justify the two possible transfers in $\com$.
+\end{proof}
+
+\subsection{Simultaneous local proofs}
+
+Let $P$ contain the final sequent's formulas. Consider all chains for which $P$ contains each hole formula and its sequent encoding $\widehat{S_h}$. A finite $P$ suffices for all chains. Given a choice $\sigma$ on the old instances, retain roots whose labels agree with $\sigma$. Let $H_{M,r}^\sigma$ consist of the holes above $r$ reached in layer $M$ after pruning by $\sigma$.
+
+\begin{theorem}[One choice for all layers]\label{thm:layers}
+For every choice $\tau$ of the new comparisons on $P$ there is one choice $\sigma$ for $T$ such that, for every such chain, every layer $M$ and every retained root $r$ of $M$ with sequent $\Gamma_r\seq C_r$,
+\[
+       \{\widehat{S_h}\mid h\in H_{M,r}^\sigma\},\,\Gamma_r\ \vdash_\tau\ C_r .
+\]
+\end{theorem}
+\begin{proof}
+Build the chain of \cref{lem:chainmodel} before choosing any division. For each old instance select a role whose implication holds throughout, using comparability of truth sets even outside $P$. On the empty chain choose arbitrarily.
+
+For any retained root, \cref{lem:choice} gives an intuitionistic proof from these implications and the reached holes. At a world forcing the displayed antecedent the hole sequents hold at every extension. Thus the displayed sequent holds throughout. Its formulas lie in $P$, so \cref{lem:chainmodel} gives the required Cut-free proof.
+\end{proof}
+
+These are new local proofs. The common $\sigma$ ensures that every reached hole still has a retained supplier.
+
+\begin{corollary}[Assembly]\label{cor:assembly}
+For any one of these chains the local proofs can be assembled using logical Cuts only on the $\widehat{S_h}$ at its interfaces. For a single layer take $P$ to be the subformulas of the final sequent to obtain a closed proof without Cut in that vocabulary.
+\end{corollary}
+\begin{proof}
+Fix $\tau$ and proceed in layer order with the common $\sigma$. Each reached hole and its supplier have the same agreeing label by \cref{lem:choice,lem:cutcut}. From the supplier derive $\seq\widehat{S_h}$ by conjunction left and implication right as needed. Cut it into the local proof, copying and weakening as necessary. The final root has empty label.
+
+Combine the resulting proofs for all $\tau$ by binary case distinctions on the new instances. Use a fresh bottom at each split and rename the corresponding tops. If a branch uses no such top, keep it alone.
+\end{proof}
+
+\begin{example}\label{ex:layers}
+In \eqref{eq:lin} cut below the tops and then below the two introductions of $\to$. For $\sigma(s)=1$ the first layer supplies $A\seq B$, the second $\seq A\to B$, and the third introduces the disjunction. Thus the first two interfaces carry the same formula on different sequents. Cutting only below the tops omits the second interface.
+\end{example}
+
+\section{Contraction and communication}\label{sec:contraction}
+
+\subsection{Copying first}
+
+Following the idea of Taylor expansion \cite{EhrhardRegnier08} and linearisation \cite{Kfoury00}, copy a proof once per use before eliminating Cuts. First let $T$ derive $\Gamma\seq C$ by ordinary rules.
+
+A linear formula \emph{refines} an ordinary one by retaining atoms, replacing each implication domain and each side of a conjunction by a multiset of refinements of that part, refining the codomain recursively, and retaining one refined disjunct with its index. The arities are those of \cref{sec:linear}.
+
+\begin{definition}[Expansion]\label{def:expansion}
+An \emph{expansion} of $T$ derives $\Phi\seq F$ linearly, where $F$ refines $C$ and each occurrence in $\Gamma$ contributes a multiset of refinements to $\Phi$, possibly empty. Record origins and add premise contexts with multiplicity.
+\begin{description}
+\item[Identity and structure.] Keep atomic identity. Structural rules only reindex occurrences.
+\item[Cut.] Expand the right premise. For each use of the Cut formula with refinement $G$, choose a left expansion concluding $G$ and apply one Cut.
+\item[Implication.] On the right discharge all refinements of the distinguished assumption. On the left expand the continuation. For each use $G$ of the codomain choose argument expansions concluding $F_1,\ldots,F_n$ and apply implication left for $[F_1,\ldots,F_n]\to G$.
+\item[Conjunction.] On the right combine $n,m$ expansions of the two premises, $n+m\ge1$. On the left wrap each use separately as $[F]\land[\,]$ or $[\,]\land[G]$.
+\item[Disjunction.] On the right retain the index $i$. On the left expand one premise $i$ and wrap each use of its distinguished assumption by $\lor_i$.
+\end{description}
+\end{definition}
+
+To read a result back we must control missing premises. Fix a chosen side of each disjunction.
+
+\begin{definition}[Plain]\label{def:plain}
+Atoms have both signs. Signs propagate to subformulas, reversing in implication domains. Require in addition that a negative implication have exactly one argument, a positive conjunction one entry on each side, and a negative $\lor_iF$ the chosen index. A sequent is \emph{plain} if every antecedent refinement is negative and the succedent positive.
+\end{definition}
+
+Plainness passes from conclusion to premises at every linear rule except Cut. Forgetting refinements in a Cut-free proof of a plain sequent therefore gives ordinary rules up to structural steps and the additional rule
+\begin{equation}\label{eq:unary}
+\AXC{$D,\Gamma\seq C$}\UIC{$A\lor B,\Gamma\seq C$}\DisplayProof
+\qquad\text{where $D$ is the chosen side of $A\lor B$.}
+\end{equation}
+This rule alone is unsound. It arises only at negative occurrences in the endsequent, counting antecedents negatively and reversing signs in implication domains.
+
+\begin{lemma}\label{lem:expand}
+Each $T$ has an expansion with a plain conclusion.
+\end{lemma}
+\begin{proof}
+We use a logical relation on refinements, following the idea of non-idempotent intersection types \cite{deCarvalho18,AGK18}. For each $A$ consider sets $u$ of pairs $(\Phi,F)$ with $F$ refining $A$. Call the pair plain when $\Phi\seq F$ is plain. Write $+$ for multiset addition. For $u$ over $B\to C$ and $v$ over $B$, define application by
+\[
+ u\cdot v=\{(\Phi+\textstyle\sum_{i=1}^n\Phi_i,G)
+ \mid (\Phi,[F_1,\dots,F_n]\to G)\in u,\ 
+       (\Phi_i,F_i)\in v\ \text{for all }i\}.
+\]
+The sum records each use of the argument. For $u$ over $B\land C$ or $B\lor C$ put
+\begin{gather*}
+ \pi_1u=\{(\Phi,F)\mid(\Phi,[F]\land[\,])\in u\},\qquad \pi_2u=\{(\Phi,G)\mid(\Phi,[\,]\land[G])\in u\},\\
+ \kappa_iu=\{(\Phi,F)\mid(\Phi,\lor_iF)\in u\}\quad(i=1,2).
+\end{gather*}
+Define $V(A)$ inductively by
+\begin{align*}
+ u\in V(a)&\iff u\text{ contains a plain pair},\\
+ u\in V(B\to C)&\iff u\cdot v\in V(C)\quad\text{for every }v\in V(B),\\
+ u\in V(B\land C)&\iff \pi_1u\in V(B),\ \pi_2u\in V(C)\text{ and $u$ contains a plain pair},\\
+ u\in V(B\lor C)&\iff \kappa_1u\in V(B)\text{ or }\kappa_2u\in V(C).
+\end{align*}
+Each $V(A)$ is upward closed under inclusion since application, in its first argument, and $\pi_i,\kappa_i$ are monotone. We prove two assertions simultaneously by induction on $A$.
+\begin{enumerate}
+\item Every $u\in V(A)$ contains a plain pair.
+\item If $u$ contains, for every negative refinement $G$ of $A$, some $(\Phi,G)$ with $\Phi$ negative, then $u\in V(A)$.
+\end{enumerate}
+Atoms are immediate. Write $v_D=\{([F],F): F\text{ negative over } D\}$. For $B\to C$, (2) at $B$ gives $v_B\in V(B)$. By (1) at $C$ a plain pair in $u\cdot v_B$ comes from a plain pair in $u$, since all arguments are negative. For (2) take a plain $(\Phi_1,F_1)\in v$ for $v\in V(B)$. For each negative $G$ over $C$, $[F_1]\to G$ is negative, so $u$ supplies it in a negative context $\Phi$. Now $(\Phi+\Phi_1,G)\in u\cdot v$, giving (2) by induction.
+
+For conjunction, (1) is explicit and the singleton projections satisfy (2) by induction. Each of $v_B,v_C$ contains a plain pair by the two induction hypotheses, giving refinements $F,G$ of both signs. Hence the negative refinement $[F]\land[G]$ supplied by the hypothesis gives the required plain pair. For disjunction, lift a plain pair from the successful $\kappa_i u$ for (1). For (2) use the chosen index, for which $\kappa_i u$ meets the induction hypothesis.
+
+Now suppose $T$ derives $A_1,\ldots,A_k\seq C$ and $u_i\in V(A_i)$. In each expansion replace each antecedent refinement $F'$ of occurrence $i$ independently by a context $\Phi'$ with $(\Phi',F')\in u_i$. Let $T[\vec u]$ collect the resulting pairs. The induction on $T$ proving $T[\vec u]\in V(C)$ reduces to the following clauses, with the distinguished assumption listed first.
+\[
+\begin{array}{ll}
+ \text{Cut} &T[\vec u]\supseteq T_2[T_1[\vec u],\vec u],\\
+ \to\text{ right} &T[\vec u]\cdot v=T_1[v,\vec u]\quad(v\in V(B)),\\
+ \to\text{ left} &T[u_1,\vec u]\supseteq T_2[u_1\cdot T_1[\vec u],\vec u],\\
+ \land\text{ right} &\pi_iT[\vec u]\supseteq T_i[\vec u]\quad(i=1,2),\\
+ \land\text{ left} &T[u_1,\vec u]\supseteq T_1[\pi_1u_1,\pi_2u_1,\vec u],\\
+ \lor\text{ right from side }i &\kappa_iT[\vec u]\supseteq T_1[\vec u],\\
+ \lor\text{ left} &T[u_1,\vec u]\supseteq T_i[\kappa_iu_1,\vec u]\quad(i=1,2).
+\end{array}
+\]
+Choose one expansion per use in \cref{def:expansion} and apply upward closure. At conjunction right combine plain pairs from the two premises to obtain $(\Phi_1+\Phi_2,[F]\land[G])$. At disjunction left choose the successful $\kappa_i u_1$, so a disjunction internal to a Cut needs no prior choice. Identity returns its assignment and structure reindexes assignments.
+
+Finally set $u_i=v_{A_i}$. By (2) these assignments are admissible and leave contexts unchanged. Apply (1).
+\end{proof}
+
+\begin{corollary}[Intuitionistic logic]\label{cor:int}
+If $\Gamma\seq C$ has no negative disjunction, every plain-conclusion expansion $\ell$ of $T$ has results. Each reads back as an ordinary Cut-free proof of $\Gamma\seq C$, and $\Delta\Res(\ell)=(\Res\otimes\Res)\Delta(\ell)$.
+\end{corollary}
+\begin{proof}
+Results exist by \cref{thm:walk}. They have the conclusion of $\ell$ and no Cut. The rule \eqref{eq:unary} does not occur, since formulas on the left of a sequent in a result are negative occurrences in the conclusion. The equation is \cref{thm:morphism}.
+\end{proof}
+
+For negative disjunctions we use prelinearity to supply the missing branch.
+
+\subsection{Keeping linked rules together}\label{sec:keep}
+
+Copying a linked lemma $L$ with fresh instances copies all its conclusions $\seq F_1,\ldots,\seq F_m$. Suppose $K_i$ uses $F_i$ exactly $n_i\ge1$ times. Can copies of $L$ and the $K_i$ match all supplies to uses bijectively, with acyclic joins as in \cref{def:cluster}?
+
+\begin{proposition}[When copies are enough]\label{prop:copies}
+There is such a finite nonempty set of copies iff $n_i\ge2$ for at most one $i$.
+\end{proposition}
+\begin{proof}
+Let there be $a$ copies of $L$. Then there are $a/n_i$ copies of $K_i$, and $ma$ joins. A graph without cycles has fewer edges than vertices, so $ma<a+\sum_ia/n_i$, that is, $\sum_i(1-1/n_i)<1$. If two of the $n_i$ are at least $2$, the sum is at least $1$. Conversely, let $n_i=1$ for $i\ne1$. Join one copy of $K_1$ to $n_1$ copies of $L$, and each of these to its own copies of $K_2,\dots,K_m$.
+\end{proof}
+
+A related obstruction occurs for the external rule (\cref{app:middle}).
+
+\begin{proposition}[Contraction in the middle]\label{prop:middle}
+Let $C=(p\to q)\land(p\to q)$ and $D=(q\to p)\land(q\to p)$. The hypersequent ${\seq C}\mid{\seq D}$ has a derivation without Cut, but none in which components are contracted only at the end.
+\end{proposition}
+
+Instead we copy trees while keeping their instances. Let $T$ be linked without holes. Put in $\mathcal D$ all disjunctions negative in its conclusions or occurring anywhere in instance parameters. For each $A\lor B\in\mathcal D$ add an instance $s_{A\lor B}$ with parameters $A,B$. Extend choices $\sigma$ to these instances, choosing side $B$ for role $1$ and $A$ for role $2$. Other side choices are immaterial.
+
+Form $T^\circ$ from all $T_\sigma(r)$ with $\lab(r)$ agreeing with $\sigma$, retaining shared names. By \cref{lem:choice} each pruned root still agrees. A closed $T$ contributes one tree per $\sigma$. Replace each top by implication left on $\chi_{s,i}$, for instance
+\[
+\AXC{$B,\Gamma\seq C$}\RL{$s_1$}\UIC{$A,\Gamma\seq C$}\DisplayProof
+\qquad\text{becomes}\qquad
+\AXC{$A,\Gamma\seq A$}\AXC{$B,A,\Gamma\seq C$}\BIC{$A\to B,A,\Gamma\seq C$}\DisplayProof
+\]
+using expanded identity and carrying the additional assumption passively below. Each tree is now ordinary.
+
+\begin{definition}[Expansion of a linked derivation]\label{def:linkedexp}
+An \emph{expansion} $\ell$ of $T$ is a cluster that consists of one expansion with a plain conclusion for each tree of $T^\circ$, for the chosen sides given by its $\sigma$. A left rule in $\ell$ whose principal occurrence comes from a refinement of one of the additional assumptions $\chi_{s,i}$ is a top of $s$ of role $i$.
+\end{definition}
+
+The members have no joins but share instances. Thus an admissible cut takes all copies of the tops of $s$ across all members, or none.
+
+Read implication left on $\chi_{s,1}$ back as a top followed by Cut with $\Gamma\seq A$. The rule \eqref{eq:unary} occurs only for $A\lor B\in\mathcal D$. For role $1$ duplicate the premise proof and apply
+\[
+\AXC{$B,\Gamma\seq C$}\RL{$(s_{A\lor B})_1$}\UIC{$A,\Gamma\seq C$}\AXC{$B,\Gamma\seq C$}\BIC{$A\lor B,\Gamma\seq C$}\DisplayProof
+\]
+and symmetrically for role $2$. This adds no Cut.
+
+\begin{definition}[Normal]\label{def:normal}
+A linked derivation is \emph{normal} if each Cut in it is directly below a top, and its Cut formula is the formula $A$ or $B$ that this top has introduced on the left.
+\end{definition}
+
+Record the origin in $T$ of each rule of $\ell$. The left rule replacing a top and the identity proof added there both have that top as origin. Equal formulas at different assumption occurrences retain their separate origins, choosing a witnessing map of occurrences at each structural rule. For a linked cut $D$ of $T$ let $D^\ell$ be the set of the rules of $\ell$ with origin in $D$. We say that $D$ \emph{passes through a Cut formula} if a formula occurrence in a new hole of $\trunk TD$ belongs to a Cut formula of $\trunk TD$.
+
+\begin{theorem}[Cut elimination]\label{thm:main}
+Let $T$ be a linked derivation without holes. Then $T$ has an expansion. For each expansion $\ell$ of $T$:
+\begin{enumerate}
+\item $\Res(\ell)\neq\emptyset$. Each $R\in\Res(\ell)$ is, if we forget the refinements, a normal linked derivation with the conclusions of $T^\circ$, whose instances are those of $T$ and the $s_{A\lor B}$ for $A\lor B\in\mathcal D$.
+\item $\Delta\,\Res(\ell)=(\Res\otimes\Res)\,\Delta(\ell)$.
+\item For a linked cut $D$ of $T$, both $\Res(\up\ell{D^\ell})$ and $\Res(\trunk\ell{D^\ell})$ are nonempty iff $D^\ell$ separates no partners. This holds in particular if $D$ does not pass through a Cut formula. Whenever it holds,
+\[
+ \Res(\up\ell{D^\ell})\otimes\Res(\trunk\ell{D^\ell})\subseteq\Delta\,\Res(\ell).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expansions exist by \cref{lem:expand}. (1) $\Res(\ell)\ne\emptyset$ by \cref{thm:walk}. The results have the conclusions of $\ell$ and no Cut, so they are ordinary derivations from additional formulas $\chi_{s,i}$ on the left. Omit these, and read the left rules for them and the rules \eqref{eq:unary} as above. (2) is \cref{thm:morphism}.
+
+(3) Rules above a copy of $x$ have an origin $y\ge x$. Thus $D^\ell$ is upward closed. Every marked left rule comes from a top, and all copies carry the original instance, so $D^\ell$ keeps tops together. By \cref{thm:walk} its trunk has a result exactly when partners stay together. In that case replay any trunk run in $\ell$ as in \cref{thm:morphism}. It leaves the upper part, which can be finished by the same progress argument as in \cref{thm:walk}. The converse construction in \cref{thm:morphism} then gives the inclusion, even if the trunk has idle rules.
+
+Suppose $D^\ell$ separates partners. Their common occurrence belongs to a Cut below both, since the members of $\ell$ have no external joins. This Cut is outside $D^\ell$. Trace the occurrence from the upper partner down to that Cut, forgetting copies and refinements. It crosses a premise of the original trunk where a subtree of $D$ was replaced by a hole. Thus $D$ passes through a Cut formula.
+\end{proof}
+
+Parts (2) and (3) use only the original links. Linking also the visible left rules for each $A\lor B\in\mathcal D$ preserves (2) and restricts (3) to divisions keeping these new groups intact. The two parts can then be read back separately. For closed $T$, combine the normal proofs, one per $\sigma$, by the case distinctions of \cref{cor:assembly}. A division of an expanded result need not descend to $T$ (\cref{ex:repeated}).
+
+\begin{example}\label{ex:or}
+Put $C=p\lor q$. Cut $r\to C,r\seq C$ against $C\seq q\lor p$ on $C$, using implication left with expanded identity and exchanging the disjuncts by the two disjunction rules. Only $C$ occurs negatively. Role $1$ of $s_C$ selects $q$ in the identity on $C$, hence also in the right premise of Cut. This gives
+\[
+\AXC{$r\seq r$}\AXC{$q\seq q$}\UIC{$q\seq q\lor p$}\RL{\eqref{eq:unary}}\UIC{$p\lor q\seq q\lor p$}\BIC{$r\to p\lor q,r\seq q\lor p$}\DisplayProof
+\]
+The other role gives the same with $p\seq p$. If we replace the first premise of the Cut by $p\seq C$, then $\mathcal D$ is empty, and the result is the derivation of $p\seq q\lor p$ from $p\seq p$.
+\end{example}
+
+\begin{remark}[Falsity]\label{rem:bot}
+Add $\bot$ with the axioms $\bot\seq C$. \Cref{lem:chainmodel} holds with the same proof, since no world contains $\bot$. So does the rest of \cref{sec:layers}. For \cref{thm:main} treat $\bot$ as an atom and derive the axioms $\bot\seq C$ by right rules from assumptions $\bot\to a$ for atoms $a$, which are carried passively like the $\chi_{s,i}$. A left rule for $\bot\to a$ in a result has premises $\Gamma\seq\bot$ and $a,\Delta\seq C$. When reading back drop the second one. In the derivation of the first replace the succedent $\bot$ by $C$, up to the axioms $\bot\seq\bot$. They become $\bot\seq C$, and no Cut is added.
+\end{remark}
+
+\begin{example}\label{ex:repeated}
+For parameters $p,q$ of $s$ put $\chi_1=p\to q$, $\chi_2=q\to p$, $A_i=\chi_i\to(\chi_i\to r)$ and $S=(\seq A_1\to(A_2\to r))$. In branch $i$ derive $\seq\chi_i$ by a top and implication right on identity. Cut against $\chi_i,A_i\seq r$ using $\chi_i$ twice. Weaken and introduce implications to reach $S$, then combine the branches at the bottom of $s$.
+
+Take both Cuts and everything above them as $D$. This linked division avoids Cut formulas and gives $A_i\seq r$ with label $\{(s,i)\}$. In the expansion each branch uses two copies of the corresponding top and its proof. All four copies lie in $D^\ell$. The first result tree is
+\[
+\AXC{$q\seq q$}\RL{$s_1$}\UIC{$p\seq q$}\UIC{$\seq p\to q$}
+\AXC{$q\seq q$}\RL{$s_1$}\UIC{$p\seq q$}\UIC{$\seq p\to q$}
+\AXC{$r\seq r$}\BIC{$(p\to q)\to r\seq r$}
+\BIC{$A_1\seq r$}\UIC{$A_1,A_2\seq r$}\UIC{$A_1\seq A_2\to r$}\UIC{$S$}\DisplayProof
+\]
+omitting Cuts against $p\seq p$ beneath the tops. Exchange $p,q$ and indices for the other branch, adjusting the final introductions to give $S$.
+
+Detach both $A_i\seq r$ as in (3). All four tops stay together. But we could detach just the first $q\seq q$ instead. Its unique lift takes the block of partner axioms producing it, including the first copy of the original axiom and excluding the second. Every $E^\ell$ takes both copies or neither.
+\end{example}
+
+\subsection{Designated Cuts in a fixed expansion}\label{sec:readback}
+
+For a $\bot$-free $T$, encode each designated Cut after pruning by implication left on a fresh passive $A\to A$, distinguishing its origin from every top. Add all disjunctions in designated formulas to $\mathcal D$ and expand to plain conclusions. We test copies in that expansion, before \eqref{eq:unary} duplicates any subproofs. An original occurrence may have several copies or none.
+
+\begin{corollary}\label{cor:expandedtest}
+In such an expansion suppose \eqref{eq:reflect} holds for the designated copies. Suppose also that the ordinary formula of each designated copy is a subformula of neither parameter of any incomparable top in its piece. Then every result keeps the designated copies analytic after reading back iff every linked upper factor admits a result passing the corresponding erased tests.
+\end{corollary}
+\begin{proof}
+Retain the ordinary source formula on each refinement. Test on the ordinary formulas of the boundary after dropping both kinds of passive assumptions, before any optional structural steps. A designated left rule has a negative principal refinement of $A\to A$ in the final antecedent. Hence it has one argument premise. Its argument and continuation refinements may differ, but both read back as $A$. Erasure gives an ordinary Cut, weakening the premise contexts to their union when required. The same reasoning gives the binary display of \cref{sec:linkedtest} for each top. The other logical rules, including \eqref{eq:unary}, satisfy \eqref{eq:support} on the underlying formulas, since each auxiliary occurrence refines a part of the principal formula. Silent steps preserve the underlying boundary, and a hole retains its ordinary sequent. The erased version of \cref{thm:linkedtest} therefore applies.
+\end{proof}
+
+\begin{example}
+In \cref{ex:repeated} replace $A_i$ by $F_i=\chi_i\to r$, using $\chi_i$ once. Before cutting on $\chi_i$, cut $\chi_i,F_i\seq r$ against $r\seq r$. Retain these Cuts on $r$ and eliminate those on $\chi_i$. Using each displayed assumption once and omitting unused ones gives two pieces linked by $s$, with one top each. The incidence graph is a path and neither parameter mentions $r$. Thus \cref{cor:expandedtest} applies. The succedent $r$ also remains an unbound witness in both branches.
+\end{example}
+
+\subsection{Polarity and repeated communication}\label{sec:polarity}
+
+There is a direct guarantee for atomic Cuts. It allows the designated atom to occur in the communication parameters and allows arbitrarily many copies of a top. We count signed occurrences \emph{before} forgetting refinements. Recall the count invariant for multiplicative calculi \cite{ValentinEtAl13}. For an atom $p$ set $d_p(p)=1$ and $d_p(a)=0$ for every other atom. Extend by
+\begin{align*}
+ d_p([F_1,\ldots,F_n]\to G)&=d_p(G)-\sum_i d_p(F_i),&d_p(\lor_iF)&=d_p(F),\\
+ d_p([F_1,\ldots,F_n]\land[G_1,\ldots,G_m])&=\sum_i d_p(F_i)+\sum_j d_p(G_j),&
+ d_p(\Gamma\seq F)&=d_p(F)-\sum_{G\in\Gamma}d_p(G).
+\end{align*}
+The sum uses multiplicity. Suppress the two kinds of passive assumptions as in \cref{sec:readback}. A top on $[P]\to Q$ contributes $d_p(Q)-d_p(P)$. A designated Cut encoded by $[F]\to G$ contributes $d_p(G)-d_p(F)$. The latter is zero for an atomic Cut, but two refinements of a compound formula can differ. Give all other events contribution zero. In a piece $K$ of the source let $a_p^+(K)$ and $a_p^-(K)$ sum the positive contributions and the absolute values of the negative ones.
+
+\begin{theorem}[A bound by polarity]\label{thm:sign}
+In any result of a fixed expansion the number $b_p$ of designated Cuts on $p$ that fail after reading back satisfies
+\[
+                 b_p\ \le\ \sum_K\min\{a_p^+(K),a_p^-(K)\}.
+\]
+The same bound holds for linear clusters without holes using these binary rules, with $[p]\to p$ for a designated Cut on $p$. Neither \eqref{eq:reflect} nor separation of formulas is required.
+\end{theorem}
+\begin{proof}
+Each piece yields one tree. On this tree the count of each conclusion is the sum of the contributions above and including its rule. Indeed axioms have count zero, and the other rules, for all connectives, add premise counts. At a suppressed left rule the premise counts include $d_p(P)$ and $-d_p(Q)$ which disappear at the conclusion. This gives exactly the indicated correction. All contributing events survive with their names and refinements.
+
+If a Cut on $p$ fails, its ordinary conclusion contains no $p$. Hence neither does the refined conclusion. Its count is zero, and the two premise sequents $\Gamma\seq p$ and $p,\Delta\seq C$ have counts $+1$ and $-1$ respectively. From both premise trees remove the subtrees rooted at the nearest further failures on $p$. Each removed subtree has total count zero. The two remaining parts still have totals $+1,-1$, and the parts assigned to different failures are disjoint, even for nested Cuts. Each failure therefore uses at least one unit of each sign within its piece.
+\end{proof}
+
+\begin{corollary}[Preservation under copying]\label{cor:copy}
+Designate only atomic Cuts in a closed linked proof. Suppose that for each designated atom $p$ at most one instance of communication in the proof mentions $p$ in its parameters, and that all occurrences of $p$ in one orientation $P\to Q$ of that instance have the same polarity. Then in \emph{every} plain expansion, every surviving copy of every designated Cut remains analytic in every elimination order.
+\end{corollary}
+\begin{proof}
+In a tree obtained by pruning, all uses of one instance have the chosen role. Reversing the orientation reverses all signs together. Refinement repeats or omits argument occurrences, preserving the sign of every copy. The rules \eqref{eq:unary} contribute zero, whatever the parameters of $s_{A\lor B}$. Thus each piece has at most one sign for $p$ and \cref{thm:sign} gives zero.
+\end{proof}
+
+In particular the parameters may be pairs of distinct atoms, with the pairs disjoint on the designated atoms. More generally it suffices that all roles used together in each pruned tree agree in sign for $p$. For an example, in the first branch of \cref{ex:repeated} replace $p\seq q$ by a designated Cut on $p$ between $p\seq p$ and that same $p\seq q$. The subsequent right rule discharges the witness $p$ into the formula $p\to q$ to be eliminated. The displayed expansion now copies the designated Cut along with the top. Both copies remain analytic. Here the parameter itself is $p$, and the repeated tops give parallel edges in the incidence graph.
+
+\subsection{The antipode and the failure polynomial}\label{sec:failure}
+
+Weight each failing designated Cut on $p$ by $t$ and every other inference by $1$. For the labelled results of \cref{prop:count} the polynomial
+\[
+              F_{c,p}(t)=\sum_{R\in\mathcal R(c)}t^{b_p(R)}
+\]
+counts successes in its constant term and records the worst number of failures in its degree (\cref{thm:sign}). Use the same local tests on open results.
+
+For the linked coproduct put $\eta_t(d)=0$ if any piece has more than one event. Otherwise set $\eta_t(d)=(-1)^{j(d)}t^b$, where $j(d)$ counts event classes after linking tops and $b$ counts failures on $p$ at the one-event boundaries. In particular $\eta_t(1)=1$.
+
+\begin{proposition}\label{prop:inversecount}
+For forest incidence, $F_{c,p}(t)=\eta_t(S(c))$ with the linked antipode. For arbitrary incidence the same formula holds on forgetting the links, keeping the top rules and their roles as decorations and using the corresponding unlinked antipode.
+\end{proposition}
+\begin{proof}
+Apply the inversion argument of \cref{cor:completion-count} to $\mathcal N$ in \cref{prop:count}. We check the change from roots to linked classes. Forest incidence survives products, divisions and results, since division only deletes edges or splits pieces, and each piece gives one output tree. In this Hopf subalgebra no class meets a tree twice, by the backtracking argument of \cref{sec:linkedtest}. A trunk with at most one event per tree must consist of whole classes of roots. Conversely any subset of maximal classes gives such a trunk. The same signed subset sum therefore gives the convolution inverse of the output weight.
+
+Each one-event piece has a unique result with the same boundary and links. Thus pulling this inverse back along $\mathcal N$ gives precisely $\eta_t$. For arbitrary incidence forget links before computing. This leaves runs unchanged and names restore all links uniquely, although forgetting need not preserve the coproduct.
+\end{proof}
+
+\begin{example}[Both signs are needed]\label{ex:twosigns}
+Use two instances with roles $q\to p$ and $p\to r$ for distinct atoms. Apply the first top to identity to obtain $q\seq p$, then make a designated Cut on $p$ with $p\seq p$. Join its succedent to the antecedent of $p\seq r$ obtained by the second top. Use the binary encoding with identity premises for both tops. Add the two opposite tops on separate trees. The incidence graph is a path. Only the central piece has both signs, one unit each. The two reverse roles contribute on separate pieces and cannot affect its tests.
+
+The designated Cut can be the root, failing at $q\seq r$, or the second top can be the root, leaving the Cut analytic at $q\seq p$. These are the only two outcomes. For the antipode calculation remove the first linked pair and all axiom blocks, leaving the designated event and the second linked pair in a trunk $d$. They are incomparable classes. As in \cref{sec:select}, write $u_x$ for the upper factor and $v_x$ for the trunk retaining class $x$, with $e$ the designated event and $f$ the remaining pair. Then
+\[
+  S(d)=-d+u_e v_f+u_f v_e,\qquad
+  \eta_t(S(d))=0+(-1)(-1)+(-1)(-t)=1+t .
+\]
+Indeed $u_e$ tests at $q\seq p$ and $v_e$ at $q\seq r$. The removed identities and first linked pair have unique positions, so $F_{c,p}(t)=1+t$ as well. The degree bound is attained.
+\end{example}
+
+\section{Related work and conclusions}\label{sec:related}
+
+\paragraph{Subproofs and order.}
+
+In the setting of Girard's proof nets \cite{Girard87}, Bellin and van de Wiele \cite[Theorem~2]{BellinWiele} relate sequentialisations of one propositional multiplicative net by permutations and realise the empire or kingdom of a specified occurrence as a subderivation. See also the kingdom order in \cite[Definition~6.1 and Proposition~6.2]{Nguyen}. Our question prescribes several actual subproofs from results of a fixed elimination procedure. Communication makes the premise boundary significant. Different orders of rules on distinct components of the same hypersequent can give different proofs, whereas traversals of separate premises count only once.
+
+Reversing $\prec$ turns the sets of \cref{lem:whole} into connected order ideals. Disjointness or nesting is the compatibility condition of F\'eray and Reiner \cite{FerayReiner}. Zhou \cite[Theorem~1.1]{Zhou} identifies maximum independent sets of the incompatibility graph with $P$-forests. To apply this to proofs we identify the components with remaining obligations of fixed conclusion and prove that all their typed realisations extend across the same division \eqref{eq:preserve}.
+
+\paragraph{Linked rules and communication.}
+Ciabattoni and Genco \cite{CiabattoniGenco18} translate between Avron's hypersequents \cite{Avron91} and Negri's systems of rules \cite{Negri16}. Beckmann and Preining \cite{BeckmannPreining18} use families of linked natural deductions. For hypersequent Cut elimination see \cite{BaazCiabattoniFermuller03,CiabattoniGalatosTerui08}. Avron \cite{Avron11} confines Cuts in proofs from assumptions to formulas in the assumptions. In \cref{thm:layers} the assumptions vary by root, with one choice controlling all roots and holes.
+
+The linked cuts of \cref{sec:cuts} are open sets of a quasi-order \cite{FMP16}. Other Hopf constructions treat rewriting traces \cite{BehrKock21}, formulas in game semantics \cite{Yamada23}, models of linear logic \cite{Blute96,BLR02} and observations of concurrent computations \cite{ThomsonP17}. Here the Connes--Kreimer coproduct \cite{ConnesKreimer98} records typed proof divisions. Taking the greatest lift in \cref{prop:visible} reconciles the counit with the disappearance of inferences.
+
+\paragraph{Cut restriction.}
+Ciabattoni, Lang and Ramanayake \cite{CiabattoniLangRamanayake23} give conditions on calculi for replacing arbitrary Cuts by analytic ones. See also their embeddings via bounded analytic Cuts \cite{CiabattoniLangRamanayake21}. We fix which occurrences must survive. Equation~\eqref{eq:minimum} tests for one successful order, while \cref{thm:obstruction,thm:linkedtest} detect failure across orders. For \cref{cor:assembly} one can instead prescribe allowed interface formulas. Identify the endpoints of each premise edge with forbidden $\widehat S$ in $P(T)$. Ideals of the resulting preorder are exactly the permitted divisions.
+
+In \cref{thm:linkedtest} tops constrain divisions but may be emitted separately. Communication in \cref{thm:com-replay} is indivisible. Both comparisons fix the surviving occurrences. Extending preservation across different expansions would require a criterion for when subproofs on different copies represent the same lemma.
+
+\paragraph{Lean sources.}
+Potkin's \texttt{Linked/AvronReplay.lean} proves replay for named inference records (\texttt{System.factor}) and simultaneous assembly (\texttt{Closed.pack}, \texttt{Closed.preserve}). The hypotheses include local permutations, fixed arities, completion of reachable frontiers and reachability of a disjoint union with continuations to each part. The last follows here by intersecting initial segments in \cref{lem:residual-com}. The interpretation by typed proofs and verification for this calculus are paper arguments.
+
+The numerical equivalence in \cref{thm:blocks} is formalised as \texttt{Exchange.stable\_iff}. The passage to proof substitutions, the restriction of $N$ and \cref{cor:external-safe} are paper proofs.
+
+In \texttt{Hopfkin/Linked}, \texttt{LinkedCuts} and \texttt{InterfaceCuts} treat linked divisions and interfaces, \texttt{SelectiveCuts} and \texttt{CountingLift} the abstract optimisation and counting arguments. The theorem \texttt{morphism} in \texttt{CutMorphism} relates divided output records to runs on marked trees. The concrete lift, model, polarity and inversion arguments are paper proofs.
+
+\appendix
+\small
+\section{Proof of \texorpdfstring{\cref{thm:forced}}{the theorem on linked cuts}}\label{app:forced}
+
+Soundness follows from \cref{prop:sound}(1). Conversely, suppose $D$ separates tops of $s$. Choose $t\in D$ and $t'\notin D$ of opposite roles $i,j$. This is possible since both roles occur. We keep the shape while making the interface true and the conclusion false.
+
+Let $E$ consist of all tops and bottoms, $b_u$ the bottom of $u$, and $\rho_u(x)$ the premise of $b_u$ below $x>b_u$. Put $E_k(u)=\{x>b_u:\rho_u(x)=k\}$ in $E$. Write $\uparrow x$ for the immediate successors in $E$, using $\uparrow_k x$ for those on branch $k$ of a bottom. Write $\bar1=2,\bar2=1$.
+
+\paragraph{Choosing roles.}
+For a choice $\pi$ away from $s$, mark the tops of role $\overline{\pi(u)}$ for $u\ne s$, those of $s$ in $D$ of role $i$, and those of $s$ outside $D$ of role $j$. Let $N$ be the marked set. Close it downwards to $R$ by including a top with an immediate successor in $R$ and a bottom with such a successor on each branch.
+
+Choose a minimal $e_0\le b_s$ in $E$. Trace paths from $e_0$ through $b_s$ to $t,t'$. At each encountered bottom $b_u\ne b_s$ set $\pi(u)$ to the traversed branch and add a path up the other branch to a top of $u$ there. Repeat. New branches are disjoint from previous paths above the fork, so choices are consistent. Complete $\pi$ arbitrarily. Every path ends in $N$, hence $e_0\in R$. In particular $\pi(u)=\rho_u(b_s)$ for $b_u<b_s$.
+
+\paragraph{A valuation.}
+Take distinct atoms $h_u,l_u$ for $u\ne s$, and $q,p,r$. For $M=E$ or $E_k(u)$ let $\Lambda(M)$ concatenate the following lists for the lowest bottoms in $M$.
+\[
+ \Lambda_u=\Lambda(E_{\overline{\pi(u)}}(u)),\,h_u,\,l_u,\,\Lambda(E_{\pi(u)}(u))\quad(u\ne s),\qquad
+ \Lambda_s=q,\,\Lambda(E_j(s)),\,p,\,\Lambda(E_i(s)),\,r .
+\]
+Give the atoms strictly decreasing values in $(0,1)$ along $\Lambda(E)$. Use G\"odel conjunction and disjunction (minimum and maximum), with $|F\to G|=1$ if $|F|\le|G|$ and $|G|$ otherwise. Theorems have value $1$. Put $\top=p\to p$.
+
+\paragraph{Realising the shape.}
+At a top $x$ write $e(x)$ for the introduced parameter and $\bar e(x)$ for the other. For $u\ne s$ assign $l_u,h_u$ to roles $\pi(u),\overline{\pi(u)}$ respectively, and for $s$ assign $p,q$ to $i,j$. Define recursively
+\begin{align*}
+ F(x)&=e(x)\to\bigl(c(x)\land\textstyle\bigwedge F({\uparrow}x)\bigr)\quad\text{for a top }x,\\
+ F(x)&=\textstyle\bigwedge F({\uparrow_1}x)\lor\bigwedge F({\uparrow_2}x)\quad\text{for a bottom }x,
+\end{align*}
+where $\bigwedge\emptyset=\top$, and
+\[
+ c(x)=\top\ (x\notin N),\qquad c(x)=r\ (x\in N\text{ of }s\text{ of role }i),\qquad c(x)=\bar e(x)\ (\text{other }x\in N).
+\]
+Every $x\in N$ has $|e(x)|>|c(x)|$. Derive $\seq F(x)$ from above. At a top, weaken the successor proofs and conjoin them with the proof of $\bar e(x)\seq c(x)$ by identity, truth or the hole $q\seq r$. Apply the top and implication right. At a bottom form the branch conjunctions, introduce the disjunction on both sides and apply the bottom. Conjoin the minimal conclusions to obtain $T'$. Let $D'$ contain precisely the nodes at or above the occurrences corresponding to $D\cap E$. This preserves the shape and places all holes in $D'$.
+
+\paragraph{Propagation of failure.}
+For $x\in N$ and an unmarked top $y\le x$ we claim $|e(y)|>|c(x)|$. Write $u,v$ for their instances. The bottoms lie on one path. For distinct instances the list order gives the claim as follows.
+\begin{itemize}
+\item If $u,v\ne s$, then $b_v$ lies on the unchosen side of $b_u$ or $b_u$ on the chosen side of $b_v$. Either way $l_v$ precedes $l_u$.
+\item If $u=s$, a lower $b_v$ puts $l_v$ before $q,p,r$. A higher $b_v$ puts it before $r$ on branch $i$ and before $p$ on branch $j$.
+\item If $v=s$, a lower $b_u$ would put $x$ on the chosen branch, impossible. For a higher $b_u$, $p$ on branch $i$ or $q$ on branch $j$ precedes $l_u$.
+\end{itemize}
+For $u=v$ the two roles coincide, so only $s$ is possible. Role $j$ would give $y\in D$ and $x\notin D$ against upward closure. For role $i$ use $|p|>|r|$.
+
+For each $x\in R$ we now have $|F(x)|\le |c(z)|$ for some marked $z\ge x$. Take $z=x$ at a marked top. At an unmarked top the strict inequality just proved transmits the bound from a successor. At a bottom take the larger of the two branch bounds. Thus $e_0$ forces the final conjunction below $1$.
+
+\paragraph{Truth of the interface.}
+Extend $\pi$ by $\pi(s)=j$. Above any agreeing root of $\up{T'}{D'}$, pruning by $\pi$ leaves no marked top by \cref{lem:choice}. Every remaining top has $c(x)=\top$. Induction gives value $1$ throughout, using the selected disjunct at each bottom. In particular the root sequent, whether $\seq F(x)$ or $e(x)\seq c(x)\land\bigwedge F({\uparrow}x)$, has value $1$. Thus $|I(D')|=1$ while the conclusion fails. \qed
+
+\section{Proof of \texorpdfstring{\cref{prop:middle}}{the proposition on contraction}}\label{app:middle}
+
+One $\com$ and two right introductions give $\seq p\to q\mid\seq q\to p$. Conjoin the first components of two copies and contract the duplicate second components. Repeat on the other side to obtain $\seq C\mid\seq D$.
+
+If all external contractions were final, deleting them would leave a proof of copies of $\seq C,\seq D$. By the pruning argument of \cref{cor:external} retain a nonempty submultiset without external weakening or contraction. For $n$ components and $m$ communications we have $m=n-1$. We show $m\ge n$.
+
+Trace the succedent of a component $\seq C$ upwards (exchange $p,q$ for $D$). Conjunction right splits it into two branches, each with implication right and identity $q\seq q$. Antecedents contain only atoms. Neither implication right nor internal contraction removes the last $q$. Thus on each path some communication transfers a nonempty context out of this component. Divide one unit per communication equally among the sides making nonempty transfers, discarding the unit if both are empty. Two transfers give the component at least one unit. A sole transfer must lie below conjunction right. It receives an empty context, since no atom could subsequently leave and the final antecedent is empty. It therefore earns the whole unit. Summing over components gives the contradiction. \qed
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt plus 0.5pt}
+\bibitem{ABS06} M. Aguiar, N. Bergeron, F. Sottile. Combinatorial Hopf algebras and generalized Dehn--Sommerville relations. \emph{Compositio Mathematica} 142 (2006), 1--30. arXiv:math/0310016.
+\bibitem{Girard87} J.-Y. Girard. Linear logic. \emph{Theoretical Computer Science} 50 (1987), 1--102.
+\bibitem{AGK18} B. Accattoli, S. Graham-Lengrand, D. Kesner. Tight typings and split bounds. \emph{Proceedings of the ACM on Programming Languages} 2 (ICFP), 2018. arXiv:1807.02358.
+\bibitem{Avron91} A. Avron. Hypersequents, logical consequence and intermediate logics for concurrency. \emph{Annals of Mathematics and Artificial Intelligence} 4 (1991), 225--248.
+\bibitem{Avron96} A. Avron. The method of hypersequents in the proof theory of propositional non-classical logics. In W. Hodges et al. (eds.), \emph{Logic: From Foundations to Applications}, Oxford University Press, 1996, 1--32.
+\bibitem{Avron11} A. Avron. A simple proof of completeness and Cut-admissibility for propositional G\"odel logic. \emph{Journal of Logic and Computation} 21 (2011), 813--821. \href{https://doi.org/10.1093/logcom/exp055}{doi:10.1093/logcom/exp055}.
+\bibitem{BaazCiabattoniFermuller03} M. Baaz, A. Ciabattoni, C. G. Ferm\"uller. Hypersequent calculi for G\"odel logics---a survey. \emph{Journal of Logic and Computation} 13 (2003), 835--861.
+\bibitem{BeckmannPreining18} A. Beckmann, N. Preining. Hyper natural deduction for G\"odel logic---a natural deduction system for parallel reasoning. \emph{Journal of Logic and Computation} 28 (2018), 1125--1187.
+\bibitem{BehrKock21} N. Behr, J. Kock. Tracelet Hopf algebras and decomposition spaces. 2021. arXiv:2105.06186.
+\bibitem{Blute96} R. F. Blute. Hopf algebras and linear logic. \emph{Mathematical Structures in Computer Science} 6 (1996), 189--212.
+\bibitem{BLR02} R. F. Blute, F. Lamarche, P. Ruet. Entropic Hopf algebras and models of non-commutative logic. \emph{Theory and Applications of Categories} 10 (2002), 424--460.
+\bibitem{CiabattoniGalatosTerui08} A. Ciabattoni, N. Galatos, K. Terui. From axioms to analytic rules in nonclassical logics. \emph{LICS} 2008, 229--240.
+\bibitem{CiabattoniGenco18} A. Ciabattoni, F. A. Genco. Hypersequents and systems of rules: embeddings and applications. \emph{ACM Transactions on Computational Logic} 19 (2018). arXiv:1805.04852.
+\bibitem{CiabattoniLangRamanayake21} A. Ciabattoni, T. Lang, R. Ramanayake. Bounded-analytic sequent calculi and embeddings for hypersequent logics. \emph{Journal of Symbolic Logic} 86 (2021), 635--668.
+\bibitem{CiabattoniLangRamanayake23} A. Ciabattoni, T. Lang, R. Ramanayake. Cut-restriction: from cuts to analytic cuts. \emph{LICS} 2023. arXiv:2304.13657.
+\bibitem{ConnesKreimer98} A. Connes, D. Kreimer. Hopf algebras, renormalization and noncommutative geometry. \emph{Communications in Mathematical Physics} 199 (1998), 203--242.
+\bibitem{deCarvalho18} D. de Carvalho. Execution time of $\lambda$-terms via denotational semantics and intersection types. \emph{Mathematical Structures in Computer Science} 28 (2018). arXiv:0905.4251.
+\bibitem{EhrhardRegnier08} T. Ehrhard, L. Regnier. Uniformity and the Taylor expansion of ordinary lambda-terms. \emph{Theoretical Computer Science} 403 (2008), 347--372.
+\bibitem{FMP16} L. Foissy, C. Malvenuto, F. Patras. Infinitesimal and $B_\infty$-algebras, finite spaces, and quasi-symmetric functions. \emph{Journal of Pure and Applied Algebra} 220 (2016), 2434--2458. arXiv:1403.7488.
+\bibitem{GrossmanLarson89} R. Grossman, R. G. Larson. Hopf-algebraic structure of families of trees. \emph{Journal of Algebra} 126 (1989), 184--210.
+\bibitem{Hoffman03} M. E. Hoffman. Combinatorics of rooted trees and Hopf algebras. \emph{Transactions of the American Mathematical Society} 355 (2003), 3795--3811. arXiv:math/0201253.
+\bibitem{Kfoury00} A. J. Kfoury. A linearization of the lambda-calculus and consequences. \emph{Journal of Logic and Computation} 10 (2000), 411--436.
+\bibitem{BellinWiele} G. Bellin, J. van de Wiele. \href{https://www.cs.cmu.edu/~fp/courses/15816-s12/misc/bellin94.pdf}{Subnets of proof-nets in $\mathrm{MLL}^{-}$}. Manuscript, 1994.
+\bibitem{FerayReiner} V. F\'eray, V. Reiner. \href{https://arxiv.org/abs/1106.6235}{$P$-partitions revisited}. arXiv:1106.6235.
+\bibitem{Nguyen} L. T. D. Nguyen. \href{https://arxiv.org/abs/1901.10247}{Unique perfect matchings, forbidden transitions and proof nets for linear logic with Mix}. arXiv:1901.10247.
+\bibitem{Zhou} B. P. Zhou. \href{https://arxiv.org/abs/1609.05471}{Connected order ideals and $P$-partitions}. \emph{Electronic Journal of Combinatorics} 25(1) (2018), P1.65.
+\bibitem{McBride08} C. McBride. Clowns to the left of me, jokers to the right (pearl): dissecting data structures. \emph{POPL} 2008, 287--295.
+\bibitem{Negri16} S. Negri. Proof analysis beyond geometric theories: from rule systems to systems of rules. \emph{Journal of Logic and Computation} 26 (2016), 513--537.
+\bibitem{ThomsonP17} G. Thomson. Concurrent dissection in the bialgebra of finite orders. Manuscript, 2026.
+\bibitem{ValentinEtAl13} O. Valent\'in, D. Serret, G. Morrill. \href{https://www.cs.upc.edu/~morrill/papers/count_mall130601.pdf}{A count invariant for Lambek calculus with additives and bracket modalities}. \emph{Formal Grammar}, LNCS 8036 (2013), 263--276.
+\bibitem{Yamada23} N. Yamada. Logic and computation as combinatorics. Preprint, 2023. arXiv:2306.07806.
+\end{thebibliography}
+
+\end{document}

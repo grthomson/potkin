@@ -118,6 +118,8 @@ In Example 3 this step fails because `b, b→(b→r) ⇒ I` cannot be split with
 
 *Not covered:* succedents of different colours. There, single components need not have interpolants: for `q ⇒ p | p ⇒ q` with `p` left, `q` right and nothing in common, neither component has one. **This is known.** It is the counterexample of Kuznets and Lellmann (*Interpolation for Intermediate Logics via Hyper- and Linear Nested Sequents*, AiML 2018, Theorem 4.6). They conclude that the hypersequent calculus is not suitable for interpolation in Gödel logic. They use linear nested sequents instead, where the components are ordered, and obtain Craig and Lyndon interpolation. So a proof for Gödel logic is not a goal here any more.
 
+*Added 2026-12-27, for closed proofs with contraction and weakening:* mixed communications are never needed. In Gödel logic it is enough to compare subformulas of the *same formula* of the end sequent, and then Maehara's method for intuitionistic logic applies *(MECHANIZED: `local_choice` in `lean/Linked/LocalChoice.lean`; the interpolants PAPER, `cor:interpolation` in `paper/linked-lemmas/archive/with-interpolation-and-complexity-42-pages`)*. This does not contradict the counterexample above, which has two components.
+
 ## 5. A mixed communication needs a private lemma
 
 Without contraction one can still say what a mixed communication costs. For any formula `Y`, the left side can prove `Γ ⇒ Y→I | Δ, P ⇒ I′•Y` by a one-coloured exchange of `P` and `Y`. The right side needs this for `Y = Q`, which is private. So the interpolant would be a formula with a variable `Y` for which the other side substitutes. *(PAPER, for succedents both on the right.)* This resembles the variable in the density rule of Takeuti and Titani. *(IDEA.)*

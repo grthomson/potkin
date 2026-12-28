@@ -1,0 +1,580 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\C}{\mathcal C}
+\newcommand{\B}{\mathcal B}
+\newcommand{\N}{\mathcal N}
+\newcommand{\R}{\mathcal R}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\LE}{\mathrm{LE}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\inv}{\mathrm{inv}}
+\newcommand{\crs}{\mathrm{cr}}
+\newcommand{\Pos}{\mathbf{Pos}}
+\newcommand{\sh}{\mathbf{Sh}}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{2em}
+\title{Which Cuts stay analytic under every elimination order?}
+\author{Companion note to \emph{Linked Lemmas} and
+  \emph{Which Cuts can remain analytic?}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can eliminating some Cuts destroy the analyticity of others? In the
+linear cluster calculus, every failure has a witness among the upper
+factors of a single coproduct. In a minimal witness every possible last
+inference is a Cut on the same formula, and every result fails exactly
+once. We isolate the condition on rule schemata behind this fact and
+describe the resulting multicut. For distinct designated formulas it
+suffices to inspect one principal ideal per Cut. Repeated formulas give
+minimal obstructions of unbounded arity.
+\end{abstract}
+
+\section{The question of preservation}
+
+In the sense of Ciabattoni, Lang and Ramanayake \cite{CLR}, a logical
+Cut is analytic if its formula is a subformula of some formula in the
+conclusion of that inference. We fix a proof and designate individual
+Cuts to retain. As in \emph{Which Cuts can remain analytic?}, encode a
+designated Cut on $A$ by implication left on a fresh passive assumption
+$[A]\to A$. Erase these assumptions when testing conclusions.
+Eliminate all other Cuts by the prescribed steps. The distinction between
+\emph{some} and \emph{every} successful order concerns this transformation
+of a given proof. Derivability of its endsequent alone cannot decide it.
+
+Use the linear clusters of \emph{Linked Lemmas}, \S6, with fixed occurrence
+matchings and without linked tops or contraction. A cut divides a cluster
+into an upper forest and its trunk. Logical Cut is a rule of the calculus.
+An event is a visible nonaxiom inference or a whole block of partner
+axioms. Give each event one name and retain that name in its output.
+We use three results of the two companion papers as hypotheses.
+\begin{enumerate}
+\item The admissible cuts of $c$ correspond bijectively to ideals of the
+event order $P_c$. Events are ordered from premises to conclusions.
+Restriction to a cut preserves the induced orders on both sides.
+\item Every flag of admissible cuts can be realised by assembling runs
+on its successive factors. Conversely a flag in a result lifts by its
+event names. A fixed order of emissions determines at most one labelled
+result.
+\item Over $\mathbb Q$, the counting map
+$\N(c)=\sum_{R\in\R(c)}R$ is a Hopf retraction onto the subalgebra $\B$
+of normal forests in the cluster algebra $\C$. Here $\R(c)$ contains
+distinct occurrence-labelled results. Its multiplicities are retained
+on forgetting names.
+\end{enumerate}
+The first assertion about induced orders uses the fact that a path between
+two elements of an ideal, or of its complementary filter, stays on that
+side. Silent rules may be internal vertices of such paths. We grade by
+the number of events. This makes $\N$ graded, since each event gives one
+output. Every nonunit basis cluster has an event.
+
+With names present work on disjoint finite sets of events. The following
+maps respect products and coproducts:
+\[
+ \C \xrightarrow{\ P\ }\Pos\xrightarrow{\ \Lambda\ }\sh,\qquad
+ \C \xrightarrow{\ \N\ }\B\xrightarrow{\ P\ }\Pos .
+\]
+Here $\Pos$ uses disjoint union and the ideal coproduct.
+The word species $\sh$ uses shuffle and deconcatenation.
+$\Lambda(P)$ is the sum of all linear extensions, each written
+premises first. Indeed, disjoint union interleaves words. A set can be
+an initial segment precisely when it is an ideal, in which case the two
+restricted words can be chosen independently. This also describes
+$\Lambda$ as the singleton-block part of the strict order map into
+set compositions, with shuffle as the product on that part.
+
+\begin{theorem}[Partition of linear extensions]\label{partition}
+On the same set of names,
+\[
+ \LE(P_c)=\bigsqcup_{R\in\R(c)}\LE(P_R).
+ \qquad\text{Consequently}\qquad
+ \Lambda P=\Lambda P\N .
+\]
+\end{theorem}
+\begin{proof}
+The initial segments of a linear extension of $P_c$ specify a saturated
+flag of source cuts. Each factor has one event, so replay from the trunk
+realises the reversed word as an emission order. Conversely, every
+root-first traversal of a result is realised by interleaving the runs in
+separate premise components. Its reverse is a linear extension of $P_c$
+by lifting the flag. If the same word belonged to two results, uniqueness
+of the result of an emission order would identify them.
+\end{proof}
+
+In the square of \emph{Linked Lemmas}, Example~6.14, the two-event trunk
+$d$ has incomparable $x,y$. Its outcomes are the two chains. Thus
+$P(d)\ne P\N(d)$, but both images have word sum $xy+yx$. More generally
+the kernel of $\Lambda$ on a fixed finite set is spanned by
+\[
+          P-P_{x<y}-P_{y<x}\qquad(x,y\text{ incomparable}),
+\]
+where the subscripts adjoin the indicated relation and take transitive
+closure. Splitting at an incomparable pair preserves the word sum.
+Repeating the split terminates at total orders, whose word images are
+linearly independent. This identifies exactly what the word observation
+forgets. It does not identify all proofs with the same endsequent.
+
+\section{Observations of a proof layer}
+
+Write $j:\B\to\C$ for inclusion, so $\N j=\id$. Suppress $j$ where
+unambiguous. After forgetting the names, the coactions
+\[
+ \lambda=(\N\otimes\id)\Delta,\qquad
+ \rho=(\id\otimes\N)\Delta
+\]
+make $\C$ a $\B$-bicomodule. They record normalised lemmas and normalised
+trunks, respectively. Coassociativity makes them commute. Equivalently,
+the convolution dual of $\B$ acts from the two sides. For instance
+$c\cdot f=\sum f(\N c_1)c_2$ is a right action, with
+$\Delta c=\sum c_1\otimes c_2$. All evaluations are finite on each input.
+
+\begin{theorem}[Descent of a middle observation]\label{middle}
+Give $\B\otimes\B$ its two outer coactions. Bicomodule maps
+$D:\C\to\B\otimes\B$ are in bijection with linear functionals $d$ on $\C$:
+\[
+  D_d(c)=\sum \N(c_1)\,d(c_2)\otimes\N(c_3),\qquad
+  d=(\eps\otimes\eps)D_d .
+\]
+Such a map factors through $\N$ if and only if $d=dj\N$.
+\end{theorem}
+\begin{proof}
+Coassociativity verifies both coaction identities. Applying the counits
+recovers $d$. Conversely, apply the two coactions to $D(c)$, obtaining
+$(\Delta\otimes\Delta)D(c)=\sum\N(c_1)\otimes D(c_2)\otimes\N(c_3)$.
+Apply the counit to the two inner positions. For descent, necessity follows
+by taking counits and sufficiency by the coalgebra identity for $\N$.
+\end{proof}
+
+This extends the bicomodule calculation in \emph{Concurrent Dissection
+in the Bialgebra of Finite Orders}, \S5, to different source and target
+coalgebras. For example, mark selected Cuts by the passive assumptions of
+\emph{Which Cuts can remain analytic?} Let $d$ vanish off one-event
+factors and detect a failed subformula test in the unjoined boundary of
+such a factor. This test descends since its unique output has exactly
+that boundary after erasure. Thus one may locate a failed test with
+both its surrounding normal factors directly from the source. In contrast,
+the indicator that a one-event factor contains an actual join fails descent:
+the joined pair of axioms and its single output axiom give different values.
+
+\section{The largest fragment closed under division}
+
+Call a basis cluster \emph{possible} if some result keeps all designated
+Cuts analytic, and \emph{safe} if every result does. Write $E$ and $U$
+for these classes. A division is an admissible coproduct cut. A factor
+is either side of a division, including the trivial divisions.
+A layer is a factor between two nested divisions. Let $b$ be the
+one-event failure indicator of the preceding section, extended by zero
+in other degrees.
+
+\begin{theorem}\label{safe}
+For each basis cluster $c$ the following conditions are equivalent.
+\begin{enumerate}
+\item $c\in U$.
+\item Every factor of every iterated division of $c$ belongs to $E$.
+\item Every one-event layer of $c$ belongs to $E$.
+\item $D_b(c)=0$.
+\end{enumerate}
+Consequently $\mathbb Q U$ is the largest subcoalgebra spanned by basis
+clusters in $E$. It is a Hopf subalgebra, and normalisation restricts to
+a Hopf retraction onto its normal part.
+\end{theorem}
+\begin{proof}
+Every result on a factor extends to a result on the whole cluster.
+Indeed, choose arbitrary results on the remaining factors by progress
+and use replay. Reattaching premises fills holes of the same sequents,
+so the conclusion at each marked inference is unchanged. This proves
+the stronger assertion that all factors of a safe cluster are safe.
+The second condition implies the third. Conversely a failed test in any
+result lies on a singleton layer of a traversal. Lifting that flag gives
+a one-event source layer whose unique result fails. Finally $D_b$ sums
+over triples of consecutive factors. Every failed middle layer contributes
+a nonzero sum of basis tensors with positive coefficients, so vanishing
+is equivalent to the third condition.
+
+In a subcoalgebra spanned by basis elements, both factors of every
+coproduct term in the support must again be in the basis subset.
+This proves maximality. Results on a disjoint union are independent,
+so $U$ contains the unit and is closed under products. Connected grading
+gives closure under the antipode by its recursion. Each result of a
+safe cluster is a safe normal forest, fixed by $\N$.
+\end{proof}
+
+Thus a proof transformation which guarantees \emph{some} successful
+choice on a class closed under taking both factors automatically
+guarantees \emph{every} choice there. The basis qualification matters.
+Signed combinations in the kernel of $D_b$ allow cancellation.
+
+\paragraph{Why the closure hypothesis matters.}
+Use the bridge of \emph{Which Cuts can remain analytic?}, Theorem~1.
+Take $A=p$ and $B=[\,]\to p$. The nullary implication rules give
+$A\Rightarrow B$ and $B\Rightarrow A$ from identity. Put
+$C=[\,[A]\to B\,]\to B$ and eliminate the outer Cut in
+\[
+ \frac{\displaystyle
+   \frac{B\Rightarrow A\quad A\Rightarrow C}{B\Rightarrow C}\ {\rm Cut}_A
+  \qquad\displaystyle
+   \frac{C\Rightarrow B\quad B\Rightarrow A}{C\Rightarrow A}\ {\rm Cut}_B}
+ {B\Rightarrow A}\ {\rm Cut}_C .
+\]
+Both inner Cuts are initially analytic via $C$. With $B$ at the root
+the inner $A$ is tested at $B\Rightarrow B$ and succeeds. With $A$ at
+the root the inner $B$ is tested at $A\Rightarrow A$ and fails. Thus
+$E$ itself is not closed under division. The example also shows how to
+give a short certificate of failure of universal preservation, namely
+two nested divisions isolating the offending inference.
+
+\section{From a condition on rules to a multicut obstruction}
+
+An upper factor $c_I$ is the lemma part of a division with event ideal
+$I\subseteq P_c$. Write $\partial d$ for the sequent of unjoined formulas
+of a connected factor $d$, after erasing the passive marks. It is the
+common endsequent of its results. For a sequent $S$ let $s(S)$ be the
+down-set of its formulas in the subformula order $\leq$.
+
+\paragraph{A condition on rule schemata.}
+Colour a retained logical Cut by its formula. Leave the other output
+rules uncoloured. For an output rule $r$ with premises $S_i$ and
+conclusion $S$, require
+\begin{equation}\label{support}
+   \bigcup_i s(S_i)\ \subseteq\ s(S)\ \cup\
+   \begin{cases}
+      \varnothing & r\text{ uncoloured},\\
+      {\downarrow}B & r\text{ of colour } B .
+   \end{cases}
+\end{equation}
+A coloured rule succeeds when its colour belongs to $s(S)$. Thus one
+checks the schema by tracing each premise formula into a conclusion
+formula or into the designated formula. For implication right the
+discharged assumptions and old succedent are immediate parts of the new
+succedent. For implication left the argument succedents and the active
+assumption are parts of the principal implication. Context formulas
+persist. For Cut only the two matched occurrences need the exception.
+
+The same check works for the simple introduction rules of
+\cite[Definition~1]{CLR}, since their auxiliary formulas are proper
+subformulas of the principal formula. It also works for exchange,
+weakening and contraction at the level of formula support. For an
+external rule one must specify the judgement tested. Communication
+preserves the union of the formula supports of the hypersequent, while
+it may move the only witness out of a particular component.
+
+The following argument uses two further properties of the transformation.
+Every maximal event can be emitted first, leaving the upper factor on
+the remaining ideal, and results on the remaining components fill its
+premises independently. Each connected factor yields a single tree
+with its prescribed boundary. These are the replay and boundary properties
+of linear clusters. Checking \eqref{support} alone gives neither property
+for a calculus with copying or communication.
+
+\begin{theorem}[Minimal obstruction]\label{frontier}
+Assume these properties and \eqref{support}. If $c$ is unsafe, choose
+an inclusion-minimal ideal $I$ with $c_I$ unsafe. Then $c_I$ is connected
+and, for some formula $A$,
+\[
+ \varnothing\ne\max I\subseteq
+ \{e:e\text{ has colour }A\},\qquad A\notin s(\partial c_I).
+\]
+Every result of $c_I$ fails exactly once, at its root. Conversely any
+connected upper factor satisfying the display witnesses unsafety of $c$.
+\end{theorem}
+\begin{proof}
+An unsafe component would itself give an unsafe upper factor, so
+minimality gives connectedness. After any first emission the remaining
+ideal is proper and safe. A failing result must therefore fail at its
+root $e$. Write $A$ for its colour and $S=\partial c_I$, so $A\notin s(S)$.
+
+Let $f$ be any other maximal event. Emit $f$ first and $e$ immediately
+afterwards. This is possible because removing $f$ leaves $e$ maximal.
+Now $e$ succeeds by minimality. Its conclusion is a premise of $f$,
+so \eqref{support} forces $f$ to have a colour $B$ with $A\leq B$.
+Since $s(S)$ is a down-set, $B\notin s(S)$, and $f$ fails when first.
+Interchanging $e$ and $f$ gives $B\leq A$. This proves the assertion
+for every possible root. Conversely the displayed condition forces
+every root to fail, and replay extends a failing result to $c$.
+\end{proof}
+
+\begin{corollary}[One division suffices]\label{oneside}
+Every result of $c$ succeeds if and only if each upper factor in
+$\Delta(c)$ has at least one successful result. Equivalently,
+$\mathbb Q U$ is the largest right coideal spanned by basis elements
+of $E$, using $\Delta(V)\subseteq V\otimes\C$.
+\end{corollary}
+\begin{proof}
+Safety passes to factors by Theorem~\ref{safe}. A minimal unsafe upper
+factor has no successful result by Theorem~\ref{frontier}. For the
+coideal statement use positivity of the basis coproduct.
+\end{proof}
+
+Thus the earlier test using arbitrary layers reduces to the lemma side
+alone. In the bridge of \S3, removing the outermost $A$ in the failing
+order leaves a factor on which the failure at $B$ is unavoidable.
+The whole proof still admits a successful order.
+
+\paragraph{A syntactic guarantee for all proofs.}
+In the linear calculus permit an annotation on an ordinary formula
+occurrence witnessing analyticity at a retained Cut. Copy it along a
+passive occurrence and transfer it from an auxiliary formula to the
+principal formula of an introduction. At a retained Cut an annotation
+on a matched formula may stop. At a Cut to be eliminated forbid an
+annotation on either matched occurrence. Impose the same prohibition
+at external joins. Several annotations may share a carrier.
+
+\begin{proposition}\label{guard}
+If each retained Cut has such a witness, every elimination order
+preserves all of them. In particular this holds for initially analytic
+retained Cuts if no retained formula is a subformula of an eliminated
+or joined formula.
+\end{proposition}
+\begin{proof}
+At a retained Cut $e$ on $A$ take its annotated witness $F$.
+The propagation rules ensure that $F$ is unbound. Indeed any path into
+a bound occurrence would take the annotation to a forbidden match.
+Stopping at another retained Cut is legitimate since its encoding is a
+visible left rule on a passive, unjoined assumption. In the remaining
+cluster just before emitting $e$, the original conclusion of $e$ is
+exposed. Every join there matches bound occurrences, so $F$ contributes
+to the unjoined boundary of its component. It is an ordinary formula
+and survives erasure. Thus $A\leq F$ still witnesses the test.
+For the last assertion, every carrier along the path contains $A$,
+so no forbidden match can be reached.
+\end{proof}
+
+This check uses only the rules of the input proof. It allows elimination
+of a formula containing $A$ when another occurrence witnesses the test
+and remains unbound. The obstruction theorem also covers proofs for
+which no such annotation exists.
+
+\paragraph{Reading the obstruction as multicut.}
+In the linear calculus let $M=\max I$ consist entirely of Cuts on $A$
+and suppose $c_I$ connected. Emit all of $M$ consecutively, roots first.
+Every ordering is legal. These $k=|M|$ binary inferences form a connected
+block with $k+1$ premise positions, filled by results on $c_{I\setminus M}$.
+Contract the block to a derived rule. Its premises are wired as a tree,
+each edge matching one succedent $A$ to one antecedent $A$. Indeed each
+binary Cut joins two disjoint premise trees by one such edge. The star
+case is the familiar simultaneous substitution form of multicut
+\cite[Definition~7.4]{MT}, specialised to one formula,
+\[
+ \frac{\Gamma_1\Rightarrow A\quad\cdots\quad\Gamma_k\Rightarrow A
+       \qquad A^k,\Delta\Rightarrow C}
+      {\Gamma_1,\ldots,\Gamma_k,\Delta\Rightarrow C}.
+\]
+Here $A^k$ denotes $k$ distinct occurrences. The chain case composes
+successive sequents at $A$. No premise is copied.
+
+In every binary expansion along this tree, each nonroot Cut concludes
+a premise of another Cut on $A$. Its conclusion therefore contains
+$A$ explicitly. The number of failures in the block is exactly
+$\mathbf 1_{\{A\notin s(\partial c_I)\}}$, independently of bracketing.
+The coproduct locates the upper factor. The multicut describes a block
+of logical inferences in its results. In a minimal obstruction the
+one-failure assertion holds even when other rules intervene.
+
+\section{Finding the obstructions}
+
+Write $P_A$ for the subposet of designated occurrences of formula $A$.
+Every relevant ideal is $\downarrow M$ for a nonempty antichain $M$ in
+some $P_A$, with downward closure taken in the full event order. Test
+connectedness and the unjoined boundary there. If $P_A$ is a chain for
+each $A$, in particular if the designated formulas are distinct, there
+is only one test per designated occurrence $e$, at $\downarrow e$.
+In general the number of candidates is at most
+\[
+           \sum_A\ \sum_{i=1}^{w_A}\binom{|P_A|}{i},
+           \qquad w_A=\mathrm{width}(P_A).
+\]
+At fixed maximum $w_A$ this is polynomial even when the uncoloured
+part has unbounded width. These tests decide universal preservation.
+Finding a single successful order remains a different question.
+
+\paragraph{Why arbitrarily large multicuts occur.}
+Put $A=[\,]\to p$ and $D=[\,]\to A$.
+For $k\geq2$ set $X_0=X_k=p$ and $X_i=D$ otherwise.
+Form $k$ derivations
+\[
+    \frac{X_{i-1}\Rightarrow A\qquad A\Rightarrow X_i}
+         {X_{i-1}\Rightarrow X_i}\ {\rm Cut}_{A,i}
+    \quad(1\leq i\leq k)
+\]
+and compose them in order by ordinary Cuts on the intermediate $D$'s.
+Retain precisely the displayed Cuts. The two end proofs use one
+nullary implication rule on atomic identity. At each interface derive
+$A\Rightarrow D$ by right introduction on the expanded identity of $A$,
+and $D\Rightarrow A$ by left introduction on another such identity.
+The retained Cuts are initially analytic via an adjacent $D$.
+
+The maximal events are exactly the $k$ displayed Cuts. Across each
+interface the two introductions of $D$ are silent partners. Their
+prerequisites therefore precede \emph{both} adjacent retained Cuts.
+The full boundary $p\Rightarrow p$ lacks $A$. To see minimality,
+consider a nonempty proper subset of the displayed Cuts and take its
+downward closure. Each consecutive run keeps its internal interfaces.
+At a missing neighbour the partner on that side is still present with
+its proof, exposing the free $A$ of $D\Rightarrow A$ or
+$A\Rightarrow D$. Hence each run has a boundary containing $A$.
+No proper subset witnesses failure. By Theorem~\ref{frontier} no other
+proper ideal can be unsafe. Bounding the number of Cuts tested together
+by any fixed constant would miss this family.
+
+\paragraph{The antipode selects the relevant upper factors.}
+On the occurrence Hopf algebra let $\zeta$ be one on each basis element
+and let $\chi_A$ indicate absence of events of colour $A$. Both are
+characters. The convolution
+\[
+       m_A=\zeta*(\chi_A\circ S_{\C})
+       \qquad\text{satisfies}\qquad
+       m_A(d)=\mathbf 1_{\{\max P_d\subseteq P_A\}} .
+\]
+Indeed $\chi_A\circ S_{\C}$ is zero unless the event order is an
+antichain avoiding colour $A$, when its value is $(-1)^{|P_d|}$.
+To check the inverse, convolve $\chi_A$ on the left with this proposed
+function. An occurrence of $A$ kills every term. Otherwise the surviving
+trunks are subsets of the maximal events, with alternating signs, giving
+the counit. Replacing the left character by $\zeta$ leaves a signed sum
+over subsets of maximal events of colour other than $A$, as claimed.
+
+Let $g_A$ indicate a nonempty connected factor whose boundary lacks $A$
+as a subformula. With the dot denoting pointwise multiplication on the
+basis, the single nonnegative integer
+\[
+         \sum_{A\text{ designated in }c}
+               \bigl((g_A\cdot m_A)*\zeta\bigr)(c)
+\]
+counts the obstructing upper factors by occurrence, taking each formula
+once. It vanishes precisely on $U$. The inversion removes unwanted
+frontiers by cancellation. Direct antichain enumeration gives the same
+test without computing a full antipode.
+
+\section{When does a permutation change a Cut?}
+
+Retain names. For an event $e$ let $u_e$ be the functional supported on
+singleton factors named $e$, with value one there. Put $b_e=u_e b$
+pointwise. Use convolution $*$ for consecutive layers in premise-first
+order. For any other event $f$ consider the commutator
+\[
+                [b_e,u_f]_* = b_e*u_f-u_f*b_e .
+\]
+\begin{proposition}
+The analytic status of a designated Cut $e$ is the same in every
+result of $c$ if and only if $[b_e,u_f]_*$ vanishes on every two-event
+layer of $c$ with incomparable events $e,f$, for all $f$.
+\end{proposition}
+\begin{proof}
+The two orders of such a layer have the same outer boundaries. Each
+convolution term reads the failure indicator of $e$ in one of them.
+Extend both orders by the same words on either side using the two
+bounding ideals. A nonzero difference therefore witnesses two results
+disagreeing at $e$.
+
+Conversely, any two linear extensions are connected by adjacent swaps
+of incomparable events. Move the desired first letter left to the front,
+then proceed on the remaining order. A swap away from $e$ leaves both
+ideals bounding its singleton layer unchanged. A swap involving $e$
+changes its test by the displayed commutator up to sign. Apply
+Theorem~\ref{partition} to pass from words to results.
+\end{proof}
+
+In the same bridge with incomparable, interderivable $A,B$, both orders
+fail exactly once. The failing occurrence changes. Total cost is therefore
+invariant in this example while the individual commutators detect the
+permutation. Only swappable pairs are tested, since a forced order gives
+no comparison.
+
+\section{The Hopf module and the asymmetry of the cut}
+
+Act on the right by $c\cdot b=c\,j(b)$, and use $\rho$ as right coaction.
+The equality $\rho(cj(b))=\sum c_0 j(b_1)\otimes c_1 b_2$ in coaction
+notation follows from multiplicativity. Put
+\[
+ K=\{c:\rho(c)=c\otimes1\},\qquad
+ \pi(c)=\sum c_1\,j(S_{\B}\N(c_2)).
+\]
+The fundamental theorem of Hopf modules \cite{HM} gives
+\[
+ K\otimes\B\ \cong\ \C,\qquad
+ k\otimes b\mapsto k j(b),\qquad
+ c\mapsto\sum\pi(c_1)\otimes\N(c_2).
+\]
+Indeed $\rho\pi(c)=\pi(c)\otimes1$ by the antipode identity,
+$\pi(cj(b))=\pi(c)\eps(b)$, and convolution of $\pi$ with $j\N$
+gives $\id_{\C}$. These identities verify the two inverse maps.
+Since the product here is commutative the isomorphism is also one of
+algebras. Under it $\N$ becomes $\eps|_K\otimes\id$. Thus
+$\ker\N=K^+\B$ where $K^+=K\cap\ker\eps$. The kernel and the space of
+coinvariants play different roles.
+
+\paragraph{A two-event calculation.}
+Let $A$ be two axioms $p\Rightarrow p$ joined at $p$ and put $a=\N(A)$.
+Apply the unary left rule for $[\,]\to p$ to the free antecedent of the
+first axiom, retaining the join, to form $c$. Cutting off $A$ leaves
+the trunk $d$, with the unary rule and two joined holes. Put $t=\N(d)$.
+The events form a chain, so the only proper nonempty cut contributes
+$A\otimes d$. Both $A$ and $d$ are primitive. Consequently
+\[
+ \pi(c)=c-j\N(c)-(A-a)t,\qquad
+ \lambda\pi(c)=1\otimes\pi(c)+a\otimes(d-t)-t\otimes(A-a).
+\]
+The last two terms do not cancel. Their first factors are an axiom and
+a unary rule over a hole. Thus a right coinvariant can still carry
+information on the left. In particular $K$ need not be a subcoalgebra
+for the original coproduct. The correction uses the antipode on formal
+sums of forests and has no interpretation as undoing a proof.
+
+\subsection*{Why the two sides of the preservation test differ}
+
+\begin{proposition}
+In Corollary~\ref{oneside} one cannot replace upper factors by trunks.
+There is a left coideal spanned by elements of $E$ which is not
+contained in $\mathbb Q U$. Moreover $S_{\C}(\mathbb Q E)$ is not
+contained in $\mathbb Q E$.
+\end{proposition}
+\begin{proof}
+In the bridge of \S3 take the trunk $d$ obtained by cutting away all
+events except the two designated Cuts. They are incomparable maxima,
+so their complement is an ideal. Their marks and the sequents of the
+removed premises are retained. The two possible spines still have the
+same tests, since replacing a premise by its hole preserves its sequent.
+Write $u_X$ for the one-event upper factor with mark $X$, and $t_X$
+for the trunk retaining only $X$. Then
+\[
+ \Delta(d)=1\otimes d+d\otimes1+
+            u_A\otimes t_B+u_B\otimes t_A .
+\]
+Both $t_A$ and $t_B$ test at $B\Rightarrow A$, so both succeed.
+The factor $u_A$ succeeds at $B\Rightarrow B$ whereas $u_B$ fails at
+$A\Rightarrow A$. Thus $d\in E\setminus U$ and every trunk belongs
+to $E$. Since the one-event terms are primitive,
+$\mathrm{span}\{1,t_A,t_B,d\}$ is the required left coideal.
+
+The antipode recursion gives
+\[
+                 S_{\C}(d)=-d+u_A t_B+u_B t_A .
+\]
+The last forest admits no successful result since one component fails
+unconditionally. The first two terms do admit successful results, so
+they cannot cancel it. In contrast $S_{\C}$ preserves $\mathbb Q U$
+by Theorem~\ref{safe}.
+\end{proof}
+
+\paragraph{Scope.}
+The preservation theorems use the positive coproduct and its iterates.
+The Hopf module calculation answers the separate question of what the
+projection forgets. Neither argument gives a cut-restriction algorithm for
+new calculi. Contraction and linked tops require separate lifting results.
+
+\begin{thebibliography}{9}\small
+\bibitem{CLR} A. Ciabattoni, T. Lang and R. Ramanayake.
+\href{https://arxiv.org/abs/2304.13657}{Cut-restriction: from cuts to analytic cuts}.
+\bibitem{HM} R. Farnsteiner.
+\href{https://www.math.uni-bielefeld.de/birep/activities/topics/files/ss06-farnsteiner-hopf-modules-i.pdf}{Hopf modules and integrals: the fundamental theorem}.
+\bibitem{MT} D. Miller and A. Tiu.
+\href{https://www.lix.polytechnique.fr/~tiu/nabla-subm.pdf}{A proof theory for generic judgments}.
+\end{thebibliography}
+\end{document}

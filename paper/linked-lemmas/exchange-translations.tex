@@ -1,0 +1,973 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\com}{\mathsf{com}}
+\newcommand{\IPC}{\mathrm{IPC}}
+\newcommand{\cut}{\mathsf{Cut}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\mathsf E}
+\setlength{\emergencystretch}{2em}
+\title{Comparing Hypersequent Rules\\[.35em]
+\large Cut admissibility, proof translations and the coproduct of derivations}
+\author{Working note accompanying \emph{Preserving Lemmas under Cut Elimination}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which structural rules can simulate a given exchange, and when is
+logical Cut admissible? For a family of hypersequent rules permitting
+several recipients per block we give finite tests for both questions.
+Full Cut admissibility is equivalent to invertibility of disjunction
+left in the fragment whose only compound formula is $p\lor q$.
+Failure produces a separating formula. For ordinary
+single-recipient transfers we recover three logics. Cycles of the same
+parity can still differ in the cost of translating proofs. A Hopf
+quotient records how non-erasing translations act on proof divisions
+even when they copy entire premise proofs. We show that preservation
+of the coproduct for one elementary copying scheme already forces
+the relations defining this quotient.
+\end{abstract}
+
+\section{A division of a translated proof}
+
+The running example is the simulation of a binary rule by a four-premise
+one. Use each premise twice, alternate the copies, then contract the
+duplicated conclusions. Separating just one copy of a premise yields a
+perfectly good division of the new proof. Which divisions come from the
+old proof?
+
+Use finite forests of typed proof trees. A node is an inference with
+ordered premise positions. A vacant position retains its entire
+judgement, possibly a hypersequent. Forest multiplication is disjoint
+union. A division takes an upper set $D$ of nodes, towards the premises,
+with upper forest $T|D$ and trunk $T/D$. Removing a subtree leaves its
+judgement in the vacant position. A whole tree leaves no trunk.
+The empty forest is the unit. Count choices before passing to
+isomorphism classes. This is the open proof version of the
+Connes--Kreimer coproduct \cite{CK}.
+
+Decorate the nodes by a partition $\pi$. Blocks may meet several
+trees. Restrict the partition on either side of a division, dropping
+empty blocks, and take disjoint partitions in a product. For a block
+$B$ write $B\pitchfork D$ if it meets both sides. Over $\mathbb Q[h]$
+put
+\begin{equation}\label{eq:weighted}
+ \Delta_h(T,\pi)=
+ \sum_D h^{s_\pi(D)}(T|D,\pi|D)\otimes(T/D,\pi|D^c),
+ \qquad s_\pi(D)=\#\{B\in\pi:B\pitchfork D\}.
+\end{equation}
+The counit is supported on the empty forest. At $h=1$ every division
+contributes. At $h=0$ only unions of blocks contribute.
+
+\begin{proposition}\label{p:hopf}
+Equation~\eqref{eq:weighted} gives a connected graded commutative Hopf
+algebra $H_h$. In an iterated division the exponent is the sum over
+blocks of the number of layers met minus one per block.
+\end{proposition}
+\begin{proof}
+For a division the exponent is
+$|\pi|_D+|\pi|_{D^c}-|\pi|$, where $|\pi|_U$ counts blocks meeting $U$.
+On a flag these differences telescope. Both bracketings have the same
+layers, inherited judgements and weights. Independent products add the
+exponents. The endpoints have weight one, and grading by the number of
+inferences gives connectedness.
+\end{proof}
+
+\subsection{Why a quotient is needed}
+
+Suppose a derived rule uses the proof $P$ of one premise twice. Link
+corresponding nodes of the copies. At $h=0$ an upper set must detach
+both copies together. But its upper forest still contains \emph{two}
+trees, whereas translating the original detached proof gives just one.
+The correspondence of cuts alone does not give a coalgebra map.
+
+Allow a second partition $\kappa$ refining $\pi$ to record which nodes
+are literal copies. It restricts and multiplies like $\pi$ and does not
+enter the exponent. Write $F^+$ for a decorated forest obtained from
+$F$ by duplicating one entire tree, putting each copied node in the
+same $\kappa$-block as its original. Copy every local label, hole and
+premise position. Let $J$ be the span of the differences $F^+-F$.
+These repetitions are distinct from multiplication. In a product,
+even two identical trees have disjoint blocks.
+
+\begin{proposition}[Synchronised copies]\label{p:quot}
+$J$ is a Hopf ideal of $H_0$. The quotient $\overline H_0$ is connected
+graded by the number of $\pi$-blocks. It is universal among Hopf maps
+out of $H_0$ identifying these repeated trees.
+\end{proposition}
+\begin{proof}
+A disjoint product preserves the relation. Every allowed division of
+$F$ extends uniquely to $F^+$, since membership is constant on
+$\pi$-blocks. Conversely restriction gives every such division of $F$.
+The trunks differ by at most one repeated tree. The upper forests differ
+by repetitions of the detached subtrees, one at a time. Hence
+$\Delta_0 J\subseteq J\otimes H_0+H_0\otimes J$. The counit vanishes
+on $J$. At zero all surviving divisions partition the blocks, so block
+count gives a connected grading preserved by the relation. The quotient
+bialgebra therefore has an antipode. Universality follows by factoring
+through the linear quotient.
+\end{proof}
+
+This argument fails for ordinary division. With $a$ a single axiom,
+a synchronised double $a^+$ gives the extra term $2h\,a\otimes a$ in
+$\Delta_h(a^+-a)$ modulo the relation on both sides. Thus over the
+polynomial ring the same relation cannot serve as a coideal.
+
+\subsection{Derived rules}
+
+A translation by derived rules replaces each inference instance by a
+fixed nonempty typed proof of the same conclusion from its premise
+judgements. Every premise position is used at least once, possibly
+several times. All attachment sites are specified. The template depends
+on the instance alone, so the same template is used at a vacant premise.
+Translate recursively, copying premise proofs at repeated sites. Each
+new node has a source inference $x$ and a position $p$ in its template.
+Retain the source rule and position labels for decoding. Copies of a
+source node must use identical templates. Formally we work in the
+subalgebra where $\kappa$-equivalent nodes bear identical local rule
+data. This condition is preserved by division and repetition.
+
+\begin{theorem}[Translation of proof divisions]\label{t:translate}
+Give two target nodes the same $\pi$-block when their source nodes
+share a $\pi$-block. Give them the same $\kappa$-block when the source
+nodes share a $\kappa$-block and their template positions agree.
+Translation induces a Hopf map
+\[
+        \tr:\overline H_0(\text{source})\longrightarrow
+                 \overline H_0(\text{target}).
+\]
+These maps compose, using pairs of successive positions for a composite
+template. For ordinary source proofs take both partitions discrete.
+With the decoding labels this gives an embedding of their usual proof
+Hopf algebra into the target quotient.
+\end{theorem}
+\begin{proof}
+Let $\rho$ send each translated node to its source. Every allowed upper
+set is $\rho^{-1}D$ for a unique union $D$ of source blocks, since all
+positions are used. It is upper precisely when $D$ is upper. Every
+source parent--child edge appears at an attachment, and paths in the
+target project to source paths with repetitions inside templates.
+
+The trunk is the translation of the source trunk, since a vacant
+premise is copied into every site. For each removed source root, the
+upper forest contains one or more identical copies of its translated
+subtree. These copies coincide modulo Proposition~\ref{p:quot}.
+Consequently, on representatives, writing $Q$ for the target quotient,
+\begin{equation}\label{eq:map}
+ (Q\otimes Q)\Delta_0(\tr T)
+       =\sum_D Q\tr(T|D)\otimes Q\tr(T/D).
+\end{equation}
+Repetition of a source tree gives repetition of its translation,
+so the map descends. Products and the empty forest are preserved.
+Successive inverse images compose, as do the position labels.
+
+For a discrete source each block in the image records one source
+instance. Read its children at the labelled attachment sites, keeping
+one occurrence per source child position. Repeating a whole tree
+leaves this record unchanged. Equivalently the sets of labelled nodes,
+edges, holes and roots after identifying literal copies are invariant
+under each generating relation. They recover the original forest.
+The quotient by differences has the equivalence classes as a basis,
+which proves linear injectivity.
+\end{proof}
+
+No compatibility with a chosen Cut reduction is assumed here.
+Equation~\eqref{eq:map} concerns \emph{division} of the translated proof.
+Commutation with normalisation would be a further theorem.
+
+The correspondence of divisions uses the same principle as unique
+lifting of factorisations in incidence coalgebras
+\cite[Lemma 8.2]{GKT}. Kock's cartesian maps of polynomial functors
+\cite[Proposition 8.3]{Kock} redecorate trees with a bijection on
+input positions. Here one input can have several sites. The following
+converse isolates exactly what this costs in the target.
+
+\begin{proposition}[Minimality for copying]\label{p:minimal}
+Adjoin a unary reiteration $G/G$ to the source. Keep the old inferences
+unchanged and expand reiteration by a fixed template $U_G$ using its
+premise twice, with all template nodes in one new block. Suppose
+$q:H_0\to B$ is a Hopf quotient of the target in which every open
+$U_G$ has nonzero image. If expansion followed by $q$ preserves the
+coproduct on all decorated source forests, then $J\subseteq\ker q$.
+Thus $H_0/J$ imposes exactly the necessary relations.
+\end{proposition}
+\begin{proof}
+Take any generator $F^+-F$ of $J$. Below the selected tree of $F$
+place a reiteration in a fresh singleton block, leaving the other
+trees in place. Compare divisions before and after expansion, paired
+by inverse image as in Theorem~\ref{t:translate}. If the reiteration
+is detached, the two factors already agree with the translated factors.
+If it stays in the trunk, the trunks agree and the upper forest
+acquires a second copy of each tree detached above the reiteration.
+
+Induct on the number of blocks of $F$. Whenever the trunk retains
+any node of $F$, the upper forest has fewer blocks than $F$.
+Its extra copies disappear under $q$ by induction, one at a time,
+since repetition adds no blocks. Only one division remains, detaching
+all of $F$. Coproduct preservation therefore gives
+\[
+               q(F^+-F)\otimes q(U_G)=0 .
+\]
+The second factor is nonzero over the ground field. This proves the
+induction, including the one-block case. Conversely the quotient of
+Proposition~\ref{p:quot} preserves expansion and kills no basis forest.
+\end{proof}
+
+For nonempty hypersequents a binary communication rule supplies $U_G$.
+Take two copies of $G$, designate the same component in each, send
+empty blocks and contract the two copies of $G$ externally. The
+proposition requires the copying scheme at every root type under
+consideration and allows blocks linking different trees.
+
+\section{What the parameter detects}
+
+The coefficient of $h^j$ in \eqref{eq:weighted} records divisions
+splitting exactly $j$ blocks. In particular for a translation of an
+ordinary proof, $j$ is the number of source inferences only partially
+selected. An additive first-order term alone need not suffice.
+Take a chain of four unary rules coloured $a,b,a,b$ from top to bottom,
+and the flag of successive layer sizes $2,1,1$. Dividing off the last
+layer and then separating the first two has exponents $1,1$. Dividing
+off the first layer first gives $2,0$. Thus deleting degrees above one
+in the coproduct while retaining ordinary polynomial multiplication
+breaks coassociativity at degree two. Distinct typed positions distinguish
+the flag. Working modulo $h^2$ would hide the discrepancy.
+
+For the next calculation use the ambient decorated algebra in which
+$\kappa$ is independent of $\pi$. It is merely carried along. We return
+to $\kappa$ refining $\pi$ when taking the repetition quotient.
+
+\begin{proposition}[Change of basis]\label{p:phi}
+Before imposing the repetition quotient the ambient family is trivial
+as a formal Hopf deformation. For a refinement $\sigma$ of $\pi$, write
+$m_B$ for the number of $\sigma$-blocks in $B\in\pi$. Then
+\[
+ \Phi_h(T,\pi,\kappa)=
+ \sum_{\sigma\text{ refining }\pi}
+ \left(\prod_{B\in\pi}\prod_{a=1}^{m_B-1}(h-a)\right)(T,\sigma,\kappa)
+\]
+is a Hopf isomorphism from $H_h$ to $H_1$ over $\mathbb Q[h]$.
+\end{proposition}
+\begin{proof}
+It is multiplicative and unitriangular in refinement order. For a
+positive integer $h$, colour the nodes of each block independently
+from a private palette of $h$ colours, then partition by colour within
+that block. Sum over assignments and divide by $h$ per original block.
+The number of assignments giving $m$ specified colour classes is
+$h(h-1)\cdots(h-m+1)$, giving the displayed coefficient.
+
+For a fixed division, colouring the two sides independently gives
+exactly the restrictions of all global assignments, counting all
+choices of colours. The two normalisations divide by an extra $h$ per
+split block. Hence $\Delta_1\Phi_h=(\Phi_h\otimes\Phi_h)\Delta_h$.
+Polynomial identity and triangularity finish the proof.
+Over $\mathbb Q[[h]]$, $\Phi_0^{-1}\Phi_h$ identifies the deformation
+with $H_0$ by a map equal to the identity at zero.
+\end{proof}
+
+At zero this is the partition M\"obius basis of Aguiar and Mahajan
+\cite[\S9.3, Proposition~35]{AM}, applied separately at the admissible
+tree divisions. For example, a two-node template with one origin maps
+to the same decorated tree with its nodes together minus the tree with
+them separated. The proper division cancels. A positive combination of
+ordinary trees of degree at least two cannot be primitive, since every
+such tree has a proper division. Thus the change of basis does not
+preserve individual proofs. In the presence of copying, transport $J$
+inside the image of the compatible subalgebra under $\Phi_0$ before
+taking the quotient. Simply forgetting the colours loses information.
+
+\paragraph{Which antipode?}
+Let $\mathcal I$ be the incidence Hopf algebra of products of
+partition lattices, graded by rank, with product Cartesian product and
+\[
+  \Delta_{\mathcal I}[x,y]=\sum_{x\le z\le y}[x,z]\otimes[z,y].
+\]
+Use refinement order and let $\zeta$ take the value one on each
+interval. Write $S_{\mathcal I}$ for the antipode. The coefficient of
+$\sigma$ in $\Phi_0(T,\pi,\kappa)$ is precisely
+\[
+ (\zeta\circ S_{\mathcal I})[\sigma,\pi]
+   =\mu(\sigma,\pi)
+   =\prod_{B\in\pi}(-1)^{m_B-1}(m_B-1)! .
+\]
+Indeed $\zeta\circ S_{\mathcal I}$ is the convolution inverse of
+$\zeta$, and the interval factors into partition lattices on the
+$m_B$ subblocks \cite{Schmitt}. To see the factorial directly, the
+sum of the proposed values from the discrete partition to all
+partitions on $m$ points is the signed sum of permutations grouped
+by cycle partition. It vanishes for $m>1$ by pairing with a
+transposition. This proves the inverse identity.
+
+Thus the incidence antipode computes the coefficients which remove
+spurious divisions of a derived rule. The antipode of the proof
+algebra has a different domain. The embedding intertwines the two
+\emph{proof} antipodes by functoriality. Neither operation reverses
+a logical Cut.
+
+\section{From exchange rules to logics}
+
+We use the ordinary intuitionistic rules with Cut, exchange, weakening
+and contraction, as well as external weakening and contraction. Side hypersequents
+are separate and carried by multiset union. We compare theorems with
+one component. The base system permits arbitrary formulas in identity,
+or equivalently their usual identity expansions. For $k\ge2$ use
+\[
+ \frac{\bigl(G_i\mid\sum_j\Gamma_{ij}\seq C_i\bigr)_{i=1}^k}
+ {G_1\mid\cdots\mid G_k\mid
+    \bigl(\sum_i\Gamma_{ij}\seq C_j\bigr)_{j=1}^k}.
+\]
+The lower family is joined by bars. Fix any family of finite directed
+graphs on the indices. For each graph allow arbitrary finite multisets
+on its arrows and on the diagonal, with all other cells empty.
+Thus every permitted route can be omitted. These are precisely the
+unions of support restrictions from the exchange criterion in the
+companion paper when stationary contexts are free. In this section a
+graph has only off-diagonal arrows. Use one graph at a time.
+
+A \emph{selection} chooses one outgoing arrow $i\to f(i)$ at each
+vertex. A selection is \emph{bipartite} if the vertices can be coloured
+red or blue with every chosen arrow changing colour. Equivalently all
+cycles of the function $f$ have even length. Colour each cycle first,
+then its incoming trees. In particular this test concerns the existence
+of a suitable choice, not bipartiteness of the entire graph.
+
+\begin{theorem}[Communication test]\label{t:test}
+The following are equivalent.
+\begin{enumerate}
+\item Some permitted graph has a bipartite selection.
+\item Binary Avron communication has a uniform Cut-free derivation from
+its two hypersequent premises, using every premise at least once.
+\item The calculus proves prelinearity $(A\to B)\lor(B\to A)$.
+\end{enumerate}
+In the positive case the derivation in (2) gives the Hopf embedding of
+Theorem~\ref{t:translate}.
+\end{theorem}
+\begin{proof}
+For (1) to (2) take the premises
+$G\mid X,\Gamma\seq C$ and $H\mid Y,\Pi\seq D$.
+Place the first at each red vertex and the second at each blue one.
+Send $X$ or $Y$ along the chosen arrow and keep $\Gamma$ or $\Pi$
+stationary. A red component now receives zero or more copies of $Y$.
+Weaken or contract to one copy. Do the same for blue components with
+$X$. Contract duplicate components and side hypersequents to the
+required multiplicities. Both colours occur, so both positions are used.
+Fix the selection and all structural steps to obtain the templates.
+For (2) to (3), communicate two identities, introduce the implications
+and disjunction, and contract.
+
+For necessity take the Kripke frame with root $o$ below two incomparable
+leaves. Read a hypersequent as saying that at least one of its component
+implications holds at the root. The ordinary lifted rules preserve this
+property, including Cut. If all conclusions of an exchange fail, every
+side component fails. When all premises hold, each row sequent must
+therefore hold throughout the frame.
+
+For each column $i$ choose a world $w_i$ forcing its antecedent and
+refuting $C_i$. Some row formula is false at $w_i$. It travels to a
+column $f(i)$, where it holds at $w_{f(i)}$. Persistence gives
+$w_{f(i)}\not\le w_i$. No selected arrow ends at the root. Colour
+vertices assigned to leaves by the two leaves. Colour vertices assigned
+to the root oppositely to their selected targets. This is a bipartite
+selection. In its absence the frame validates all rules. Taking $A,B$
+true at opposite leaves only refutes prelinearity at the root.
+\end{proof}
+
+\begin{corollary}
+Cyclic exchange of even arity derives binary communication. No family
+of odd cyclic exchanges derives it, even with Cut.
+\end{corollary}
+
+For arity four the alternating construction uses two copies of each
+premise. It is exactly the example requiring the quotient. Without
+external contraction or weakening a derivation using only four-way
+exchange and ordinary linear rules has $1+3m$ components for $m$
+exchanges, by induction. Thus the structural rules used by the
+translation make a genuine difference.
+
+\section{The intermediate case}
+
+Write $C_3$ for the schema
+\[
+       (A\to B)\lor(B\to C)\lor(C\to A).
+\]
+For $C_n=\bigvee_{i\bmod n}(A_i\to A_{i+1})$ the parity collapse
+is classical \cite[p.~15]{Bozic}. Even cycles give prelinearity,
+as alternating two formulas already shows in one direction. Odd cycles
+give $\IPC+C_3$. See also \cite{LE,ACG}. Our concern is the passage
+from single cycles to arbitrary permitted routes, and from provability
+to structural derivations. We make no claim of priority.
+
+Width two alone does not imply $C_3$. Take a root with two branches
+$a<b$ and $c$, and force $A,B,C$ on the up-sets generated by $b,c,a$
+respectively. The implications fail at $b,c,a$ respectively.
+
+\begin{theorem}[Single-component classification]\label{t:three}
+With the structural rules specified above the single-component logic is
+\[
+\begin{array}{ll}
+ \IPC & \text{if no graph has a selection},\\
+ \IPC+C_3 & \text{if some graph has a selection but none a bipartite one},\\
+ \text{G\"odel--Dummett logic} & \text{if some graph has a bipartite selection}.
+\end{array}
+\]
+The three logics are distinct. The result also applies in the
+falsity-free language, with the corresponding base logic.
+\end{theorem}
+
+\begin{proof}
+For the first case, every graph has a vertex with no outgoing arrow.
+Its premise alone suffices by internal and external weakening.
+Induction then selects one intuitionistically provable component from
+each derived hypersequent. For the last case Theorem~\ref{t:test} gives
+the lower bound. For the upper bound use a G\"odel chain. If all
+components fail, choose a least-valued $C_i$. Each row-$i$ assumption
+travels to a column $j$ and thus has value strictly above $C_j$,
+hence above $C_i$. This refutes the $i$-th premise as well. Apply
+completeness for G\"odel logic \cite{Avron}.
+
+For the middle case we give the prime theory argument in detail.
+For an intermediate logic $L$ take the proper prime filters of its
+Lindenbaum algebra, ordered by inclusion. We use that a non-theorem
+is omitted by such a filter and that
+$A\to B\notin W$ gives $V\supseteq W$ with $A\in V$, $B\notin V$.
+Indeed the filter generated by $W,A$ misses $B$ by residuation, so
+extend it disjointly from the principal ideal of $B$ by prime filter
+separation. The same argument uses only the distributive lattice and
+implication in the positive language. No frame completeness assumption
+on $L$ is involved.
+
+Fix a prime theory $T$ and on its extensions put
+\[
+                    U\,R\,V \quad\Longleftrightarrow\quad V\nsubseteq U.
+\]
+A directed triangle is equivalent to the omission at $T$ of some
+instance of $C_3$. Indeed, if $W_i R W_{i+1}$ cyclically, choose
+$P_i\in W_{i+1}\setminus W_i$. Then $P_{i-1}\to P_i$ fails at $W_i$,
+so their disjunction is outside $T$. Conversely choose extensions
+witnessing the three failed implications. Each forces the antecedent
+and omits the consequent, giving the three indicated arrows.
+
+For the upper bound set $L=\IPC+C_3$. Interpret derivability of a
+hypersequent as theoremhood in $L$ of the disjunction of its component
+implications. For ordinary lifted rules this follows by cases on
+the premises, with the ordinary sequent rule in the active case.
+If an exchange failed this interpretation, choose a prime $T$ omitting
+the conclusion. By primeness the active row implications belong to
+$T$. Choose extensions $W_i$ witnessing failure of the respective
+column implications. As in Theorem~\ref{t:test}, each row sends a
+missing formula to some $f(i)$, so $W_i R W_{f(i)}$. The selection has
+an odd cycle. This yields a closed odd walk for $R$. Since $R$ has no
+loops, a shortest closed odd walk is a simple cycle of length at least
+three. Between any two different theories there is an arrow in at least
+one direction. A simple directed cycle of length greater than three
+therefore contains a shorter directed cycle of length at least three,
+by a chord between nonconsecutive vertices. Repeating gives a triangle,
+contrary to $C_3$.
+
+For the lower bound let $L$ be the single-component logic generated by
+the calculus. It contains $\IPC$ and is closed under substitution and
+modus ponens, using Cut. Suppose some instance of $C_3$ fails. Take
+$T$ and a triangle of extensions as above. Some two vertices of this
+triangle are incomparable, since a chain cannot have such a triangle.
+We thus have a directed triangle and a two-way edge on it.
+
+Fix any selection $f$ in an allowed graph. Assign an extension $W_i$
+to each vertex so that $W_i R W_{f(i)}$. Map each even cycle round
+the two-way edge and each odd cycle round the triangle once, adding
+back-and-forth pairs to obtain its length. Extend backwards along
+incoming trees, using a predecessor on the triangle. Choose
+$P_i\in W_{f(i)}\setminus W_i$. Exchange the identities $P_i\seq P_i$,
+sending each assumption on its selected arrow. The resulting
+hypersequent has components
+\[
+                     (P_j)_{f(j)=i}\seq P_i .
+\]
+Encode each as an implication, using just $P_i$ for an empty
+antecedent. Introduce their common disjunction in each component and
+contract externally. This gives a theorem of $L$, yet every disjunct
+fails in its designated $W_i$ and hence is absent from $T$.
+This contradicts primeness.
+
+Finally three incomparable leaves above a root refute $C_3$ by the
+triangle construction (or put each atom at just one successive leaf).
+The two-leaf frame validates the three-cycle rule by
+Theorem~\ref{t:test}'s argument and refutes prelinearity.
+\end{proof}
+
+\section{Comparing rules with several recipients}\label{s:families}
+
+The preceding trichotomy quantifies over every family of the stated
+graphs. It identifies logics by single-component theoremhood. There
+are two ways to ask for more. We can compare the proofs realising a
+translation, or allow a single block to have several compulsory
+recipients. We do both.
+
+In a rule with $n\ge2$ ordered premises, row $i$ has a stationary
+context $\Gamma_i$ and a finite list of blocks $X_{ib}$. Each block has
+a prescribed nonempty set $D_{ib}$ of recipients different from $i$.
+The rule is
+\begin{equation}\label{eq:multi}
+ \frac{(G_i\mid\Gamma_i,\sum_b X_{ib}\seq C_i)_{i=1}^n}
+ {G_1\mid\cdots\mid G_n\mid
+  (\Gamma_j,\sum_{i,b:\,j\in D_{ib}}X_{ib}\seq C_j)_{j=1}^n}.
+\end{equation}
+As before all blocks may be empty. Sending a nonempty block places
+a full copy in \emph{each} indicated column. The lists may differ
+between rows. A \emph{pattern} $R$ chooses one block from every row,
+writing $iRj$ when that chosen block goes to $j$. There are no patterns
+if some row has no blocks. Write $\mathcal P(\mathcal G)$ for the
+patterns of a rule family $\mathcal G$.
+
+Let $M=(M_w)_{w\in W}$ be sets of tokens. For a map $u$ from the
+rows of $R$ to $W$, with repetitions allowed, consider the conditions
+\begin{align*}
+ \mathrm{Sep}(R,M,u)&:\quad
+  \forall i\,\forall j\ (iRj\ \Longrightarrow\
+                            M_{u(j)}\setminus M_{u(i)}\ne\varnothing),\\
+ \mathrm{Com}(R,M,u)&:\quad
+  \forall i\quad
+  \Bigl(\bigcap_{j:\,iRj} M_{u(j)}\Bigr)\setminus M_{u(i)}
+                                  \ne\varnothing .
+\end{align*}
+In the first test the witness may depend on the recipient. In the
+second one token has to work for them all. Write $\mathrm{Sep}_{\mathcal G}(M)$
+and $\mathrm{Com}_{\mathcal G}(M)$ for existence of a pattern and map
+passing the respective test. For single-recipient blocks the tests
+coincide.
+
+\begin{theorem}[Structural comparison]\label{t:compare}
+For a proposed rule $H$ of the form \eqref{eq:multi}, the following
+are equivalent.
+\begin{enumerate}
+\item $H$ has a uniform derivation from its premises by rules of
+$\mathcal G$, internal and external weakening, contraction and exchange
+alone. Premises may initially be unused.
+\item On all incidence matrices $M$,
+$\mathrm{Com}_{\{H\}}(M)$ implies $\mathrm{Com}_{\mathcal G}(M)$.
+\end{enumerate}
+For $n$ premises of $H$ it suffices to test $n$ states and at most
+$n$ tokens. Failure gives a Cut-free separation by an atomic
+hypersequent. If some rule in $\mathcal G$ has a transferable block,
+a successful derivation can be made to use all premise positions,
+and so gives the Hopf embedding of Theorem~\ref{t:translate}.
+\end{theorem}
+\begin{proof}
+For a matrix $M$, call an atomic sequent true if in every state
+containing all its antecedent tokens the succedent token is present.
+A hypersequent is true if one component is true. This interpretation
+preserves the structural rules of $\mathcal G$ when
+$\mathrm{Com}_{\mathcal G}(M)$ fails. Indeed in a failed conclusion
+choose a refuting state per column. If all premises are true then in
+each row some token missing at that state must have been sent away.
+It lies in every recipient state. The corresponding blocks and states
+give a common witness.
+
+If (2) fails, choose one such missing token $x_i$ per row for $H$,
+and retain just the selected states and tokens. Restriction cannot
+introduce a common witness for $\mathcal G$, since each retained token
+has its original memberships. Apply $H$ to the identities
+$x_i\seq x_i$, sending the one antecedent along the selected block
+and making all others empty. Every conclusion component fails at its
+selected state. A Cut-free proof of this atomic hypersequent could
+only use identities and structural rules, by the subformula property.
+This proves necessity and the size bound.
+
+For sufficiency give each block and stationary context of $H$ a
+distinct formal token and each succedent a distinct label. Suppress
+side hypersequents for now. Use the row sequents as open premises,
+permitting repeated use. Contexts and hypersequents may be sets
+because duplicate occurrences can be restored or contracted.
+Suppose the set of column sequents has no structural derivation.
+Extend it to a maximal underivable set $K$ of sequents over these
+tokens and labels. For each label $C_i$ enlarge its column antecedent
+to a maximal $M_i$ with $M_i\seq C_i$ in $K$.
+The row antecedent cannot be contained in $M_i$, since weakening
+would derive $K$. Any missing token is a transferred block and occurs
+in all recipient columns. This gives $\mathrm{Com}_{\{H\}}(M)$.
+
+By (2) choose $R\in\mathcal P(\mathcal G)$, $u$ and common witnesses
+$x_i$. The following hypersequents are derivable by maximality:
+\[
+         K\mid M_{u(i)},x_i\seq C_{u(i)} .
+\]
+Apply the rule for $R$ sending $x_i$ by the selected block. At every
+recipient it is already present. Contract the duplicates, including
+copies of $K$, and obtain $K$, a contradiction. This argument is
+effective by closure on the finite sets of sequents. Replace tokens
+by the corresponding entire contexts. Each use of a row adds its
+side hypersequent to the result. Contract repeated side components
+and weaken in omitted ones, retaining the prescribed multiplicities.
+
+Finally suppose a premise has gone unused. Insert it by combining
+it with copies of the derived conclusion. Use a row of an available
+rule with a transferable block for the omitted premise. Send one of
+its blocks to copies of the very column meant to receive that block.
+All other premises are copies of the conclusion, with all transfers
+empty. Each recipient already contains the block, so contract it.
+Carry the extra row through further such steps until all its outgoing
+blocks have been disposed of. It now weakens to its own column.
+Contract duplicate columns and side components. If there were no
+outgoing blocks use one step with all transfers empty. Repeating
+gives a fixed non-erasing template, as required.
+\end{proof}
+
+\subsection{What survives the collapse of logics?}
+
+For single-recipient rules the comparison has the same three levels as
+Theorem~\ref{t:three}, even for structural derivability. To see this,
+order the distinct sets $M_w$ by inclusion. A selection witnessing a
+hit gives a walk along $U R V$ iff $V\nsubseteq U$. If there is a
+bipartite selection, the existence of any hit from that selection is
+equivalent to the presence of an incomparable pair. Indeed any closed
+walk requires incomparability, and a two-way edge realises the whole
+selection by colouring. A nonbipartite selection requires a triangle
+and is realised by any triangle, by the walk argument of
+Theorem~\ref{t:three}. Theorem~\ref{t:compare} now applies. In
+particular any two odd cycles simulate each other without Cut by
+structural steps. Even cycles have the same property among themselves.
+
+There is nevertheless a distinction in the proof algebras. Grade
+$\overline H_0$ a second time, counting $\kappa$-classes of exchange
+nodes. Cutting at zero cannot split such a class, and repeating a
+synchronised tree adds no class. The grading thus descends to the
+quotient. On the translation of one exchange with open premises it
+counts exchange positions in the template. In the following statement
+all other rules are translated identically.
+
+\begin{proposition}[One-exchange translations]\label{p:divide}
+Let $Z_n$ transfer one block from each row to its cyclic successor.
+With $Z_m$ as the only transfer rule, a structural translation of
+$Z_n$ preserving exchange degree exists exactly when $n$ divides $m$.
+\end{proposition}
+\begin{proof}
+For $n\mid m$ repeat the $n$ premises in order and contract duplicate
+outputs. Conversely an image of degree one must contain exactly one
+exchange, because different positions in a template have distinct
+copy classes. Test the template on premises $x_i\seq p_i$, with all
+tokens and labels distinct, requiring columns $x_{i-1}\seq p_i$
+(indices modulo $n$). Before the unique exchange each branch comes
+from one input row. Its component carries $x_i$ at label $p_i$.
+Weakening and contraction alone cannot remove the last such occurrence
+or change the label. It must therefore be active and send $x_i$ to the
+next site. After the exchange only label $p_{i+1}$ can retain that
+token. Thus the row labels round the $m$ sites increase by one modulo
+$n$, forcing $n\mid m$.
+\end{proof}
+
+For example $Z_3$ and $Z_5$ give the same single-component logic and
+admit structural translations in both directions. Each simulation
+needs at least two exchanges, since structural rules alone cannot move
+a token between labels. This lower bound concerns proof templates.
+It says nothing about arbitrary linear Hopf maps.
+
+\section{A finite test for Cut admissibility}\label{s:cut}
+
+The test below compares a rule family with its own completion.
+Ciabattoni, Galatos and Terui \cite[\S\S6--7]{CGT} give general
+procedures producing equivalent rules with linear conclusions. Here
+we ask whether the \emph{original} rules already simulate completion
+by structural steps alone. Ciabattoni and Terui \cite{CT} characterise
+reductive Cut elimination for sequent calculi. Lahav \cite[\S5]{Lahav}
+varies the logical rules of canonical G\"odel systems. We fix the
+intuitionistic rules and vary the external transfers.
+
+The logical issue is invertibility. A transferred $p\lor q$ can be
+copied into several components. Inverting disjunction left in just
+one component asks whether its copy can be treated independently.
+We show that invertibility for this one formula, with only atoms
+beside it, characterises full Cut admissibility. Invertibility here
+concerns derivability, with no bound on proof height. The side
+hypersequent can be shared in disjunction left by external weakening
+and contraction.
+
+For a pattern $R$ use one premise per directed edge, with independent
+transferred contexts $Y_{ij}$:
+\begin{equation}\label{eq:complete}
+ \frac{(G_{ij}\mid\Gamma_i,Y_{ij}\seq C_i)_{iRj}}
+ {(\mathop{\mid}_{iRj}G_{ij})\mid
+       (\Gamma_j,\sum_{i:\,iRj}Y_{ij}\seq C_j)_j}.
+\end{equation}
+Premises indexed by the same $i$ share $\Gamma_i,C_i$. The rule
+separates the demands which a copied block had to meet simultaneously.
+Every such rule is derivable with Cut. For each $i$ let
+$D_i=\bigvee_{j:\,iRj}\bigwedge Y_{ij}$, using a fixed theorem for an
+empty conjunction. Apply conjunction left and disjunction left to
+obtain the row premise with $D_i$, collecting side hypersequents.
+Use the original rule with only the selected blocks occupied. At
+recipient $j$ cut $Y_{ij}\seq D_i$ into the corresponding occurrence
+of $D_i$. These last proofs use only introductions and identity.
+
+\begin{theorem}[Cut admissibility and inversion]\label{t:cut}
+In the intuitionistic hypersequent calculus with the structural rules
+above and a family $\mathcal G$ of rules \eqref{eq:multi}, the following
+are equivalent.
+\begin{enumerate}
+\item Logical Cut is admissible on closed derivations.
+\item Each rule \eqref{eq:complete} for $\mathcal P(\mathcal G)$ is
+derivable by structural steps alone.
+\item For every incidence matrix $M$,
+$\mathrm{Sep}_{\mathcal G}(M)$ implies $\mathrm{Com}_{\mathcal G}(M)$.
+\item Matrices without a common witness for $\mathcal G$ remain so
+when the union of any two token columns is adjoined as a new column.
+\item For fixed distinct atoms $p,q$ and $D=p\lor q$, both inferences
+\[
+       \frac{H\mid\Gamma,D\seq C}{H\mid\Gamma,r\seq C}
+                       \qquad (r=p,q)
+\]
+preserve Cut-free provability when all formulas are atoms or $D$.
+\end{enumerate}
+For a finite family this is decidable. For each pattern $R$ it is
+enough to use its rows as states and its edges as tokens.
+If the test fails, a single formula has a proof using only Cuts on
+$p\lor q$ and no Cut-free proof.
+\end{theorem}
+
+\begin{proof}
+\emph{Finite reduction.}
+For a separate witness on a pattern $R$, retain its row states and
+choose a token $a_{ij}$ missing at the sender and present at the
+recipient for each $iRj$. Duplicate rows or tokens if necessary to
+index them by rows and edges. Any common witness in this matrix,
+even for a different pattern, gives one in the original matrix by
+composition with the two indexing maps.
+
+\emph{(3) implies (2).}
+Apply the maximal underivable set argument of
+Theorem~\ref{t:compare} to \eqref{eq:complete}. For each edge the
+premise with its own token $Y_{ij}$ is available. Since the stationary
+context is in $M_i$, the token must be absent there and present at
+$M_j$. This gives a separate witness. Condition (3) supplies a
+common witness for some original rule, giving the same contradiction.
+
+\emph{(3) and (4).}
+A token column is the set of states containing the token.
+Adjoining a union preserves every inclusion between states, so
+it creates no new separate witnesses. This proves (3) implies (4).
+Conversely, given a separate witness, take for each sender the union
+of the columns witnessing its outgoing edges. This column misses
+the sender and contains every recipient. Adjoining these finite
+unions by binary steps gives a common witness. By (4) there was
+one already, possibly for another pattern or assignment.
+
+\emph{(1) implies (5) implies (4).}
+The displayed inferences are Cuts against $r\seq D$. Suppose (4)
+fails. Name the old tokens by distinct atoms, using $p,q$ for the two
+columns and interpreting their union by $D$. Only the finitely many
+tokens used below need names. Choose a pattern and row states $w_i$
+giving a common witness after the adjunction. Let $A_i$ be its
+witness at row $i$, an atom or $D$. Some $A_i$ must be $D$.
+Apply the original transfer to the identities $A_i\seq A_i$, sending
+their antecedents along the selected blocks. In column $j$ each
+received formula is true at $w_j$, while $A_j$ is false there.
+Contract multiple received copies of $D$ to one. Replace it by
+whichever of $p,q$ holds at $w_j$, using (5). We obtain
+\[
+                 \mathop{\mid}_j\ \Gamma_j\seq A_j
+\]
+with atomic antecedents, each component false at its chosen state.
+This hypersequent has no Cut-free proof. Indeed, accept a component
+if true at all old states, and a hypersequent if some component is
+accepted. By the subformula property and polarity the only logical
+introduction possible is disjunction right, which preserves acceptance.
+The structural argument of Theorem~\ref{t:compare} applies unchanged
+since only atoms can be transferred. This contradicts (5).
+
+\emph{A single separating formula.}
+Weaken a fresh atom true everywhere into each $\Gamma_j$ to avoid
+empty conjunctions. By introductions and external contraction obtain
+\[
+       F=\bigvee_j\bigl((\bigwedge\Gamma_j)\to A_j\bigr).
+\]
+All Cuts used are on $D$, itself a subformula of $F$.
+
+To rule out a Cut-free proof we must take care with the outer
+disjunction. Each of its disjuncts fails in a particular state, but
+the states may differ. In a Cut-free proof every antecedent is built
+from atoms by conjunction alone, by polarity and the subformula
+property. Evaluate sequents classically at the token states, with
+one extra requirement. For a succedent which is a disjunction of
+the displayed implications, choose one implication uniformly. Accept
+a sequent when it holds at all states with this choice. For all other
+succedents, including $D$, use the whole succedent. Accept
+a hypersequent when some component is accepted.
+
+Identity, structural rules within components, conjunction left and
+implication right preserve acceptance. The premise succedent of
+implication right is an inner disjunction or an atom. Disjunction
+right retains the chosen implication for an outer disjunction and
+uses ordinary truth for an inner one. These exhaust the possible
+logical rules. External weakening and contraction preserve an
+accepted component. For an exchange with no accepted side component,
+fix the successful choice in each premise. If no conclusion is
+accepted, choose a refuting state for that very choice at each
+column. Each row must send a false antecedent formula which is true
+at every recipient. One of its conjunct atoms is then a common
+witness for that row, contradicting failure of $\mathrm{Com}_{\mathcal G}$.
+Finally no uniform choice works for $\seq F$, since $w_j$ refutes its
+$j$-th implication.
+
+\emph{(2) implies (1).}
+Suppose a hypersequent has no Cut-free proof. Let $P$ be its finite
+subformula closure and extend its set of components to a maximal set
+$K$ underivable without Cut over $P$. Write $\Gamma\vdash_K C$ if
+$K\mid\Gamma\seq C$ has such a derivation. This relation is closed
+under the ordinary rules except Cut, by contracting repeated copies
+of $K$. Take as worlds all $W\subseteq P$ maximal for some failure
+$W\nvdash_K C_W$, ordered by inclusion, with atomic forcing by
+membership. No world contains falsity if it is in the language.
+
+For $A\in P$ one has
+\[
+            A\in W\quad\Longrightarrow\quad W\Vdash A
+               \quad\Longrightarrow\quad W\vdash_K A .
+\]
+Induct simultaneously. Atoms use identity. Membership of a conjunction
+forces membership of both parts: adding a missing part would derive
+$C_W$, and conjunction left with weakening and contraction would give
+it already at $W$. Similarly disjunction left forces membership of
+one disjunct. The converse implications from forcing to derivability
+use the right rules. If $A\to B\in W$ and $V\supseteq W$ forces $A$,
+then $V\vdash_K A$. If $B\notin V$, implication left with
+$V,B\vdash_K C_V$ gives $V\vdash_K C_V$, impossible. Conversely
+if $W\nvdash_K A\to B$, extend $W,A$ maximally failing $B$ and use
+induction there. These arguments stay in $P$.
+
+No pattern of $\mathcal G$ has a separate witness among these
+worlds. Otherwise choose $A_{ij}\in W_j\setminus W_i$ for each
+selected edge, allowing repeated worlds in the tuple. All premises
+$K\mid W_i,A_{ij}\seq C_{W_i}$ are derivable by maximality. Apply
+(2) and contract received formulas and side copies. Each
+$W_i\seq C_{W_i}$ is already in $K$ by maximality of $K$, a
+contradiction. The structural templates introduce only the indicated
+formulas, as in Theorem~\ref{t:compare}. Alternatively any extraneous
+formula introduced by weakening persists to the conclusion.
+
+Thus the frame validates every original transfer, for arbitrary
+formulas. Indeed a failure at column worlds would send a missing
+formula into each recipient, which by persistence gives a separate
+witness in the inclusion order. Read validity as truth of one
+component throughout the frame. The ordinary lifted rules including
+Cut preserve it. Every original component $\Gamma\seq C$ belongs
+to $K$, hence $\Gamma\nvdash_K C$. Extending $\Gamma$ maximally
+for this failure gives a world refuting the component by the displayed
+implications. No proof with Cut exists either.
+\end{proof}
+
+The distinction from Cut restriction \cite{CLR} is important.
+The theorem detects failure of full admissibility inside the analytic
+fragment. It makes no assertion that arbitrary proofs reduce to
+Cuts of this form.
+
+\begin{corollary}[A hierarchy beyond the three cases]\label{c:width}
+Let $B_n$ have one block at each of $n\ge2$ rows, copied to every
+other row. With Cut its logic is that of rooted intuitionistic frames
+of width at most $n-1$. For $n\ge3$ Cut is not admissible in this
+presentation. For every family with single-recipient blocks it is
+admissible.
+\end{corollary}
+\begin{proof}
+For $B_n$ a separate witness among worlds is an $n$-element antichain.
+Thus the rule is sound on the asserted frames. Conversely adjoin the
+completed rule \eqref{eq:complete}, derivable with Cut. The maximal
+set model in the last part of the proof, now constructed with this
+rule available, has no such antichain. For a failed single sequent
+restrict to the cone of a refuting world. This proves completeness.
+A root with $n$ incomparable leaves separates successive bounds by
+the usual width axiom \cite[\S5.3]{BGL}.
+
+For $n\ge3$ take $M_i=\{p_i\}$ with distinct atoms. Separate witnesses
+exist. A common witness under any reassignment of rows to these
+states would force any two rows to be assigned the same singleton,
+since some third row sends to both. The constant assignment fails
+as well. For a symmetric separating formula use the familiar width axiom
+\[
+                   \bigvee_{i=1}^n
+                      \left(p_i\to\bigvee_{j\ne i}p_j\right).
+\]
+Apply \eqref{eq:complete} to $p_i,p_j\seq\bigvee_{k\ne i}p_k$
+for $i\ne j$ and contract at each recipient. Introductions and external
+contraction finish the proof with Cut. The uniform choice argument
+above excludes a Cut-free proof on the singleton states. For single
+recipients the two tests coincide.
+\end{proof}
+
+For $B_3$ the binary test is visible directly. Take states
+$\{p,y\},\{q,x\},\{x,y\}$. No old token covers the first two states,
+and a common witness would require three distinct states. Adjoining
+$D=p\lor q$ supplies the missing column. The transfer on the identities
+for $x,y,D$ followed by two injection Cuts gives
+\[
+ y,D\seq x\mid x,D\seq y\mid x,y\seq D
+ \quad\longmapsto\quad
+ y,p\seq x\mid x,q\seq y\mid x,y\seq D .
+\]
+The left hypersequent has a Cut-free proof. The right one fails at
+the three indicated states, component by component.
+
+\paragraph{Algebraic consequence.}
+When the test succeeds and some transfer is available, the premise
+insertion argument of Theorem~\ref{t:compare} applies also to
+\eqref{eq:complete}. Each of its premise rows weakens to its own
+conclusion column after transferring just one block to the proper
+recipient. Theorem~\ref{t:translate} then embeds the proof algebra
+with the completed rules into the synchronised quotient for the
+original rules by Cut-free structural templates. Conversely such a
+template embedding gives (2) on the individual completed inferences.
+This concerns template-induced maps with typed boundary data.
+An arbitrary abstract Hopf map need not give a proof translation.
+
+\paragraph{Verification and scope.}
+In \texttt{Linked/AvronReplay.lean} the namespace
+\texttt{Hopfkin.Linked.Transfer} treats the common-to-separate
+implication, its single-recipient converse, the finite reduction
+(\texttt{finite\_test}) and the singleton obstruction
+(\texttt{broadcast\_gap}). The calculus, Kripke and Hopf arguments
+are paper proofs. The tests assume \eqref{eq:multi}, free stationary
+contexts and the stated structural rules.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+\bibitem{AM} M. Aguiar and S. Mahajan.
+\href{https://pi.math.cornell.edu/~maguiar/hmonoid.pdf}{Hopf monoids in
+the category of species}, \S9.3, Proposition 35.
+\bibitem{ACG} F. Aschieri, A. Ciabattoni and F. A. Genco.
+\href{https://ticamore.logic.at/publications/AscCiaGen-TCS-2020.pdf}{On the
+concurrent computational content of intermediate logics}, \S2.
+\bibitem{Avron} A. Avron. Hypersequents, logical consequence and
+intermediate logics for concurrency. \emph{Annals of Mathematics and
+Artificial Intelligence} 4 (1991), 225--248.
+\bibitem{BGL} N. Bezhanishvili, S. Ghilardi and F. M. Lauridsen.
+\href{https://staff.fnwi.uva.nl/n.bezhanishvili/Papers/BGL2015.pdf}{One-step Heyting algebras and hypersequent calculi with the bounded proof property}, \S5.3.
+\bibitem{Bozic} M. Bo\v zi\'c.
+\href{https://emis.de/ft/23591}{Semantics for some intermediate logics}.
+\emph{Publications de l'Institut Math\'ematique} 37(51) (1985), 7--15.
+\bibitem{CGT} A. Ciabattoni, N. Galatos and K. Terui.
+\href{https://www.kurims.kyoto-u.ac.jp/~terui/lics08.pdf}{From axioms to analytic rules in nonclassical logics}. LICS 2008, 229--240.
+\bibitem{CLR} A. Ciabattoni, T. Lang and R. Ramanayake.
+\href{https://arxiv.org/abs/2304.13657}{Cut-restriction: from cuts to analytic cuts}.
+\bibitem{CT} A. Ciabattoni and K. Terui.
+\href{https://www.kurims.kyoto-u.ac.jp/~terui/ciabteruiSLfinal.pdf}{Towards a semantic characterization of cut-elimination}.
+\bibitem{CK} A. Connes and D. Kreimer. Hopf algebras, renormalization
+and noncommutative geometry. \emph{Communications in Mathematical
+Physics} 199 (1998), 203--242.
+\bibitem{GKT} I. G\'alvez-Carrillo, J. Kock and A. Tonks.
+\href{https://arxiv.org/abs/1512.07573}{Decomposition spaces, incidence algebras and M\"obius inversion I: basic theory}.
+\bibitem{Kock} J. Kock.
+\href{https://arxiv.org/abs/1512.03027}{Polynomial functors and combinatorial Dyson--Schwinger equations}.
+\bibitem{Lahav} O. Lahav.
+\href{https://www.cs.tau.ac.il/~orilahav/papers/godel10.pdf}{Semantic investigation of canonical G\"odel hypersequent systems}.
+\bibitem{LE} E. G. K. L\'opez-Escobar. Implicational logics in natural
+deduction systems. \emph{Journal of Symbolic Logic} 47 (1982), 184--186.
+\bibitem{Schmitt} W. R. Schmitt.
+\href{https://www.sciencedirect.com/science/article/pii/0022404994901058}{Incidence Hopf algebras}.
+\emph{Journal of Pure and Applied Algebra} 96 (1994), 299--330.
+\end{thebibliography}
+\end{document}

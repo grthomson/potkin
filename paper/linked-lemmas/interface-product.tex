@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\lab}{\lambda}
+\newcommand{\F}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\seq}{\Rightarrow}
+\title{Can the logical interface recover the forest product?}
+\author{A companion to \emph{Linked Lemmas}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Give each conclusion of a linked cut a distinct propositional variable.
+The finest conjunctive factorisation of the resulting interface on
+disjoint variables recovers exactly the connected factors of the lemma
+forest. The proof uses minimal families of components of hypersequents
+and allows arbitrarily many tops of each role. A minimal clause of $k$
+conclusions uses precisely $k-1$ distinct open instances. For a fixed trunk, the
+same factors index the product in the coproduct of a series of proofs.
+\end{abstract}
+
+\section{The interface before substitution}
+
+Let $T$ be a closed one-conclusion derivation of the linked calculus for
+G\"odel logic, and let $D$ be a linked cut. Write $L$ for the lemma
+forest and $R$ for its set of roots. Recall that a communication instance
+$s$ has a binary bottom and tops of two roles. Every top of role $i$
+lies above premise $i$ of its bottom. Each role occurs at least once.
+A linked cut takes all tops of an instance or none. An instance is open
+in $L$ when its tops are in $L$ and its bottom is outside. The label
+$\lab(r)$ records the roles of open instances occurring above or at $r$.
+In particular a labelled root lies over the indicated premise.
+
+For a choice $\sigma$ of one role per open instance put
+\[
+ R_\sigma=\{r\in R:\lab(r)\subseteq\sigma\},\qquad
+ \F_L(X)=\bigvee_\sigma\bigwedge_{r\in R_\sigma} X_r .
+\]
+We identify a choice with its graph. Substitution of the sequent
+formulas $\widehat S_r$ recovers the interface of \emph{Linked Lemmas}.
+Keep the variables distinct until then, even for two proofs of the
+same sequent. A product renames instances apart. Independent choices
+and distributivity immediately give
+\[
+         \F_{L_1L_2}=\F_{L_1}\land\F_{L_2},\qquad \F_1=\top .
+\]
+The substantive question is the converse. Could an instance join two
+groups of proofs even though the interface treats them independently?
+
+\paragraph{Minimal clauses.}
+Call $H\subseteq R$ a cover if it meets every $R_\sigma$. Equivalently
+$\F_L$ entails $\bigvee_{r\in H}X_r$. Sufficiency follows by cases.
+For necessity set just the variables in a missed $R_\sigma$ to true.
+By finite distributivity,
+\[
+       \F_L\ \longleftrightarrow\
+       \bigwedge_{H\text{ minimal cover}}\ \bigvee_{r\in H}X_r .
+\]
+These statements hold intuitionistically. After substitution each cover
+gives a valid hypersequent by the choice argument of \emph{Linked Lemmas}.
+Minimality here refers to the interface with independent variables.
+Particular sequents can admit further logical simplifications.
+
+\section{Recovering the factors}
+
+\begin{theorem}\label{fact}
+Join two distinct roots when they occur together in a minimal cover.
+The connected components of this graph are exactly the factors of $L$
+under the forest product. Equivalently, for a partition $\mathcal P$
+of $R$ there exist formulas $F_B$ with
+\[
+            \F_L\ \longleftrightarrow\
+            \bigwedge_{B\in\mathcal P} F_B(X_r:r\in B)
+\]
+if and only if each connected factor has all its roots in a single
+block of $\mathcal P$.
+\end{theorem}
+
+\begin{proof}
+First suppose the displayed factorisation holds. If no factor entails
+the disjunction on its share of a given minimal clause, in the two-valued
+semantics we can satisfy each factor with its share false and combine
+the assignments. This contradicts the clause. Hence some block already
+entails its share in the two-valued semantics. The missed-choice
+valuation above shows that this share is a cover, so minimality places
+the whole clause in that block. In particular no edge crosses a product
+decomposition.
+
+For the other direction we prove the following stronger assertion.
+\emph{Any two roots $r_1,r_2$ carrying opposite roles of the same open
+instance $s$ occur together in a minimal cover.}
+
+View the trunk from its conclusion towards the premises, with the
+removed roots as its designated holes. Construct a finite decision tree
+inside it. Start with $r_1$ as the target. Follow the path to the target,
+ignoring all branchings except bottoms of open instances. At each such
+bottom $t$ keep the target on the path to it and call that branch the
+default. On the other branch choose a new target carrying the other
+role of $t$. Such a hole exists by closedness and linkedness. At $s$
+choose specifically $r_2$. Continue recursively on both branches.
+Each new target lies strictly inside the chosen premise subtree, so
+the construction ends. Each queried instance has only one bottom.
+
+The leaves form a cover. Indeed, following the branches specified by any
+choice ends at a root whose every label agrees with that choice, since
+all the corresponding bottoms were queried on the path. The all-default
+assignment selects $r_1$. Changing just the decision at $s$ selects $r_2$.
+These two assignments are private witnesses for their respective roots
+among the leaves. Every other leaf was last made a target at a
+nondefault branch $t\ne s$ and carries that nondefault role of $t$.
+It disagrees with both assignments. The distinguished roots themselves
+disagree at $s$. Deleting redundant leaves therefore gives a minimal
+cover still containing both roots.
+
+An instance with its bottom in $L$ lies within a single tree.
+For each open instance both role classes are nonempty and the edges
+just obtained connect every root of one class to every root of the
+other. This connects all trees incident with the instance. Hence the
+clause graph connects each factor. Conversely any grouping of whole
+factors gives the displayed formula by multiplicativity.
+\end{proof}
+
+\paragraph{Example.}
+For labels $s_1,s_1,s_2$ the interface is
+$(X_1\land X_2)\lor X_3$. The two minimal clauses give the hypersequents
+$S_1\mid S_3$ and $S_2\mid S_3$. They connect all three roots. Multiply
+by a separate lemma with labels $t_1,t_2$. The new clause is
+$X_4\lor X_5$, with no edges to the first three roots. External weakening
+could instead display all five components in a single hypersequent,
+losing precisely the distinction detected by the test. The product
+here expresses simultaneous obligations on disjoint sets of instances.
+
+\section{When does one hypersequent suffice?}
+
+For a nonempty set $H$ of roots let $N(H)$ consist of the open names
+in their labels. Follow the paths from the conclusion of $T$ to the
+roots in $H$, suppressing unary stretches. A branching is a node
+with paths in both premises. All rules here have at most two premises.
+
+\begin{theorem}\label{arity}
+If $H$ is a minimal cover, its branchings are precisely the bottoms
+of $N(H)$. In particular $|N(H)|=|H|-1$.
+\end{theorem}
+\begin{proof}
+A singleton cover has empty label. Otherwise consider the first
+branching $b$ and its two nonempty groups $H_1,H_2$. A label whose
+bottom lies strictly below $b$ could use only one role throughout $H$.
+Such a literal cannot occur in a minimal cover. Choosing its opposite
+would force the roots omitting the literal to cover all assignments
+to the other names, making the roots carrying it redundant.
+
+The two groups therefore use disjoint names except possibly the name
+of $b$ itself. If no name is shared, both groups must be noncovers by
+minimality, and combining two missed choices contradicts coverage.
+So $b$ is the bottom of a name $s$ present on both sides.
+
+Erase $s$ from the labels and fix its choice to $i$. The group $H_i$
+must now cover all assignments to its remaining names. Otherwise
+combine a missed assignment with one missing the roots of $H_{3-i}$
+which omit $s$. The latter assignment exists because those roots alone
+would otherwise cover the original choices. The other roots of
+$H_{3-i}$ disagree at $s$. This proves coverage on each side.
+It is minimal, since a proper subcover on one side together with the
+other side would suffice for $H$. Induction in the two premise subtrees
+proves the claim, with disjoint names there and one extra name at $b$.
+\end{proof}
+
+\begin{corollary}\label{single}
+For a connected lemma of $n$ roots and $m$ open names, $m\leq n-1$ and
+\[
+           \F_L\ \longleftrightarrow\ \bigvee_{r\in R}X_r
+                 \qquad\text{if and only if}\qquad m=n-1 .
+\]
+\end{corollary}
+\begin{proof}
+Each open bottom is a branching because both roles occur. A binary tree
+with $n$ leaves has $n-1$ branchings. If the interface is the full
+disjunction, the full set is a minimal cover, so Theorem~\ref{arity}
+gives equality.
+
+Conversely suppose all branchings are open bottoms. Induct on $n$,
+the singleton case being immediate. At the first branching $s$ erase
+$s$ in both groups. Within each group every remaining branching again
+has both roles represented and there are no further labels except
+those of these branchings. By induction the full group is its only
+minimal cover. A cover of the original choices must meet both groups,
+since either group has a root carrying $s$ and its roots omitting $s$
+cannot cover alone. For choice $i$, choose an assignment on the other
+side missing all its roots omitting $s$. Independence then forces the
+cover to contain the entire group $i$. This holds for both choices.
+\end{proof}
+
+In particular the linear case of \emph{Linked Lemmas} has one clause
+per factor. The converse criterion allows repeated roles. For example,
+labels $\{s_1,t_1\},\{s_1,t_2\},\{s_2\}$ give a single disjunction.
+This is a statement about loss of information under passage to one
+hypersequent. It counts names on the interface, without bounding the
+number of communication inferences in another proof of its sequents.
+
+\section{A Green function for linked proofs}
+
+Here is a use of the product together with the coproduct. The model is
+the Green function formula for typed trees \cite{GKT,Kock}. Restrict to
+a finite set of ground rule instances and sequents, allowing fresh
+communication names of finitely many parameter types. Use ordered
+premises, count rule occurrences by $z$, and work up to renaming bound
+names. Every coefficient below is finite. In the linked Hopf algebra
+$\HH$ define
+\[
+             G_S=\sum_{T\text{ closed with conclusion }S} z^{|T|}T .
+\]
+For a nonempty trunk $K$ occurring in $\Delta G_S$, index its holes
+by their premise addresses. Partition them by the equivalence relation
+generated by sharing an instance in their labels, ignoring roles for
+this partition. Call the resulting blocks $\mathcal B(K)$.
+
+For $B\in\mathcal B(K)$ let $G_B$ sum all simultaneous fillings of its
+indexed holes, weighted by their total number of rules. Require the given
+sequents and exact open labels. Each pending name denotes its specified
+instance in $K$, with the same parameters. All internal instances are
+closed and fresh. Keep the indices when enumerating fillings, then
+forget them and the external names in the resulting forest class,
+retaining all multiplicities.
+
+\begin{proposition}[Fixed trunk coefficient]\label{green}
+With $\delta_K$ the coordinate functional of the trunk,
+\[
+          (\id\otimes\delta_K)\Delta G_S
+                  = z^{|K|}\prod_{B\in\mathcal B(K)}G_B .
+\]
+The factors in this expression are indexed by the finest disjoint
+conjunctive factors of the interface of the holes.
+\end{proposition}
+\begin{proof}
+A closed proof with a specified division leaving $K$ supplies exactly
+one filling at each hole. All tops of a crossing instance are in the
+filling and its bottom is in $K$. Thus the only identifications between
+different filling trees are prescribed by the pending names. Conversely,
+choose one filling per block, rename internal instances apart and insert
+at the specified addresses. This gives a closed proof with a distinguished
+linked division. Ordered positions fix the holes and bottom positions
+fix the pending names, so the constructions are inverse even for repeated
+sequents. Degrees add. Theorem~\ref{fact} identifies the blocks.
+\end{proof}
+
+For example, for a trunk consisting of the bottom of $s$ with two
+holes labelled $s_1,s_2$, there is one block. Multiplying two series of
+separate one-tree fillings in $\HH$ would rename their tops apart. It
+would produce the wrong basis elements even if the numerical counts
+happened to agree.
+
+\section{What kind of recursion?}
+
+One can construct the series by a typed combinatorial Dyson--Schwinger
+recursion. Use auxiliary series $Y_{S,L}$ of single trees with specified
+pending names, their parameters and exact role set $L$ at the root.
+Each name in $L$ has just one role. For an ordered rule instance $r$
+write $B_r$ for attachment of its conclusion to an ordered tuple of
+premise trees. Keep shared pending names fixed and rename internal names
+apart. With $S_i$ the premise sequents, the equations are
+\[
+ Y_{S,L}= z\sum_{r,L_1,\ldots,L_n}
+     B_r\bigl(Y_{S_1,L_1},\ldots,Y_{S_n,L_n}\bigr),
+ \qquad G_S=Y_{S,\varnothing}.
+\]
+The sum uses rules concluding $S$ and the following conditions.
+\begin{itemize}
+\item For an ordinary rule $L=\bigcup_i L_i$. An axiom has empty label.
+\item For a top $s_j$ put $L=L_1\cup\{s_j\}$, allowing a repeated role.
+\item A bottom binds one fresh name $s$ of the chosen parameter type.
+Require $s_1\in L_1$, $s_2\in L_2$ and
+$L=(L_1\setminus\{s_1\})\cup(L_2\setminus\{s_2\})$.
+Count the fresh binder once up to renaming.
+\end{itemize}
+Root decomposition proves the equation. The factor $z$ gives uniqueness
+degree by degree. The attachment maps use the named boundary before
+passing to forest classes. No Hochschild cocycle identity for a bare
+one-root grafting operator on $\HH$ is assumed. Proposition~\ref{green}
+specifies where the ordinary forest product applies after a division.
+
+The result reconstructs an independence relation on conclusion
+occurrences. It does not reconstruct the original proof or all its
+communication names. It also depends on taking a cut of a closed proof.
+For example, an isolated open top of role one without its opposite gives
+the constant interface $\top$ by the empty conjunction convention.
+
+\begin{thebibliography}{9}\small
+\bibitem{GKT} I. G\'alvez-Carrillo, J. Kock and A. Tonks.
+\href{https://arxiv.org/abs/1207.6404}{Groupoids and Fa\`a di Bruno
+formulae for Green functions in bialgebras of trees}.
+\bibitem{Kock} J. Kock.
+\href{https://arxiv.org/abs/1512.03027}{Polynomial functors and
+combinatorial Dyson--Schwinger equations}.
+\end{thebibliography}
+\end{document}
