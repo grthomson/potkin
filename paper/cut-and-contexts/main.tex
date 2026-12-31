@@ -1,0 +1,1713 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs}
+\usepackage{enumitem}
+\setlist{topsep=3pt,itemsep=1pt,parsep=1pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\cut}{\mathsf{Cut}}
+\newcommand{\step}{\rightsquigarrow}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\Sr}{\cR^{\sharp}}
+\newcommand{\W}{\mathsf W}
+\newcommand{\C}{\mathsf C}
+\newcommand{\res}[2]{#1{\restriction}#2}
+\newcommand{\quo}[2]{#1\mathbin{/\mkern-6mu/}#2}
+\newcommand{\bs}{\backslash}
+\newcommand{\der}{\operatorname{der}}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\ax}{\mathcal A}
+\newcommand{\hyp}{\mathcal G}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\El}{E_{\mathrm L}}
+\newcommand{\Er}{E_{\mathrm R}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\parthead}[1]{\par\vskip0pt plus.25\textheight\penalty-300\vskip0pt plus-.25\textheight\bigskip\begin{center}\large\scshape #1\end{center}}
+\setlength{\emergencystretch}{2em}
+\title{Structural Rules, Cut and the Bialgebra of Contexts}
+\author{Gavin Thomson}
+\date{Draft, 31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Cut merges two contexts, and to move a structural rule past a Cut one must also be able to split a context.
+Merging and splitting are the product and the coproduct of a bialgebra. We ask which contexts the bialgebra law allows, and what each of
+them says about Cut. For multisets, with one formula on the right of a sequent, a structural rule with one premise can be moved above Cut iff it is a homomorphism for the product, and
+below Cut iff it is a homomorphism for the coproduct. With several formulas on the right only weakening can be moved below Cut. If a formula may go to both sides
+when a context is split, the law allows exactly three kinds of formulas. They give contexts with two zones, and the side condition of Cut for these contexts. A theory is divided by putting a set of lemmas into
+the second zone. This is the coproduct of a second bialgebra, whose elements are theories. They are the maps of contexts that respect splitting, and Cut is their composition. The second bialgebra is a Hopf algebra, closure under Cut is a Hopf map on it, and the coradical filtration gives a sharp bound for the number of
+assumptions that the left premises of Cuts need. For hypersequents we show that the known completion of a set
+of structural rules is the least extension that admits Cut over atomic axioms. Communication merges contexts and then splits the result. For ordered contexts the bialgebra law fails. Its two sides give two
+communication rules, and only one of them keeps the order.
+\end{abstract}
+
+\section{Introduction}
+
+Some structural rules cannot be added to a sequent calculus without losing Cut elimination. Two small examples show what
+goes wrong. \emph{Expansion} repeats a formula on the left. In a calculus without weakening it proves, together with Cut,
+\begin{equation}\label{eq:exp}
+\frac{\dfrac{a\vee b\seq a\vee b}{a\vee b,\,a\vee b\seq a\vee b}\;\mathsf{exp}}
+     {a,b\seq a\vee b}\;\cut\ \text{(twice)}
+\end{equation}
+This example is discussed by Terui \cite{Terui}. The second one is Avron's rule
+\[
+\frac{G\mid \Gamma,\Pi\seq A}{G\mid \Gamma\seq A\mid \Pi\seq A}
+\tag{$\mathsf{SI}$}
+\]
+for hypersequents \cite{Avron96}. In a calculus with weakening it proves, together with Cut, the linearity axiom of G\"odel--Dummett logic \cite{Dummett,Avron91}:
+\begin{equation}\label{eq:LC}
+\frac{\dfrac{a,b\seq a\wedge b}{a\seq a\wedge b\mid b\seq a\wedge b}\;\mathsf{SI}}
+     {a\seq b\mid b\seq a}\;\cut\ \text{(twice)}
+\end{equation}
+In neither case is the last line provable without Cut, and the reason is the same. The rule makes two occurrences of a formula out of one,
+$a\vee b$ on the left and $a\wedge b$ on the right, and the two occurrences are cut with different sequents. To do the Cuts first,
+one needs a rule in which the two occurrences may differ. Terui \cite{Terui} and Ciabattoni, Galatos and Terui
+\cite{CGT08,CGT12,CGT17} complete the rules in this way, and show that the completed rules admit Cut.
+
+We study the algebra behind such examples. A Cut
+\[
+\frac{\Gamma\seq B\qquad B,\Pi\seq C}{\Gamma,\Pi\seq C}
+\]
+\emph{merges} two contexts. Now let a structural rule be applied just before a Cut, and let $B$ be a formula of its
+conclusion. To do the Cut first, we must know from which formulas of the premise $B$ comes. We must \emph{split}
+the conclusion into $B$ and the rest, and find a matching splitting of the premise. Merging is a product, splitting is a coproduct, and together they form a bialgebra:
+to merge two contexts and split the result is the same as to split both and merge the parts.
+
+So what we can say about Cut depends on how a context can be split. We begin with multisets, where each formula goes to one side, and then
+ask what else the bialgebra law allows. Each answer is a richer notion of context, and each says something about Cut (\cref{tab:road}).
+
+There are two bialgebras in this paper. The elements of the first are contexts. It begins with multisets, and becomes larger when a second zone is added. The elements of the second are theories, that is, sets of sequents.
+A theory is the same as a many-valued map from contexts to contexts that respects splitting, and Cut is the composition of these maps (\cref{prop:maps}). So the first bialgebra describes a single Cut, and the second one describes what Cut does to a whole theory. To divide a theory is to put a set of lemmas into the second zone. Three results guide the way.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+context & how it is split & what this says about Cut & section\\
+\midrule
+multiset & each formula goes to one side & which rules can be moved past Cut & \labelcref{sec:contexts}, \labelcref{sec:past}\\
+two zones & enhanced formulas go to both sides & what may replace an enhanced formula & \labelcref{sec:zones}\\
+theory & a set of lemmas becomes a zone & Cut is a Hopf map, and is bounded & \labelcref{sec:divide}, \labelcref{sec:width}\\
+hypersequent & into several components & what Cut adds to a set of rules & \labelcref{sec:adds}, \labelcref{sec:com}\\
+list & into two sublists, in order & there are two communication rules & \labelcref{sec:lists}\\
+\bottomrule
+\end{tabular}
+\caption{The contexts of this paper.}\label{tab:road}
+\end{table}
+
+\emph{Homomorphisms.} A structural rule with one premise relates contexts to contexts. For sequents with one formula on the right it can be moved above Cut iff it is a homomorphism for merging, and
+below Cut iff it is a homomorphism for splitting (\cref{thm:past}). The second half is a theorem of Ciabattoni and Terui \cite{CT} in another form, and the first half is its dual. With several formulas on the right,
+contraction is lost, and only weakening can be moved below Cut (\cref{thm:multi}). With one formula on the right we can even let each formula have its own structural rules. Then $B$ can be replaced only by formulas that can be split
+as freely as $B$ (\cref{thm:kinds}). The bialgebra law allows three kinds of formulas (\cref{prop:three}), and these give the dual contexts of linear logic and of modal logic.
+
+\emph{The filtration.} Take a set of lemmas and put it into the zone of formulas that can be used at will. This divides a theory into what it says about the lemmas, and what it says about the other formulas once the
+lemmas are given. This is the coproduct of the second bialgebra. It is a Hopf algebra, and adding Cut is a Hopf map on it (\cref{thm:hopf}). With weakening and contraction the theories that are closed under Cut are closure operators, and on them our coproduct is the one
+of Aguiar and Mahajan \cite{AguiarMahajan} (\cref{prop:closure}). If a theory is not closed under Cut, we can ask how often it can be divided so that one of the parts is still not closed under Cut.
+The answer bounds the number of assumptions that the left premise of a Cut must have (\cref{thm:coradical}). For hypersequents with communication one assumption is enough (\cref{thm:comcut}).
+
+\emph{Failure of the law.} Communication, the characteristic rule of hypersequent calculi, merges contexts and then splits the result. It is a homomorphism for both operations
+(\cref{prop:graph}). For lists the bialgebra law fails, so that ``merge, then split'' and ``split, then merge'' are different rules. Only the first one keeps the order (\cref{thm:lists}).
+
+Part~I treats sequents without connectives. Part~II treats hypersequent calculi. There we also show that the completion of a set of structural rules is its least extension that admits Cut over atomic axioms
+(\cref{thm:cut}). Longer proofs are in the appendices.
+
+\parthead{Part I. Sequents without connectives}
+
+\section{Contexts and structural rules}\label{sec:contexts}
+
+Contraction leads from $B,B,\Gamma$ to $B,\Gamma$. If we split its conclusion into $B$ and $\Gamma$, we can split its premise to match, into $B,B$ and
+$\Gamma$. Expansion leads from $B,\Gamma$ to $B,B,\Gamma$. If we split its conclusion into $B$ and $B,\Gamma$, no splitting of the premise
+matches, since the premise has only one $B$. In this section we make this difference precise.
+
+\subsection{Merging and splitting}
+
+Let $E$ be an infinite set, whose elements we call \emph{formulas}. In Part~I formulas have no connectives.
+
+\begin{definition}\label{def:context}
+A \emph{context} over $E$ is a finite multiset of elements of $E$. We write $u+v$ for the multiset union of $u$ and $v$, $0$ for the
+empty context, $x$ for the context consisting of one occurrence of $x\in E$, and $nx$ for $x+\dots+x$ ($n$ times). We write
+$u\le w$ if $w=u+v$ for some $v$, and $\supp(u)$ for the set of formulas that occur in $u$. We say that $u$ is \emph{over}
+$A\subseteq E$ if $\supp(u)\subseteq A$. The product and the coproduct on contexts are
+\[
+\text{\emph{merging}}\quad (u,v)\mapsto u+v,
+\qquad\qquad
+\text{\emph{splitting}}\quad w\mapsto\{(u,v): u+v=w\}.
+\]
+\end{definition}
+
+Merging is a function. Splitting is a relation, since a context can be split in several ways. That splitting is a
+homomorphism for merging means that to merge $u$ and $v$ and then split the result is the same as to split $u$ and $v$ and
+merge the parts (\cref{fig:law}):
+\begin{equation}\label{eq:law}
+u+v=z_1+z_2\iff
+\begin{aligned}[t]
+&u=u_1+u_2,\ v=v_1+v_2,\ z_1=u_1+v_1,\ z_2=u_2+v_2\\[-2pt]
+&\text{for some } u_1,u_2,v_1,v_2 .
+\end{aligned}
+\end{equation}
+This is the \emph{bialgebra law}. It holds for multisets, since it holds for the multiplicities of each formula. So contexts
+form a bialgebra in the category of sets and relations. It is the object $!E$ of the relational model of linear logic
+\cite{BCS}. With coefficients in a field, and with binomial coefficients in the coproduct, it becomes the symmetric algebra on $E$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},>={Stealth},
+ op/.style={draw,circle,inner sep=1.5pt},co/.style={draw,circle,fill,inner sep=1.5pt}]
+\node (u) at (0,1.4) {$u$};\node (v) at (0,0) {$v$};
+\node[op] (m) at (1.1,.7) {};\node[co] (s) at (2.7,.7) {};
+\node (z1) at (3.8,1.4) {$z_1$};\node (z2) at (3.8,0) {$z_2$};
+\draw[->] (u)--(m);\draw[->] (v)--(m);\draw[->] (m)--node[above]{$u+v$}(s);\draw[->] (s)--(z1);\draw[->] (s)--(z2);
+\node at (5.1,.7) {$=$};
+\begin{scope}[xshift=6.3cm]
+\node (u) at (0,1.4) {$u$};\node (v) at (0,0) {$v$};
+\node[co] (su) at (1.1,1.4) {};\node[co] (sv) at (1.1,0) {};
+\node[op] (m1) at (3.5,1.4) {};\node[op] (m2) at (3.5,0) {};
+\node (z1) at (4.6,1.4) {$z_1$};\node (z2) at (4.6,0) {$z_2$};
+\draw[->] (u)--(su);\draw[->] (v)--(sv);
+\draw[->] (su)--node[above]{$u_1$}(m1);\draw[->] (sv)--node[below]{$v_2$}(m2);
+\draw[->] (su)--node[pos=.2,above right,inner sep=1pt]{$u_2$}(m2);\draw[->] (sv)--node[pos=.2,below right,inner sep=1pt]{$v_1$}(m1);
+\draw[->] (m1)--(z1);\draw[->] (m2)--(z2);
+\end{scope}
+\end{tikzpicture}
+\caption{The bialgebra law. An open circle merges two contexts, a filled circle splits a context.}
+\label{fig:law}
+\end{figure}
+
+\subsection{Structural systems}
+
+A \emph{substitution} is a function $\theta$ that assigns to each formula a context, possibly $0$. It is extended to contexts
+by $\theta(x_1+\dots+x_n)=\theta(x_1)+\dots+\theta(x_n)$.
+
+\begin{definition}\label{def:system}
+A \emph{structural system} $\cS$ is a relation $\step$ on contexts such that
+\begin{enumerate}
+\item $\step$ is reflexive and transitive;
+\item $v\step z$ implies $v+w\step z+w$ for all $w$;
+\item $v\step z$ implies $\theta(v)\step\theta(z)$ for all substitutions $\theta$;
+\item $v\step z$ implies $\supp(v)\subseteq\supp(z)$.
+\end{enumerate}
+We read $v\step z$ as the rule ``from $v\seq C$ infer $z\seq C$''. The system \emph{generated} by a set of pairs that satisfy (4)
+is the least structural system that contains them. The \emph{trivial} system is equality.
+\end{definition}
+
+Condition (4) says that no formula is lost. In particular $v\step0$ implies $v=0$. By (1) and (2), $u\step u'$ and $v\step v'$
+imply $u+v\step u'+v'$.
+
+So a structural system is a relation from contexts to contexts. We ask whether it is a homomorphism.
+
+\begin{definition}\label{def:respects}
+Let $\to$ be a relation between two commutative monoids, which are written additively.
+\begin{enumerate}
+\item $\to$ \emph{respects merging} if $u+u'\to z$ implies $z=z_1+z_2$ with $u\to z_1$ and $u'\to z_2$, for some $z_1,z_2$.
+\item $\to$ \emph{respects splitting} if $v\to z_1+z_2$ implies $v=v_1+v_2$ with $v_1\to z_1$ and $v_2\to z_2$, for some $v_1,v_2$.
+\end{enumerate}
+\end{definition}
+
+For a structural system the converse implications always hold. So, if $\mu$ is merging and $\delta$ is splitting, $\step$ respects merging iff it is a homomorphism for the product,
+and it respects splitting iff it is a homomorphism for the coproduct:
+\[
+(\step)\circ\mu=\mu\circ(\step\times\step),\qquad\qquad
+\delta\circ(\step)=(\step\times\step)\circ\delta .
+\]
+
+\begin{example}\label{ex:rules}
+\emph{Weakening} is generated by $0\step x$, so that $v\step z$ iff $v\le z$. It
+respects both. \emph{Contraction} is generated by $x+x\step x$. It respects
+splitting. It does not respect merging: in $x+x\step x$ the context $x$ would have to be $u'+v'$ with $x\step u'$ and $x\step v'$, but one
+of $u',v'$ is $0$. \emph{Expansion} is generated by $x\step x+x$. It respects merging. It does not respect splitting: $x$ would have
+to be $v_1+v_2$ with $v_1\step x$ and $v_2\step x$, but one of $v_1,v_2$ is $0$, and $0\step x$ does not hold.
+\end{example}
+
+The example is typical. A system respects merging iff its rules never need two formulas at once, and it respects splitting iff its rules never produce two formulas at once.
+
+\begin{proposition}\label{prop:shape}
+Let $\cS$ be a structural system.
+\begin{enumerate}
+\item[(a)] $\cS$ respects merging iff it is generated by pairs $v\step z$ in which $v$ has at most one formula occurrence.
+\item[(b)] $\cS$ respects splitting iff it is generated by pairs of the form $mx\step x$ with $m\ge0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The system generated by a set of pairs is the reflexive transitive closure of the steps $\theta(v)+w\step\theta(z)+w$, where $(v,z)$ is one of the pairs. If each step respects merging, or splitting, so do their compositions.
+
+(a) Let $\cS$ respect merging, and let $x_1+\dots+x_n\step z$ with $n\ge2$. Then $z=z_1+\dots+z_n$ with $x_i\step z_i$, and these pairs generate the given one. For the converse consider a step from $\theta(v)+w=u+u'$.
+If $v=0$, then $u\step u+\theta(z)$ and $u'\step u'$ are as required. Let $v=x$. By (4) $z=mx+r$ with $m\ge1$ and $x\notin\supp(r)$. By \eqref{eq:law} $\theta(x)=a+a'$ and $w=b+b'$ with $u=a+b$ and $u'=a'+b'$. Then
+\[u=a+b\step ma+\theta(r)+b,\qquad u'=a'+b'\step ma'+b'.\]
+For the second step $a'$ is substituted for $x$, and $0$ for the formulas of $r$.
+
+(b) Let $\cS$ respect splitting, and let $v\step x_1+\dots+x_n$. Then $v=v_1+\dots+v_n$ with $v_i\step x_i$, and by (4) $v_i=m_ix_i$. For the converse consider a step $m\theta(x)+w\step\theta(x)+w=z_1+z_2$. By \eqref{eq:law} $\theta(x)=a_1+a_2$ and
+$w=b_1+b_2$ with $z_i=a_i+b_i$, and we have $ma_i+b_i\step a_i+b_i$.
+\end{proof}
+
+\section{Moving rules past Cut}\label{sec:past}
+
+\Cref{fig:past} shows that a contraction before a Cut can be done after it. The converse fails. In
+\[
+\frac{\dfrac{\Pi,a\seq B\qquad B,a\seq C}{\Pi,a,a\seq C}\;\cut}{\Pi,a\seq C}
+\]
+the two copies of $a$ come from different premises of the Cut, so there is nothing to contract before it. For expansion it is the other way round. After a Cut the
+expanded formula comes from one of the premises, and can be expanded there. But by \eqref{eq:exp} an expansion before a Cut cannot always be done after it.
+
+\begin{figure}[ht]
+\centering
+$\displaystyle
+\frac{\Pi\seq B\quad\ \dfrac{\Gamma,\mathbf B,\mathbf B\seq C}{\Gamma,\mathbf B\seq C}}{\Gamma,\Pi\seq C}
+\qquad\longrightarrow\qquad
+\frac{\dfrac{\Pi\seq B\quad\ \dfrac{\Pi\seq B\quad\ \Gamma,\mathbf B,\mathbf B\seq C}{\Gamma,\Pi,\mathbf B\seq C}}
+{\Gamma,\Pi,\Pi\seq C}}{\Gamma,\Pi\seq C}
+$
+\caption{Moving contraction below Cut. The formula $B$ of the conclusion is traced to its two copies in the premise. Both are cut,
+and the contraction is done afterwards, on $\Pi$.}
+\label{fig:past}
+\end{figure}
+
+\begin{definition}\label{def:relation}
+A \emph{sequent} over $E$ is a pair $w\seq C$ of a context $w$ over $E$ and a formula $C\in E$. A \emph{theory} on $E$ is a set $M$ of
+sequents over $E$ that contains the identity $x\seq x$ for each $x\in E$. It is \emph{loopless} if $w\ne0$ for all $w\seq C$ in
+$M$. A \emph{Cut} on the formula $B$ leads from $u\seq B$ and $B+v\seq C$ to $u+v\seq C$.
+\begin{enumerate}
+\item For $A\subseteq E$ let $c_A(M)$ be the least set of sequents that contains $M$ and is closed under Cuts on formulas of $A$. We write
+$M^{*}$ for $c_E(M)$, and call $M$ \emph{Cut-closed} if $M=M^{*}$.
+\item Let $\cS(M)$ be the set of all $z\seq C$ such that $v\step z$ for some $v\seq C$ in $M$. We call $M$ \emph{$\cS$-closed} if $M=\cS(M)$.
+\end{enumerate}
+The theory \emph{given by} a set of sequents is the least theory that contains it.
+\end{definition}
+
+By transitivity $\cS(M)$ is the least $\cS$-closed theory that contains $M$. By (4) in \cref{def:system}, if $M$ is a loopless theory,
+then so is $\cS(M)$.
+
+\begin{definition}
+$\cS$ \emph{can be moved above Cut} if $M^{*}$ is $\cS$-closed for every $\cS$-closed loopless theory $M$. It \emph{can be moved below Cut} if
+$\cS(M)$ is Cut-closed for every Cut-closed loopless theory $M$.
+\end{definition}
+
+So in the first case the closure of any $M$ under $\cS$ and Cut is $\cS(M)^{*}$, and in the second case it is $\cS(M^{*})$.
+
+\begin{theorem}\label{thm:past}
+Let $\cS$ be a structural system.
+\begin{enumerate}
+\item[(a)] $\cS$ can be moved above Cut iff $\cS$ respects merging.
+\item[(b)] $\cS$ can be moved below Cut iff $\cS$ respects splitting.
+\end{enumerate}
+\end{theorem}
+
+Part (b) is known in another form. Ciabattoni and Terui \cite{CT} call a structural rule \emph{weakly substitutive} if the following holds. When some occurrences of a formula in the
+conclusion are replaced by a context, the result can be derived from premises in which some occurrences of the formula are replaced by the same context. For multisets
+this is splitting, tested for one formula at a time. They show that it is equivalent to a form of Cut elimination
+\cite[Corollary~5.39]{CT}, which for calculi without connectives says that no structural rule is applied before a Cut. Part (a) is the dual statement for the product.
+
+We prove here that the conditions are sufficient. That they are necessary is proved in \cref{app:past}.
+
+\begin{lemma}\label{lem:suff}
+Let $A\subseteq E$.
+\begin{enumerate}
+\item[(a)] If $\cS$ respects merging and $M$ is $\cS$-closed, then $c_A(M)$ is $\cS$-closed.
+\item[(b)] If $\cS$ respects splitting, then $c_A(\cS(M))\subseteq\cS(c_A(M))$ for every theory $M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We show by induction on the number of Cuts that $w\seq C$ in $c_A(M)$ and $w\step z$ imply $z\seq C$ in $c_A(M)$. For $w\seq C$ in
+$M$ this is the assumption. Let $w\seq C$ be the result of a Cut on $B\in A$ from $u\seq B$ and $B+v\seq C$, so $w=u+v$. As $u+v\step z$, we have
+$z=u'+v'$ with $u\step u'$ and $v\step v'$, and hence $B+v\step B+v'$. By the induction hypothesis $u'\seq B$ and $B+v'\seq C$ are in $c_A(M)$. By a
+Cut on $B$ so is $z\seq C$.
+
+(b) As $\cS(M)\subseteq\cS(c_A(M))$, it suffices that $\cS(c_A(M))$ is closed under Cuts on formulas of $A$. Let $u\seq B$ and $B+z\seq C$ be
+in $\cS(c_A(M))$, with $B\in A$. Then there are $u_0\seq B$ and $v\seq C$ in $c_A(M)$ with $u_0\step u$ and $v\step B+z$. Since $\cS$ respects
+splitting, $v=v_1+v_2$ with $v_1\step z$ and $v_2\step B$. By (4) $v_2=nB$ for some $n\ge0$. By $n$ Cuts on $B$ the sequent
+$v_1+nu_0\seq C$ is in $c_A(M)$. Substituting $u_0$ for $B$ in $nB\step B$ gives $nu_0\step u_0$. Hence
+$v_1+nu_0\step z+u_0\step z+u$, and $u+z\seq C$ is in $\cS(c_A(M))$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:past}, sufficiency]
+Apply \cref{lem:suff} with $A=E$. In (b) note that $\cS(M)^{*}\subseteq\cS(M^{*})=\cS(M)$ if $M$ is Cut-closed.
+\end{proof}
+
+By \cref{ex:rules} contraction can be moved below Cut and not above it, expansion above Cut and not below it, and weakening in both directions. Weakening is alone in this.
+
+\begin{corollary}\label{cor:both}
+$\cS$ respects merging and splitting iff $\cS$ is trivial or weakening.
+\end{corollary}
+
+\begin{proof}
+Both systems respect merging and splitting. Conversely, let $\cS$ respect both. By \cref{prop:shape}(b) it is generated by pairs $mx\step x$. If $m\ge2$, then by merging $x=u'+v'$ with $x\step u'$ and
+$(m-1)x\step v'$. One of $u',v'$ is $0$, which contradicts (4). So $m\le1$ for all these pairs.
+\end{proof}
+
+\subsection*{Several formulas on the right}
+
+\Cref{thm:past}(b) depends on having one formula on the right. Let now sequents $u\seq v$ have a context on each side, and let Cut lead from
+$u\seq v+B$ and $B+u'\seq v'$ to $u+u'\seq v+v'$. Contraction still respects splitting, but it can no longer be moved below Cut. Consider
+\begin{equation}\label{eq:factor}
+\frac{\dfrac{a\seq B,B}{a\seq B}\qquad\dfrac{B,B\seq c}{B\seq c}}{a\seq c}\;\cut
+\end{equation}
+Without the contractions $a\seq c$ cannot be reached. Each Cut removes one $B$ on the left and one on the right, and to connect $n$ copies of the two sequents we need $n-1$ Cuts. Of the $2n$ occurrences of $B$ two
+always remain. This is the reason why resolution needs factoring, except for Horn clauses. The theories of \cref{def:relation} are sets of Horn clauses.
+
+A \emph{two-sided structural system} is a relation $\step$ on pairs $(u\mid v)$ of contexts that satisfies (1)--(4) of \cref{def:system}, where all operations are applied to both components, and two
+different substitutions may be used on the two sides. For a set $M$ of two-sided sequents that contains the identities, $M^{*}$ and $\cS(M)$ are defined as before, and $\cS$ \emph{can be moved below Cut} if $\cS(M)$ is Cut-closed for every Cut-closed $M$.
+\emph{Two-sided weakening} is generated by $(0\mid0)\step(x\mid0)$ and $(0\mid0)\step(0\mid x)$.
+
+\begin{theorem}\label{thm:multi}
+A two-sided structural system can be moved below Cut iff it is trivial or two-sided weakening.
+\end{theorem}
+
+The proof is in \cref{app:past}. In \cref{fig:past} the Cut formula $B$ comes from two copies, and is replaced twice by $\Pi$. If the left premise has further formulas on the right, these are copied as well.
+If $B$ is one of them, each copy of the left premise brings new occurrences of $B$, which have to be cut again. We therefore keep one formula on the right. Hypersequents, in Part~II, have several again, but there each has a left side of its own.
+
+\section{Contexts with zones}\label{sec:zones}
+
+From $x\seq A$ and $x\seq B$ we get $x\seq A\otimes B$, if $x$ may be used twice. A Cut with $a\seq x$ then gives $a\seq A\otimes B$. If $a$ may be used only once, this cannot be proved by cutting $x\seq A$ and $x\seq B$ with $a\seq x$ first, since there is only one $a$ for two
+premises. So whether a Cut can be done first depends on how the formulas of its left premise can be split. In a structural system all formulas have the same rules, and the problem does not arise. We now let each formula have its own rules. We then ask which rules the bialgebra law allows, and find contexts with two zones.
+
+\subsection{Formulas of different kinds}
+
+By \cref{prop:shape}(b) a structural system that respects splitting is determined by the numbers $m$ with $mx\step x$. We now let these numbers depend on $x$.
+
+\begin{definition}\label{def:kind}
+The \emph{kind} of a formula $x$ is a set $N_x$ of natural numbers such that $1\in N_x$, and $m_1+\dots+m_n\in N_x$ for all $n,m_1,\dots,m_n\in N_x$. Given a kind for each formula, we write $v\step z$ if $z=x_1+\dots+x_n$ and
+$v=m_1x_1+\dots+m_nx_n$ with $m_i\in N_{x_i}$ for all $i$. As before, $\cS(M)$ is the set of all $z\seq C$ with $v\step z$ for some $v\seq C$ in $M$.
+\end{definition}
+
+So $m$ copies of $x$ can be replaced by one iff $m\in N_x$. The relation $\step$ satisfies (1), (2) and (4) of \cref{def:system}, and it respects splitting. It is a structural system iff all formulas have the same kind.
+The usual kinds are
+\begin{center}
+\begin{tabular}{@{}l@{\quad}l@{\qquad\qquad}l@{\quad}l@{}}
+\emph{linear}: & $N_x=\{1\}$, & \emph{relevant}: & $N_x=\{1,2,3,\dots\}$ (contraction),\\
+\emph{affine}: & $N_x=\{0,1\}$ (weakening), & \emph{enhanced}: & $N_x=\{0,1,2,\dots\}$ (both).
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{thm:kinds}
+Let $Y\subseteq E$ and $B\in E$. The following are equivalent.
+\begin{enumerate}
+\item[(a)] If a loopless theory $M$ is closed under all Cuts on $B$ whose left premise has its left side over $Y$, then so is $\cS(M)$.
+\item[(b)] $N_B\subseteq N_y$ for all $y\in Y$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+From (b) to (a): let $u\seq B$ and $B+z\seq C$ be in $\cS(M)$, with $u$ over $Y$. Then there are $u_0\seq B$ and $v\seq C$ in $M$ with $u_0\step u$ and $v\step B+z$, and $u_0$ is over $Y$ by (4). By definition $v=nB+v_1$ with $n\in N_B$ and $v_1\step z$. By
+$n$ Cuts $nu_0+v_1\seq C$ is in $M$. By (b) $n\in N_y$ for each formula $y$ of $u_0$, so $nu_0\step u_0\step u$. Hence $u+z\seq C$ is in $\cS(M)$.
+
+From (a) to (b): let $y\in Y$ with $y\ne B$, and let $n\in N_B$. Choose new formulas $e$ and $C$, and let $M$ be the closure of the theory given by $y\seq B$ and $nB+e\seq C$ under the Cuts in (a). In $\cS(M)$ we have $B+e\seq C$, and by (a) also
+$y+e\seq C$. So $s\step y+e$ for some $s\seq C$ in $M$, and $s$ is over $\{y,e\}$ by (4). The only such sequent in $M$ is $ny+e\seq C$. So $ny+e\step y+e$, that is, $n\in N_y$.
+\end{proof}
+
+So $B$ can be replaced only by formulas that can be split at least as freely as $B$. In adjoint logic \cite{Pruiksma} a condition of this form is imposed on the modes of formulas from the beginning. Here it is what the Cut requires.
+
+\subsection{Three ways to split a formula}
+
+In a calculus with the rule from $u\seq A$ and $v\seq B$ to $u+v\seq A\otimes B$ one often omits the structural rules, and builds them into the splitting of the conclusion. A relevant formula may then go to one side or to both. An enhanced formula may go to both sides without
+loss, since it can be weakened where it is not needed. What can splitting be in general? We keep the bialgebra law and the laws of a counit, and require only that each side receives $x$ at most once.
+
+\begin{proposition}\label{prop:three}
+Let $\delta$ assign to each context a set of pairs of contexts, and let $D$ be a set of formulas, such that
+\begin{enumerate}
+\item $\delta(0)=\{(0,0)\}$ and $\delta(u+v)=\{(u_1+v_1,u_2+v_2):(u_1,u_2)\in\delta(u),(v_1,v_2)\in\delta(v)\}$;
+\item for each $w$, the context $w$ is the only $v$ with $(u,v)\in\delta(w)$ for some $u$ over $D$, and the only $u$ with $(u,v)\in\delta(w)$ for some $v$ over $D$;
+\item $\delta(x)\subseteq\{0,x\}\times\{0,x\}$ for each formula $x$.
+\end{enumerate}
+Then for each formula $x$ one of the following holds, and in each case $\delta$ is coassociative:
+\[
+\delta(x)=\{(x,0),(0,x)\},\qquad \delta(x)=\{(x,0),(0,x),(x,x)\},\qquad \delta(x)=\{(x,x)\}.
+\]
+The third case holds iff $x\in D$.
+\end{proposition}
+
+\begin{proof}
+Let $x\notin D$. Of the contexts $0$ and $x$ only $0$ is over $D$. By (2) $x$ is the only $v$ with $(0,v)\in\delta(x)$. So $(0,x)\in\delta(x)$ and $(0,0)\notin\delta(x)$. In the same way $(x,0)\in\delta(x)$. This leaves the first two cases. Let $x\in D$. Then $0$ and $x$ are both over $D$, and by (2) all pairs
+in $\delta(x)$ are $(x,x)$. Both ways of splitting $x$ into three parts give it to exactly one part, to at least one part, and to all parts, respectively.
+\end{proof}
+
+Here $D$ defines the counit: it consists of the formulas that can be dropped. The three cases are the linear, the relevant and the enhanced formulas. With coefficients in a field $x$ is \emph{primitive} in the first case, $\Delta(x)=x\otimes1+1\otimes x$. In the third case it is
+\emph{group-like}, $\Delta(x)=x\otimes x$, and in the second case $1+x$ is group-like. Affine formulas are not a separate case. They are split as linear ones, and weakening can always be added, as in \cref{cor:both}.
+
+\subsection{Dual contexts}
+
+If all formulas are linear or enhanced, we obtain a context with two \emph{zones}. The same formula may occur in both. In the enhanced zone $x$ and $x+x$ can be replaced by each other, so this zone is a set.
+
+\begin{definition}\label{def:dual}
+A \emph{dual context} $(D\mid u)$ consists of a finite set $D$ of formulas, the \emph{enhanced zone}, and a multiset $u$, the \emph{ordinary zone}. Merging and splitting are given by
+\begin{equation}\label{eq:dual}
+\begin{aligned}
+(D\mid u)+(D'\mid v)&=(D\cup D'\mid u+v),\\
+\delta(D\mid w)&=\{((D\mid u),(D\mid v)):u+v=w\}.
+\end{aligned}
+\end{equation}
+\end{definition}
+
+These are the contexts of dual intuitionistic linear logic \cite{Barber}, where $D\mid u\seq C$ is read as ${!D},u\seq C$. General theories of contexts have been given by Lamarche \cite{Lamarche} for linear logics and by Licata, Shulman and Riley \cite{LSR} for modal logics. There the structure of contexts is given in
+advance. Here the two zones are what the bialgebra law allows.
+
+The enhanced zone has its own Cut. By \cref{thm:kinds} an enhanced formula can be replaced only by enhanced formulas. So the left premise must have an empty ordinary zone:
+\begin{equation}\label{eq:ecut}
+\frac{D\mid0\seq B\qquad D,B\mid w\seq C}{D\mid w\seq C}
+\end{equation}
+The promotion rule of linear logic, from $D\mid0\seq B$ to $D\mid0\seq{!B}$, has the same condition for the same reason.
+
+\begin{example}[Modal logic]
+In the dual-context calculus for constructive S4 of \cite{MGL} both zones admit weakening and contraction, so \cref{thm:kinds} gives no restriction. But the calculus has a rule from $D\mid0\seq B$ to $D\mid u\seq\Box B$, which applies the map $p(D\mid u)=(D\mid0)$ to the context of its conclusion. This map
+respects merging and splitting, and $p(x)=x$ for enhanced $x$. To move a Cut on $x$ above this rule, the context that replaces $x$ must satisfy the same equation. This gives \eqref{eq:ecut} again.
+\end{example}
+
+\subsection{The filtration counts ordinary formulas}
+
+A dual context can be split again and again. The enhanced zone never becomes smaller, and the ordinary zone is used up. The coradical filtration of a coalgebra measures this.
+
+\begin{definition}\label{def:filtration}
+Let $H$ be a coalgebra over a field, with coproduct $\Delta$. Let $F_0$ be the span of the group-like elements of $H$, and
+\[F_n=\{h\in H:\Delta(h)\in F_0\otimes H+H\otimes F_{n-1}\}\qquad(n\ge1).\]
+For the coalgebras of this paper the sequence $F_0\subseteq F_1\subseteq\cdots$ is the \emph{coradical filtration} \cite{Sweedler}, and $F_n$ is its \emph{step} $n$.
+\end{definition}
+
+\begin{proposition}\label{prop:ordinary}
+Let $\Bbbk$ be a field of characteristic $0$, and let $H$ be the vector space with the dual contexts as basis and
+$\Delta(D\mid w)=\sum(D\mid u)\otimes(D\mid v)$, summed over all ways of distributing the formula occurrences of $w$ to $u$ and $v$. Then $F_n$ is spanned by all $(D\mid w)$ whose ordinary zone $w$ has at most $n$ formula occurrences.
+\end{proposition}
+
+\begin{proof}
+Let $H^m$ be spanned by the $(D\mid w)$ with $m$ occurrences in $w$. Then $\Delta(H^m)\subseteq\sum_{i+j=m}H^i\otimes H^j$. If $g=g_0+\dots+g_m$ is group-like with $g_i\in H^i$ and $g_m\ne0$, then $g_m\otimes g_m\in H^m\otimes H^m$ is a part of $\Delta(g)$, so $m=0$. As $(D\mid0)$ is group-like, $F_0=H^0$.
+
+By induction $H^0+\dots+H^n\subseteq F_n$. Conversely, let $h\in F_n$ with $h=h_0+\dots+h_m$, $h_i\in H^i$, $h_m\ne0$, and suppose $m>n$. The part of $\Delta(h)$ in $H^1\otimes H^{m-1}$ is $0$, since $F_0=H^0$ and $F_{n-1}=H^0+\dots+H^{n-1}$. This part belongs to $h_m$. Merging the ordinary zones
+of its terms gives $mh_m$, so $h_m=0$, a contradiction.
+\end{proof}
+
+Step $0$ consists of the contexts $(D\mid0)$, which can replace an enhanced formula. Step $1$ adds the contexts $(D\mid A)$ with one distinguished formula. They are known from calculi for functional programs \cite{CurienHerbelin}, where $D\mid A\seq C$ is the type of an \emph{evaluation context}: a program with a hole of
+type $A$. The rules that build an evaluation context and put a program into it are
+\[
+\frac{D\mid0\seq A\qquad D\mid B\seq C}{D\mid A\to B\seq C}\qquad\qquad\frac{D\mid0\seq A\qquad D\mid A\seq C}{D\mid0\seq C}\;\cut
+\]
+In both rules the enhanced zone goes to both premises. The left premise is in step $0$, and the right premise is in step $1$. In \cref{sec:width} we shall ask in which step the left premises of Cuts must lie in general.
+
+\subsection{Contexts as points of a frame}\label{sec:frame}
+
+So far contexts were syntax. We can also take them as points at which formulas are true or false. The dual of a bialgebra consists of functions on it. Without coefficients these are sets $X$, $Y$ of contexts, and splitting and merging become two operations on them:
+\begin{equation}\label{eq:phase}
+X\cdot Y=\{u+v:u\in X,\ v\in Y\},\qquad X\multimap Y=\{w:w+u\in Y\text{ for all }u\in X\}.
+\end{equation}
+Let $A$ be true at the points of $X$, and $B$ at those of $Y$. Then $A\otimes B$ is true at $w$ if $w$ can be split into a point of $X$ and a point of $Y$, and $A\multimap B$ is true at $w$ if merging $w$ with a point of $X$ always gives a point of $Y$. These are the clauses of phase semantics
+\cite{Girard}, without its closure operator, and the second one is that of Urquhart's semantics for relevant implication \cite{Urquhart}. For dual contexts \eqref{eq:dual} gives
+\[X\cdot Y=\{(D\mid u+v):(D\mid u)\in X,\ (D\mid v)\in Y\}.\]
+If all ordinary zones are empty, this is $X\cap Y$. So for enhanced formulas $\otimes$ is conjunction, and the points $D$, ordered by inclusion, form a Kripke frame for intuitionistic logic.
+
+Structural rules order the points. We call $X$ \emph{persistent} if $v\in X$ and $v\step z$ imply $z\in X$.
+
+\begin{proposition}\label{prop:persistent}
+Let $\cS$ be a structural system.
+\begin{enumerate}
+\item[(a)] If $Y$ is persistent, then so is $X\multimap Y$, for every $X$.
+\item[(b)] $X\cdot Y$ is persistent for all persistent $X$ and $Y$ iff $\cS$ respects merging.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $w\step z$, then $w+u\step z+u$. (b) Let $\cS$ respect merging, and let $u\in X$, $v\in Y$ and $u+v\step z$. Then $z=z_1+z_2$ with $u\step z_1$ and $v\step z_2$, so $z\in X\cdot Y$. Conversely, let $u+v\step z$, and apply the condition to the persistent sets
+$X=\{z_1:u\step z_1\}$ and $Y=\{z_2:v\step z_2\}$. As $u+v\in X\cdot Y$, also $z\in X\cdot Y$.
+\end{proof}
+
+In the same way, $\cS$ respects splitting iff $X\cdot Y$ is closed under predecessors whenever $X$ and $Y$ are. So the two conditions of \cref{thm:past} are also conditions on frames.
+
+\section{Dividing a theory at a set of lemmas}\label{sec:divide}
+
+A context can be split. Can we also split a theory? We first show that theories are maps of contexts, and that Cut is their composition. Then we divide a theory by putting a set of lemmas into the enhanced zone. This is
+a coproduct, and it gives a second bialgebra, whose elements are theories.
+
+\subsection{Theories as maps of contexts}
+
+For a set $M$ of sequents over $E$ we define a relation $\widehat M$ on contexts, which we regard as a many-valued map. Let $u\mathrel{\widehat M}v$ if $v=b_1+\dots+b_n$ and $u=u_1+\dots+u_n$, where all $u_i\seq b_i$ are in $M$. So $u$ can be split into parts that prove the formulas of $v$. For $n=0$ this means $u=v=0$.
+
+A \emph{closure operator} on a set $P$ is a map $j$ on the subsets of $P$ with $X\subseteq j(X)=j(j(X))$, such that $X\subseteq Y$ implies $j(X)\subseteq j(Y)$. For a relation $R$ on contexts let $j_R(X)$ be the set of all $u$ with $u\mathrel Rv$ for some $v\in X$.
+
+\begin{proposition}\label{prop:maps}
+\begin{enumerate}
+\item[(a)] $M\mapsto\widehat M$ is a bijection from the sets of sequents onto the relations $R$ on contexts such that $\delta\circ R=(R\times R)\circ\delta$, and $u\mathrel R0$ iff $u=0$.
+\item[(b)] If $M$ is a theory, then $\widehat{M^{*}}$ is the transitive closure of $\widehat M$. So $M$ is Cut-closed iff $\widehat M$ is transitive.
+\item[(c)] $M\mapsto j_{\widehat M}$ is a bijection from the Cut-closed theories onto the closure operators $j$ on the set of contexts that preserve unions, with $j(X\cdot Y)=j(X)\cdot j(Y)$ and $j(\{0\})=\{0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The condition on $\delta$ says that $u\mathrel Rz_1+z_2$ iff $u=u_1+u_2$ with $u_1\mathrel Rz_1$ and $u_2\mathrel Rz_2$. This holds for $\widehat M$. Conversely, let $R$ satisfy both conditions, and let $M$ consist of all $u\seq b$ with $u\mathrel Rb$. Then $u\mathrel Rb_1+\dots+b_n$ iff $u$ is a sum of contexts $u_i$ with
+$u_i\mathrel Rb_i$, so $R=\widehat M$. The sequents of $M$ are the case $n=1$.
+
+(b) As $\widehat M$ is reflexive, the Cut of $u\seq B$ with $B+v\seq C$ is a composition, $u+v\mathrel{\widehat M}B+v\mathrel{\widehat M}C$. The transitive closure of $\widehat M$ satisfies the conditions in (a). So it is $\widehat N$ for a set $N\supseteq M$ that is closed under Cut, and $M^{*}\subseteq N$. Conversely, if
+$u\mathrel{\widehat{M^{*}}}v\mathrel{\widehat{M^{*}}}C$, then Cuts on the formulas of $v$ give $u\seq C$ in $M^{*}$. So $\widehat{M^{*}}$ is transitive, and $N\subseteq M^{*}$.
+
+(c) $R\mapsto j_R$ is a bijection from the relations on contexts onto the maps that preserve unions. The conditions in (a) say that $j_R$ respects $\cdot$ and $\{0\}$. $R$ is reflexive iff always $X\subseteq j_R(X)$, and transitive iff always $j_R(j_R(X))\subseteq j_R(X)$. Now use (a) and (b).
+\end{proof}
+
+Part (a) is the well-known fact that finite multisets form the cofree commutative comonoid in the category of sets and relations. It is the reason why we need two bialgebras, and it is what relates them. The elements of the first are contexts. The elements of the second are the maps from contexts to contexts that respect splitting, and Cut is their composition. With several formulas on the right a set of sequents is no longer such a map, and
+\cref{thm:multi} shows what is lost.
+
+Part (c) is the semantic side. If we keep the theory $M$ fixed, contexts are the points of a frame, and a formula $C$ is true at $u$ iff $u\seq C$ is in $M^{*}$. If the theory may grow as well, we obtain larger closure operators. This is the setting of base-extension semantics. In that of Gheorghiu, Gu and Pym \cite{GGP}
+for linear logic, truth depends on a multiset of atoms and on a set of rules for atoms, that is, on a context and on a theory.
+
+\subsection{Lemmas as a zone}
+
+Lemmas are formulas that we may use as often as we like. So we put them into the enhanced zone.
+In this section the set $E$ may be finite. For a theory $M$ on $E$, a set $A\subseteq E$ and a sequent $w\seq C$ over $E$ we say that $A\mid w\seq C$ \emph{holds in} $M$ if $w'+w\seq C$ is in $M^{*}$ for some $w'$ over $A$. Let
+\[\operatorname{cl}_M(A)=\{C\in E:A\mid0\seq C\text{ holds in }M\}.\]
+
+\begin{definition}
+Let $M$ be a theory on $E$. A set $A\subseteq E$ is a \emph{flat} of $M$ if, for all $w\seq C$ in $M$ with $w$ over $A$, we have
+$C\in A$.
+\end{definition}
+
+So a flat contains everything that follows from it, and $\widehat M$ relates contexts over $A$ only to contexts over $A$. The words ``flat'' and ``loopless'' come from matroids.
+
+\begin{proposition}\label{prop:lemmazone}
+Let $M$ be a theory on $E$ and $A\subseteq E$.
+\begin{enumerate}
+\item[(a)] If $A\mid0\seq B$ and $A\cup\{B\}\mid w\seq C$ hold in $M$, then so does $A\mid w\seq C$.
+\item[(b)] $\operatorname{cl}_M$ is a closure operator on $E$. With $A$ and with $\operatorname{cl}_M(A)$ as enhanced zone the same sequents hold in $M$.
+\item[(c)] $A$ is a flat of $M$ iff $\operatorname{cl}_M(A)=A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $v\seq B$ and $w'+kB+w\seq C$ be in $M^{*}$, with $v$ and $w'$ over $A$. By $k$ Cuts $w'+kv+w\seq C$ is in $M^{*}$.
+
+(b) Clearly $\operatorname{cl}_M$ is monotone, and $A\subseteq\operatorname{cl}_M(A)$ since $M$ contains the identities. Let $w'+w\seq C$ be in $M^{*}$ with $w'$ over $\operatorname{cl}_M(A)$. As in (a), Cuts on the formulas of $w'$ show that
+$A\mid w\seq C$ holds. This is the last claim, and for $w=0$ it gives $\operatorname{cl}_M(\operatorname{cl}_M(A))=\operatorname{cl}_M(A)$.
+
+(c) If $\operatorname{cl}_M(A)=A$, then $A$ is a flat. Conversely, let $A$ be a flat. We show by induction on the number of Cuts that $w\seq C$ in $M^{*}$ with $w$ over $A$ implies $C\in A$. If it results from
+$u\seq B$ and $B+v\seq C$, then $B\in A$ by the induction hypothesis for the first sequent, and $C\in A$ by that for the second.
+\end{proof}
+
+Part (a) is the Cut \eqref{eq:ecut}. Part (b) says that we lose nothing if we divide only at flats. The enhanced zone always behaves like a closure operator, whatever rules the ordinary zone has. These closure operators return in \cref{prop:closure}.
+
+\subsection{Restriction, quotient and coproduct}
+
+Suppose that $M$ contains $a\seq b$ and $b\seq c$, but not $a\seq c$. A Cut is missing. Where? If we take $c$ as a lemma, what remains is $a\seq b$. If we
+take $b$ and $c$ as lemmas, what we know about them is $b\seq c$. In neither part is a Cut missing. It is only missing in $M$ as a whole.
+
+Let $M$ be a theory on $E$, and let $A\subseteq E$. For a
+context $w$ let $w\setminus A$ be the result of deleting all occurrences of formulas of $A$ from $w$.
+
+\begin{definition}\label{def:quotient}
+\begin{enumerate}
+\item The \emph{restriction} $\res MA$ is the set of all sequents of $M$ that are over $A$, that is, all of whose formulas are in $A$.
+\item $M/A$ is the theory on $E\setminus A$ that consists of all $(w\setminus A)\seq C$ with $w\seq C$ in $M$ and $C\notin A$.
+\item The \emph{quotient} of $M$ by $A$ is $\quo MA=c_A(M)/A$.
+\end{enumerate}
+\end{definition}
+
+The restriction is what $M$ says inside the zone $A$. If $A$ is a flat, it is the restriction of the map $\widehat M$ to the contexts over $A$. For the quotient we first use the lemmas and then delete them, so it is what $M$ says about the ordinary zone (\cref{cor:zonequot}). The Hopf algebras of matroids \cite{Schmitt,CrapoSchmitt} and of closure operators (\cref{prop:closure}) are built from the same two operations.
+
+\begin{example}\label{ex:quotient}
+Let $M$ be given by $a\seq b$ and $b+g\seq c$, and let $A=\{b\}$. Then $a+g\seq c$ is in $c_A(M)$ and in $\quo MA$. But apart from
+identities $M/A$ contains only $g\seq c$. It has lost the information that $b$ follows from $a$.
+\end{example}
+
+A quotient can contain sequents with empty left side, for example if $a\seq c$ is in $M$ and $A=\{a\}$. So it need not be loopless.
+
+If $A$ is a flat of $M$, then $\quo MA$ is a loopless theory (\cref{lem:closed}). We now let vector spaces and linear maps take the place of sets and relations.
+
+\begin{definition}\label{def:hopf}
+Let $\Bbbk$ be a field of characteristic $0$. A \emph{bialgebra} over $\Bbbk$ is a vector space $H$ with an associative product
+$H\otimes H\to H$ with unit $1$, and a coassociative coproduct $\Delta:H\to H\otimes H$ with counit $\epsilon:H\to\Bbbk$,
+such that $\Delta$ and $\epsilon$ are homomorphisms of algebras. It is a \emph{Hopf algebra} if there is a linear map
+$\chi:H\to H$, the \emph{antipode}, with
+\[\textstyle\sum\chi(h')h''=\epsilon(h)1=\sum h'\chi(h'')\qquad\text{for }\Delta(h)=\sum h'\otimes h''.\]
+A linear map between Hopf algebras is a \emph{Hopf map} if it respects product, unit, coproduct and counit.
+
+$H$ is \emph{graded} if $H=\bigoplus_{n\ge0}H^n$, where product and coproduct respect degrees, and \emph{connected} if moreover
+$H^0=\Bbbk1$. A connected graded bialgebra is a Hopf algebra, since the antipode can be defined by recursion on the degree.
+\end{definition}
+
+\begin{definition}\label{def:H}
+Two theories are \emph{isomorphic} if a bijection between their sets of formulas maps one onto the other. Let $\mathcal H$ be the vector space whose basis
+consists of the isomorphism classes of loopless theories on finite sets. We write $M$ also for the class of $M$. The product of $M$ and $M'$ is the disjoint
+union $M\sqcup M'$, and the unit is the empty theory on $\varnothing$. The degree of $M$ is the number of its formulas. The coproduct is
+\begin{equation}\label{eq:Delta}
+\Delta(M)=\sum_{A\text{ a flat of }M}\res MA\otimes\quo MA ,
+\end{equation}
+and $\epsilon(M)$ is $1$ if $M$ has degree $0$, and $0$ otherwise.
+\end{definition}
+
+Here $\otimes$ only forms pairs. The sum lists all ways of dividing $M$ at a flat.
+
+\begin{example}\label{ex:coproduct}
+Let $M$ be the theory on $\{a,b,c\}$ given by $a\seq b$ and $b\seq c$. Its flats are $\varnothing$, $\{c\}$, $\{b,c\}$ and $\{a,b,c\}$. Let $\bullet$ be the
+theory on one formula, and let $N$ be the theory on two formulas given by one sequent $x\seq y$. Then
+\[\Delta(M)=1\otimes M+\bullet\otimes N+N\otimes\bullet+M\otimes1 .\]
+The theory $M^{*}$ also contains $a\seq c$. It has the same flats, and for $A=\{c\}$ and $A=\{b,c\}$ it is divided into the same parts. So
+\[\Delta(M^{*})=1\otimes M^{*}+\bullet\otimes N+N\otimes\bullet+M^{*}\otimes1 ,\]
+and the two middle terms cancel in the difference:
+\[\Delta(M-M^{*})=1\otimes(M-M^{*})+(M-M^{*})\otimes1 .\]
+An element with this property is called \emph{primitive}. Here it says that in every proper division of $M$ no part needs a Cut.
+\end{example}
+
+\begin{theorem}\label{thm:hopf}
+$\mathcal H$ is a commutative connected graded Hopf algebra, and $M\mapsto M^{*}$ is a Hopf map from $\mathcal H$ to itself.
+\end{theorem}
+
+\subsection{Proof of the theorem}
+
+We need to know what a sequent of $M^{*}$ looks like.
+
+\begin{definition}\label{def:tree}
+Let $M$ be a theory on $E$. \emph{Cut trees} over $M$, their \emph{conclusions}, \emph{nodes} and \emph{Cut formulas} are defined
+inductively.
+\begin{enumerate}
+\item Each $x\in E$ is a Cut tree, called a \emph{leaf}. Its conclusion is $x\seq x$. It has no nodes and no Cut formulas.
+\item Let $s=(x_1+\dots+x_n\seq C)$ be in $M$, and let $T_i$ be a Cut tree with conclusion $u_i\seq x_i$, for $i=1,\dots,n$. Then
+$T=[s;T_1,\dots,T_n]$ is a Cut tree with conclusion $u_1+\dots+u_n\seq C$. Its nodes are $s$ and the nodes of
+$T_1,\dots,T_n$, and $s$ is its \emph{first node}. Its Cut formulas are the $x_i$ for which $T_i$ is not a leaf, and the Cut formulas of $T_1,\dots,T_n$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:trees}
+Let $M$ be a theory on $E$ and $A\subseteq E$.
+\begin{enumerate}
+\item[(a)] $c_A(M)$ is the set of conclusions of Cut trees over $M$ whose Cut formulas are in $A$. The trees can be chosen without identities as nodes.
+\item[(b)] Every formula that occurs in a node of a Cut tree $T$ is a Cut formula of $T$ or occurs in the conclusion of $T$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $T=[s;T_1,\dots,T_n]$ be a Cut tree with Cut formulas in $A$. By induction the conclusions of the $T_i$ are in $c_A(M)$. The
+conclusion of $T$ results from $s$ by Cuts on those $x_i$ for which $T_i$ is not a leaf. So it is in $c_A(M)$. Conversely, each
+$s\in M$ is the conclusion of $[s;x_1,\dots,x_n]$. Let $T$ and $T'$ have the conclusions $u\seq B$ and $B+v\seq C$, with $B\in A$. Replacing a
+leaf $B$ of $T'$ by $T$ gives a Cut tree with conclusion $u+v\seq C$ and Cut formulas in $A$. So the set of conclusions is closed under Cuts
+on formulas of $A$. Finally, a subtree $[x\seq x;T_1]$ can be replaced by $T_1$.
+
+(b) By induction on $T=[s;T_1,\dots,T_n]$. The right side of $s$ is the right side of the conclusion. If $T_i$ is not a leaf, $x_i$ is a Cut formula.
+If $T_i$ is a leaf, $x_i$ occurs in the conclusion. A formula in a node of $T_i$ is a Cut formula of $T_i$, or occurs in
+$u_i\seq x_i$, and then the claim holds for it as well.
+\end{proof}
+
+\begin{lemma}\label{lem:quot}
+Let $M_A$ be the union of $M$ and the set of all $0\seq a$ with $a\in A$. Then $\quo MA=\res{c_A(M_A)}{(E\setminus A)}$.
+\end{lemma}
+
+\begin{proof}
+Let $w\seq C$ be over $E\setminus A$. If it is in $\quo MA$, then $w+w'\seq C$ is in $c_A(M)$ for some $w'$ over $A$. By Cuts with the sequents
+$0\seq a$ we get $w\seq C$ in $c_A(M_A)$. Conversely, let $T$ be a Cut tree over $M_A$ with Cut formulas in $A$ and conclusion $w\seq C$.
+Replace each subtree $[0\seq a]$ by the leaf $a$. As $C\notin A$, $T$ itself is not of this form. The result is a Cut tree over $M$
+with conclusion $w+w'\seq C$ for some $w'$ over $A$. So $w\seq C$ is in $\quo MA$.
+\end{proof}
+
+\begin{lemma}\label{lem:colours}
+Let $M$ be a theory on $E$ and $A,B\subseteq E$.
+\begin{enumerate}
+\item[(a)] $c_{A\cup B}(M)=c_B(c_A(M))=c_A(c_B(M))$.
+\item[(b)] $(\quo MA)^{*}=\quo{M^{*}}A=M^{*}/A$.
+\item[(c)] If $A\subseteq B$, then $\quo{(\quo MA)}{(B\setminus A)}=\quo MB$ and
+$\res{(\quo MA)}{(B\setminus A)}=\quo{(\res MB)}A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By symmetry we only show the first equation. The inclusion from right to left is clear. Let $T$ be a Cut tree over $M$ with Cut formulas in
+$A\cup B$ and conclusion $t\seq C$. We show by induction on the number of nodes that $t\seq C$ is in $c_B(c_A(M))$. Let $T_1,\dots,T_n$ be the
+maximal proper subtrees of $T$ that are not leaves and whose Cut formula $x_i$ in $T$ is not in $A$, and let $u_i\seq x_i$ be the conclusion of $T_i$.
+Replace each $T_i$ by the leaf $x_i$ (\cref{fig:tree}). The result has all its Cut formulas in $A$, and its conclusion
+$x_1+\dots+x_n+r\seq C$ with $t=u_1+\dots+u_n+r$ is in $c_A(M)$. By the induction hypothesis the $u_i\seq x_i$ are in $c_B(c_A(M))$, and
+$x_i\in B$. By $n$ Cuts we get $t\seq C$.
+
+(b) Since $c_A(M^{*})=M^{*}$, we have $\quo{M^{*}}A=M^{*}/A$. Let $N=\res{(M_A)^{*}}{(E\setminus A)}$. As in \cref{lem:quot}, with arbitrary Cut formulas, one shows
+$N=M^{*}/A$. We show $N=(\quo MA)^{*}$. The set $N$ is closed under Cut and contains $\quo MA$, so $(\quo MA)^{*}\subseteq N$. Conversely, let $w\seq C$ be
+in $N$. By (a) $(M_A)^{*}=c_{E\setminus A}(c_A(M_A))$. So there is a Cut tree over $c_A(M_A)$ with conclusion $w\seq C$ whose Cut formulas are
+in $E\setminus A$. By \cref{lem:trees}(b) its nodes are over $E\setminus A$. So they are in $\quo MA$ by \cref{lem:quot}, and $w\seq C$ is in
+$(\quo MA)^{*}$.
+
+(c) Let $B'=B\setminus A$. By \cref{lem:quot} both sides of the first equation consist of sequents over $E\setminus B$, the left side of those in
+$c_{B'}((\quo MA)_{B'})$ and the right side of those in $c_B(M_B)$. The first set is contained in the second. Conversely, let $w\seq C$ over $E\setminus B$ be in
+$c_B(M_B)=c_{B'}(c_A(M_B))$. A Cut tree over $M_B$ with Cut formulas in $A$ can contain $0\seq b$ with $b\in B'$ only as its first node, so
+$c_A(M_B)$ is the union of $c_A(M_A)$ and all $0\seq b$ with $b\in B'$. Hence $w\seq C$ is the conclusion of a Cut tree over this union with Cut formulas in
+$B'$. By \cref{lem:trees}(b) its nodes are over $E\setminus A$. So they are in $(\quo MA)_{B'}$.
+
+For the second equation let $w\seq C$ be over $B'$. If it is in $\quo MA$, there is a Cut tree over $M_A$ with this conclusion and with Cut formulas in $A$. By
+\cref{lem:trees}(b) its nodes are over $B$. So $w\seq C$ is in $\quo{(\res MB)}A$. The other inclusion is clear.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},sq/.style={draw,rounded corners,inner sep=3pt},
+ lem/.style={line width=1.4pt},oth/.style={dashed}]
+\node[sq] (r) at (0,0) {$b,e\seq c$};
+\node[sq] (l) at (-1.5,1.2) {$a\seq b$};
+\node[sq] (m) at (1.5,1.2) {$b,h\seq e$};
+\node[sq] (n) at (1.5,2.4) {$a\seq b$};
+\draw[lem] (r)--node[left,xshift=-3pt]{$b$}(l);
+\draw[oth] (r)--node[right,xshift=4pt]{$e$}(m);
+\draw[lem] (m)--node[right]{$b$}(n);
+\draw[-{Stealth}] (3.1,1.2)--(4.3,1.2);
+\node[sq] (r1) at (6,0.4) {$a,e\seq c$};
+\node[sq] (m1) at (6,1.9) {$a,h\seq e$};
+\draw[oth] (r1)--node[right]{$e$}(m1);
+\draw[-{Stealth}] (7.6,1.2)--(8.8,1.2);
+\node[sq] at (10.4,1.2) {$a,a,h\seq c$};
+\end{tikzpicture}
+\caption{\Cref{lem:colours}(a) for $A=\{b\}$ and $B=\{e\}$. Left: a Cut tree without its leaves. Lines join a node to the subtree for a Cut formula, which is
+the label of the line. Middle: the Cuts on $b$ (thick) have been done. Right: the Cut on $e$ (dashed) has been done as well.}
+\label{fig:tree}
+\end{figure}
+
+Part (a) says that Cut can be added one formula at a time, in any order, each formula once. Part (b) says that it does not matter whether
+all Cuts are done before the division or after it. In terms of zones it says that the second factor of the coproduct describes the ordinary zone.
+
+\begin{corollary}\label{cor:zonequot}
+Let $M$ be a theory on $E$, $A\subseteq E$, and let $w\seq C$ be over $E\setminus A$. Then $A\mid w\seq C$ holds in $M$ iff $w\seq C$ is in $(\quo MA)^{*}$.
+\end{corollary}
+
+\begin{proof}
+By definition these are the sequents of $M^{*}/A$. Apply \cref{lem:colours}(b).
+\end{proof}
+
+\begin{lemma}\label{lem:closed}
+Let $M$ be a loopless theory on $E$, and let $A$ be a flat of $M$.
+\begin{enumerate}
+\item[(a)] $M$ and $M^{*}$ have the same flats.
+\item[(b)] $\quo MA$ is a loopless theory.
+\item[(c)] $F\subseteq E\setminus A$ is a flat of $\quo MA$ iff $A\cup F$ is a flat of $M$.
+\item[(d)] $(\res MA)^{*}=\res{M^{*}}A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By \cref{prop:lemmazone}(c) the flats of $M$ and of $M^{*}$ are determined by $M^{*}$ in the same way.
+
+(b) If $0\seq C$ is in $\quo MA$, then $w'\seq C$ is in $c_A(M)$ for some $w'$ over $A$, with $C\notin A$. This contradicts (a).
+
+(c) Let $A\cup F$ be a flat of $M$, and let $w\seq C$ be in $\quo MA$ with $w$ over $F$. Then $w+w'\seq C$ is in $c_A(M)$ for some $w'$ over $A$. By (a)
+$C\in A\cup F$, and so $C\in F$. Conversely, let $F$ be a flat of $\quo MA$, and let $w\seq C$ be in $M$ with $w$ over $A\cup F$ and $C\notin A$. Then
+$(w\setminus A)\seq C$ is in $\quo MA$, and so $C\in F$.
+
+(d) Let $T$ be a Cut tree over $M$ whose conclusion is over $A$. The conclusions of its subtrees have left sides over $A$, so by (a) all Cut formulas are in
+$A$. By \cref{lem:trees}(b) all nodes are in $\res MA$. The other inclusion is clear.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:hopf}]
+\emph{Coassociativity.} If $B$ is a flat of $M$ and $A\subseteq B$, then $A$ is a flat of $\res MB$ iff $A$ is a flat of $M$. By this and
+\cref{lem:closed}(c), both $(\Delta\otimes\mathrm{id})\Delta(M)$ and $(\mathrm{id}\otimes\Delta)\Delta(M)$ are sums over all pairs
+$A\subseteq B$ of flats. Their terms are
+\[\res MA\otimes\quo{(\res MB)}A\otimes\quo MB\quad\text{and}\quad
+\res MA\otimes\res{(\quo MA)}{(B\setminus A)}\otimes\quo{(\quo MA)}{(B\setminus A)} .\]
+They are equal by \cref{lem:colours}(c).
+
+\emph{Counit and grading.} The sets $\varnothing$ and $E$ are flats. They give the terms $1\otimes M$ and $M\otimes1$, and all other terms have two factors of
+positive degree. The degrees of $\res MA$ and $\quo MA$ add up to that of $M$, and only the empty theory has degree $0$.
+
+\emph{Product.} Each sequent of $M\sqcup M'$ belongs to one of the two parts, and so does each Cut. So the flats of $M\sqcup M'$ are the sets
+$A\sqcup A'$ with $A$ a flat of $M$ and $A'$ a flat of $M'$, and restriction and quotient can be computed in each part. Hence
+$\Delta(M\sqcup M')=\Delta(M)\Delta(M')$. By \cref{def:hopf} there is an antipode.
+
+\emph{Cut.} We have $(M\sqcup M')^{*}=M^{*}\sqcup M'^{*}$. By \cref{lem:closed}(a), (d) and \cref{lem:colours}(b)
+\[\Delta(M^{*})=\sum_{A\text{ a flat}}\res{M^{*}}A\otimes\quo{M^{*}}A=\sum_{A\text{ a flat}}(\res MA)^{*}\otimes(\quo MA)^{*}.\qedhere\]
+\end{proof}
+
+\subsection{Structural systems and division}
+
+We now link the two bialgebras: a structural system that is a homomorphism for the first coproduct also respects the second. By closure under substitution, a structural system $\cS$ is determined by the steps between contexts over any
+infinite set, and we may use it for contexts over any set of formulas.
+
+\begin{definition}\label{def:HS}
+Let $\cS$ respect splitting. Let $\mathcal H_{\cS}$ be the vector space whose basis consists of the isomorphism classes of $\cS$-closed loopless theories on finite sets, with
+product $\cS(M\sqcup M')$ and coproduct
+\begin{equation}\label{eq:DeltaS}
+\Delta_{\cS}(M)=\sum_{A\text{ a flat of }M}\res MA\otimes\cS(\quo MA).
+\end{equation}
+\end{definition}
+
+\begin{theorem}\label{thm:link}
+Let $\cS$ respect splitting.
+\begin{enumerate}
+\item[(a)] $\mathcal H_{\cS}$ is a Hopf algebra, and $M\mapsto\cS(M)$ is a Hopf map from $\mathcal H$ onto $\mathcal H_{\cS}$.
+\item[(b)] $M\mapsto\cS(M^{*})$ is a Hopf map from $\mathcal H_{\cS}$ onto the subspace of $\mathcal H_{\cS}$ that is spanned by the Cut-closed theories.
+\item[(c)] If $M$ is $\cS$-closed and Cut-closed, then $\quo MA=M/A$ is $\cS$-closed.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The map is linear and onto. We show that it respects the operations. Then the laws of a Hopf algebra for $\mathcal H_{\cS}$ follow from those for $\mathcal H$. For the
+product we have $\cS(\cS(M)\sqcup\cS(M'))=\cS(M\sqcup M')$. For the coproduct we use (4) in \cref{def:system}: if $v\step z$ and $z$ is over $A$, then so is $v$. So $M$ and
+$\cS(M)$ have the same flats, and $\res{\cS(M)}A=\cS(\res MA)$. It remains to show
+\[\cS(\quo{\cS(M)}A)=\cS(\quo MA).\]
+The inclusion from right to left is clear. Let $z\seq C$ be in $\quo{\cS(M)}A$. Then $z+w'\seq C$ is in $c_A(\cS(M))$ for some $w'$ over $A$. By \cref{lem:suff}(b) there is $v\seq C$ in
+$c_A(M)$ with $v\step z+w'$. Substituting $0$ for the formulas of $A$ gives $v\setminus A\step z$, and $(v\setminus A)\seq C$ is in $\quo MA$.
+
+(b) Let $f$ be the map in (a) and $g$ the map in (b). By \cref{lem:suff}(b)
+\[g(f(M))=\cS(\cS(M)^{*})=\cS(M^{*})=f(M^{*})\]
+for every $M$ in $\mathcal H$. So $g\circ f$ is a Hopf map, by \cref{thm:hopf} and (a). As $f$ is a Hopf map onto $\mathcal H_{\cS}$, $g$ is a Hopf map as well. By \cref{thm:past}(b) $\cS(M^{*})$ is Cut-closed.
+
+(c) Here $c_A(M)=M$. If $v+w'\seq C$ is in $M$ with $w'$ over $A$, and $v\step z$, then $z+w'\seq C$ is in $M$.
+\end{proof}
+
+So the condition that allows $\cS$ to be moved below Cut also makes it compatible with dividing a theory. In a theory that is closed under
+$\cS$ and Cut the lemmas can simply be deleted.
+
+Weakening has a further role. It allows us to forget how a lemma was proved.
+
+\begin{lemma}\label{prop:weak}
+If $\cS$ contains weakening, then $\quo MA=M/A$ for all $\cS$-closed loopless theories $M$ and all $A\subseteq E$.
+\end{lemma}
+
+\begin{proof}
+Clearly $M/A\subseteq\quo MA$. Let $w\seq C$ be in
+$\quo MA$. Then there is a Cut tree over $M$ with Cut formulas in $A$ and conclusion $w+w'\seq C$, with $w'$ over $A$. We may assume that it is not a leaf, since $x$ and $[x\seq x;x]$ have the same conclusion. Let $s\seq C$ be its first node. The formulas
+of $s\setminus A$ belong to leaves, so $s\setminus A\le w$. By weakening $M$ contains $s+(w-(s\setminus A))\seq C$, and so $w\seq C$ is in $M/A$.
+\end{proof}
+
+
+\section{How many assumptions does Cut need?}\label{sec:width}
+
+The formulas on the left side of a sequent are its \emph{assumptions}. From $a\seq b$ and $b\seq c$ we get $a\seq c$ by a Cut whose left premise has one assumption. From $a_1,a_2\seq b$ and $b\seq c$ we get $a_1,a_2\seq c$, and
+here the left premise needs two. How many assumptions does a given theory need? In \cref{ex:coproduct} the difference $M-M^{*}$ was primitive: one division was enough to
+make the Cut disappear. We show that in general the number of divisions bounds the number of assumptions.
+
+\paragraph{Setting.} In this section $E$ is finite, and $\cS$ is the structural system generated by weakening and contraction. So $v\step z$ iff $\supp(v)\subseteq\supp(z)$. All theories are $\cS$-closed
+loopless theories. A sequent is then determined by its right side and the set of formulas on its left, and we write $X\seq b$ and $X,b\seq c$ for sets $X\subseteq E$. Let
+\[M(X)=\{b: X\seq b\text{ is in }M\}.\]
+So $X\subseteq M(X)$, $M(\varnothing)=\varnothing$, and $X\subseteq Y$ implies $M(X)\subseteq M(Y)$. A set $A$ is a flat iff $M(A)=A$. Let $\cl M=\cS(M^{*})$. All formulas are now enhanced, and by \cref{lem:setting}(a) $\cl M(X)$ is the set $\operatorname{cl}_M(X)$ of \cref{sec:divide}. By \cref{thm:past}(b) this is the closure of $M$ under $\cS$ and Cut. In the literature on closure operators $M$ is called a set of implications, and it is Cut-closed iff it is \emph{direct} \cite{BertetMonjardet}.
+
+\begin{lemma}\label{lem:setting}
+\begin{enumerate}
+\item[(a)] $\cl M(X)$ is the least flat that contains $X$.
+\item[(b)] $\cS$ respects splitting. So the theories of this section span the Hopf algebra $\mathcal H_{\cS}$, and $M\mapsto \cl M$ is a Hopf map on it. If $A$ is a flat of $M$, then
+$\cS(\quo MA)=M/A$, $\;(M/A)(X)=M(A\cup X)\setminus A$, and $\cl{M/A}=\cl M/A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By \cref{lem:closed}(a) and (4) in \cref{def:system}, every flat of $M$ is a flat of $\cl M$. So every flat that contains $X$ contains $\cl M(X)$. The set $\cl M(X)$ is a flat: if $\{b_1,\dots,b_n\}\seq c$ is in $M$ and all $b_i$ are in $\cl M(X)$, then
+$X\seq c$ is in $\cl M$ by Cuts with $X\seq b_i$ and contractions.
+(b) Let $\supp(v)\subseteq\supp(z_1+z_2)$. Let $v_1$ consist of all occurrences in $v$ of formulas of $z_1$, and let $v=v_1+v_2$. Then $v_i\step z_i$. Now apply \cref{thm:link}. By \cref{prop:weak}
+$\quo MA=M/A$. If $(w\setminus A)\seq C$ is in $M/A$ with $w\seq C$ in $M$, and $w\setminus A\step z$, then $w\step z+w'$ for the part $w'$ of $w$ over $A$. So $z\seq C$ is in $M/A$, and $M/A$ is $\cS$-closed. The equation for $(M/A)(X)$ follows with weakening. The last equation follows from (a) and \cref{lem:closed}(c).
+\end{proof}
+
+A closure operator $\kappa$ on $E$ is \emph{loopless} if $\kappa(\varnothing)=\varnothing$. For theories that are closed under Cut, our coproduct is known.
+
+\begin{proposition}\label{prop:closure}
+\begin{enumerate}
+\item[(a)] The Cut-closed theories on $E$ are exactly the loopless closure operators on $E$.
+\item[(b)] Their isomorphism classes span a Hopf subalgebra $\mathcal K$ of $\mathcal H_{\cS}$. The map $M\mapsto \cl M$ is a Hopf map
+from $\mathcal H_{\cS}$ onto $\mathcal K$ which is the identity on $\mathcal K$. Its kernel is spanned by the differences $M-\cl M$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $M=\cl M$, then $X\mapsto M(X)$ is a loopless closure operator by \cref{lem:setting}(a). Conversely, let $\kappa$ be one, and let
+$M$ consist of all $X\seq b$ with $b\in\kappa(X)$. This is an $\cS$-closed loopless theory, and $A$ is a flat of $M$ iff $\kappa(A)=A$. So $\kappa(X)$
+is the least flat that contains $X$, and $M=\cl M$ by \cref{lem:setting}(a).
+
+(b) By \cref{thm:link}(b) $M\mapsto \cl M$ is a Hopf map with image $\mathcal K$. So $\mathcal K$ is a Hopf subalgebra. Since $\cl{\cl M}=\cl M$, the map is a
+projection, and the kernel of a projection $\pi$ is spanned by the elements $v-\pi(v)$, for $v$ in a basis.
+\end{proof}
+
+By \cref{lem:setting}(b) the coproduct of $\kappa$ in $\mathcal K$ is the sum of all $\res\kappa A\otimes\kappa/A$ with $\kappa(A)=A$, where
+$(\res\kappa A)(X)=\kappa(X)$ and $(\kappa/A)(X)=\kappa(A\cup X)\setminus A$. These are the operations by which Aguiar and Mahajan
+make loopless closure operators a Hopf monoid \cite[\S13.8.5]{AguiarMahajan}. So $\mathcal K$ is their structure, taken up to isomorphism, and
+$\mathcal H_{\cS}$ extends it to theories for which Cut still has something to do. How much it has to do is measured by $M-\cl M$.
+
+\subsection{An exact criterion}
+
+\begin{definition}
+For $d\ge0$ let $M^{(d)}$ be the least theory that contains $M$ and is closed under $\cS$ and the rule
+\begin{equation}\label{eq:cutd}
+\frac{Q\seq b\qquad Y,b\seq c}{Q\cup Y\seq c}\qquad(|Q|\le d).
+\end{equation}
+A set $X\subseteq E$ is \emph{deficient} in $M$ if $M(X)\neq \cl M(X)$.
+\end{definition}
+
+So $M^{(0)}=M$, and $M^{(d)}=\cl M$ for $d\ge|E|$. A deficient set is not a flat.
+
+\begin{theorem}\label{thm:width}
+$M^{(d)}=\cl M$ iff every deficient $X$ has a subset $Q$ with $|Q|\le d$ and $\cl M(Q)\not\subseteq X$.
+\end{theorem}
+
+For the proof we call $Y$ \emph{$d$-stable} if $\cl M(Q)\subseteq Y$ for all $Q\subseteq Y$ with $|Q|\le d$. Intersections of $d$-stable sets are $d$-stable. Let $X_d$ be the least $d$-stable set that contains $X$.
+
+\begin{lemma}\label{lem:hull}
+For all $X\subseteq E$
+\begin{equation}\label{eq:hull}
+M^{(d)}(X)=M(X_d).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+($\supseteq$) Let $|Q|\le d$. As in \cref{lem:setting}(a), with $X=Q$, the set $M^{(d)}(Q)$ is a flat, since the Cuts used there have the left premise $Q\seq b_i$. So $M^{(d)}(Q)=\cl M(Q)$. The set $X_d$ is the last member of a sequence
+$X=Y_0\subset Y_1\subset\dots\subset Y_m$ with $Y_{i+1}=Y_i\cup\{b_i\}$, where $b_i\in \cl M(Q_i)$ for some $Q_i\subseteq Y_i$ with $|Q_i|\le d$. So $Q_i\seq b_i$ is in $M^{(d)}$, and by \eqref{eq:cutd}
+$M^{(d)}(Y_{i+1})\subseteq M^{(d)}(Y_i)$. Hence $M(X_d)\subseteq M^{(d)}(Y_m)\subseteq M^{(d)}(X)$.
+
+($\subseteq$) Let $N(X)=M(X_d)$. This defines an $\cS$-closed theory $N\supseteq M$. We show that $N$ is closed under \eqref{eq:cutd}. Let $b\in N(Q)$ with $|Q|\le d$, and let $c\in N(Y\cup\{b\})$. The set $\cl M(Q)$ is a flat and
+therefore $d$-stable, so $Q_d\subseteq \cl M(Q)$ and $b\in M(Q_d)\subseteq \cl M(Q)$. The set $(Q\cup Y)_d$ is $d$-stable and contains $Q$, so it contains $\cl M(Q)$ and $b$. Hence $(Y\cup\{b\})_d\subseteq(Q\cup Y)_d$, and
+$c\in N(Q\cup Y)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:width}]
+Let every deficient $X$ have a subset $Q$ as stated. Then no deficient set is $d$-stable. So $M^{(d)}(X)=M(X_d)=\cl M(X_d)\supseteq \cl M(X)$ for all $X$. Conversely, let $X$ be deficient without such a subset. Then $X$ is $d$-stable,
+$X_d=X$, and $M^{(d)}(X)=M(X)\neq \cl M(X)$.
+\end{proof}
+
+\begin{example}\label{ex:chain}
+For $d\ge1$ let $E=\{a_1,\dots,a_d,b,c\}$, and let $M_d$ be the $\cS$-closure of the theory given by $a_1,\dots,a_d\seq b$ and $b\seq c$. The only deficient set is $\mathbf a=\{a_1,\dots,a_d\}$, with $M_d(\mathbf a)=\mathbf a\cup\{b\}$ and
+$\cl{M_d}(\mathbf a)=E$. All proper subsets of $\mathbf a$ are flats. By \cref{thm:width} $M_d^{(d)}=\cl{M_d}$ and $M_d^{(d-1)}\ne \cl{M_d}$.
+\end{example}
+
+\subsection{The coradical filtration}
+
+The criterion speaks about all subsets of $E$. We now derive a bound from the coproduct.
+
+\begin{definition}
+Let $H$ be a connected graded Hopf algebra, and let $H^{+}$ be the sum of the $H^n$ with $n\ge1$. For $v\in H^{+}$ let $\Delta_{+}(v)=\Delta(v)-1\otimes v-v\otimes1$. Then $\Delta_{+}(v)\in H^{+}\otimes H^{+}$. Let
+\[\Delta_{+}^{(1)}(v)=v,\qquad\Delta_{+}^{(s+1)}=(\Delta_{+}\otimes\mathrm{id}\otimes\dots\otimes\mathrm{id})\,\Delta_{+}^{(s)} .\]
+Let $H_d$ be the set of all $v\in H^{+}$ with $\Delta_{+}^{(d+1)}(v)=0$. The elements of $H_1$ are the primitive ones.
+\end{definition}
+
+The only group-like element of $H$ is $1$, and step $d$ of the coradical filtration (\cref{def:filtration}) is $\Bbbk1\oplus H_d$ \cite{Sweedler}.
+
+So $\Delta_{+}^{(s)}(v)$ divides $v$ into $s$ parts, and keeps only the terms in which no part has degree $0$. We have $v\in H_d$ iff nothing remains for $s=d+1$.
+
+For flats $A\subseteq B$ of $M$ let $M[A,B]=(\res MB)/A$. This is a theory on $B\setminus A$. Iterating \eqref{eq:DeltaS} gives
+\begin{equation}\label{eq:flags}
+\Delta_{+}^{(s)}(M)=\sum_{\varnothing=A_0\subsetneq A_1\subsetneq\dots\subsetneq A_s=E}
+M[A_0,A_1]\otimes M[A_1,A_2]\otimes\dots\otimes M[A_{s-1},A_s],
+\end{equation}
+where the sum is over all chains of flats of $M$. The element $M-\cl M$ of $\mathcal H_{\cS}$ is a formal difference of two basis elements, or $0$ if $M=\cl M$.
+
+\begin{lemma}\label{lem:flags}
+$M-\cl M\in H_d$ iff in every chain $\varnothing=A_0\subsetneq\dots\subsetneq A_{d+1}=E$ of flats all factors
+$M[A_{i-1},A_i]$ are Cut-closed.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:closed}(a) the chains are the same for $M$ and $\cl M$, and by \cref{lem:setting} $\cl M[A,B]=\cl{M[A,B]}$. If all factors are Cut-closed, the sums \eqref{eq:flags} for $M$ and $\cl M$ agree term by term. Otherwise the sum
+for $M$ has a term $t$ with a factor that is not Cut-closed. The terms are elements of a basis of $\mathcal H_{\cS}^{\otimes(d+1)}$, and all coefficients are positive. So the coefficient of $t$ in $\Delta_{+}^{(d+1)}(M)$ is positive. In $\Delta_{+}^{(d+1)}(\cl M)$
+it is $0$, since there all factors are Cut-closed.
+\end{proof}
+
+So $M-\cl M\in H_d$ means that, however $M$ is divided along a chain of flats into $d+1$ parts, no part needs Cut.
+
+\begin{theorem}\label{thm:coradical}
+If $M-\cl M\in H_d$, then $M^{(d)}=\cl M$.
+\end{theorem}
+
+\begin{proof}
+Suppose $M^{(d)}\neq \cl M$. By \cref{thm:width} there is a deficient $X$ with
+\begin{equation}\label{eq:trapped}
+\cl M(Q)\subseteq X\quad\text{for all }Q\subseteq X\text{ with }|Q|\le d .
+\end{equation}
+We construct a chain as in \cref{lem:flags} whose last factor is not Cut-closed. Let $A_0=\varnothing$. Given
+$A_i=\cl M(\{x_1,\dots,x_i\})\subseteq X$ with $i<d$, choose $x_{i+1}\in X\setminus A_i$ and let
+$A_{i+1}=\cl M(\{x_1,\dots,x_{i+1}\})$. By \eqref{eq:trapped} $A_{i+1}\subseteq X$. The choice is always possible, since
+$A_i$ is a flat and the deficient set $X$ is not, so $A_i\neq X$. For the same reason $A_d\neq X$. As $X\subseteq E$, we can put $A_{d+1}=E$. The last
+factor is $M/A_d$. We have
+\[(M/A_d)(X\setminus A_d)=M(X)\setminus A_d\ne \cl M(X)\setminus A_d=\cl{M/A_d}(X\setminus A_d),\]
+since $M(X)\neq \cl M(X)$ and both sets contain $A_d$.
+\end{proof}
+
+So a condition on the element $M-\cl M$ of the Hopf algebra bounds the Cuts that are needed. For $d=0$ it says that no Cut is
+needed. For $d=1$ it says that if $M-\cl M$ is primitive, then Cuts on sequents $a\seq b$ with a single assumption
+suffice. By \cref{prop:ordinary} the contexts with at most $d$ formulas are those in step $d$ of the filtration of contexts. So the two filtrations are linked: if $M-\cl M$ is in step $d$ of the filtration of theories, then Cuts suffice in which the left side of the left premise is in step $d$ of the filtration of contexts. The bound cannot be improved.
+
+\begin{proposition}\label{prop:sharp}
+For the theory $M_d$ of \cref{ex:chain} we have $M_d-\cl{M_d}\in H_d$, but $M_d^{(d-1)}\ne \cl{M_d}$.
+\end{proposition}
+
+\begin{proof}
+The second claim was shown in \cref{ex:chain}. Consider a chain $\varnothing=A_0\subsetneq\dots\subsetneq A_s=E$ of flats in which the factor $M_d[A,B]$, with $A=A_{i-1}$ and $B=A_i$, is not Cut-closed. Let $X\subseteq B\setminus A$ be deficient in it. Then
+$A\cup X$ is deficient in $M_d$, so $A\cup X=\mathbf a$ and $A\subseteq \mathbf a\subseteq B$. As $B$ is a flat and contains $\mathbf a$, $B=E$ and $i=s$. As $\mathbf a$ is not a flat, $A\ne \mathbf a$. So $A_0,\dots,A_{s-1}$ are $s$ different proper subsets of $\mathbf a$, each contained in the next. Hence
+$s\le d$. By \cref{lem:flags} $M_d-\cl{M_d}\in H_d$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1.0cm,every node/.style={font=\small},
+  cl/.style={inner sep=2pt},ln/.style={gray!70},fl/.style={line width=1.3pt}]
+\node[cl] (o) at (0,0) {$\varnothing$};
+\node[cl] (a1) at (-1.7,1) {$a_1$};
+\node[cl] (a2) at (0,1) {$a_2$};
+\node[cl] (c) at (1.7,1) {$c$};
+\node[cl] (a1c) at (.1,2) {$a_1c$};
+\node[cl] (a2c) at (1.7,2) {$a_2c$};
+\node[cl] (bc) at (3.4,2) {$bc$};
+\node[cl] (a1bc) at (1.0,3) {$a_1bc$};
+\node[cl] (a2bc) at (2.7,3) {$a_2bc$};
+\node[cl] (E) at (0,4.1) {$E=a_1a_2bc$};
+\node[draw,dashed,rounded corners,inner sep=3pt] (R) at (-1.25,2.75) {$\mathbf a=a_1a_2$};
+\draw[ln] (o)--(a2) (o)--(c) (a1)--(a1c) (a2)--(a2c) (c)--(a1c) (c)--(a2c) (c)--(bc)
+ (a1c)--(a1bc) (a2c)--(a2bc) (bc)--(a1bc) (bc)--(a2bc) (a1bc)--(E) (a2bc)--(E);
+\draw[fl] (o)--(a1);
+\draw[fl] (a1) .. controls (-3.4,2.2) and (-2.8,3.9) .. (E);
+\draw[dashed] (a1)--(R)--(E);
+\node[anchor=west,align=left] at (4.6,3.1) {$M[\varnothing,\{a_1\}]$: identities only};
+\node[anchor=west,align=left] at (4.6,2.4) {$M[\{a_1\},E]$: $\;a_2\seq b,\ \ b\seq c$};
+\node[anchor=west,align=left] at (4.6,1.7) {\phantom{$M[\{a_1\},E]$: }$\;$but not $a_2\seq c$};
+\end{tikzpicture}
+\caption{The flats of $M_2$, given by $a_1,a_2\seq b$ and $b\seq c$. Lines mean inclusion. The thick chain $\varnothing\subsetneq\{a_1\}\subsetneq E$ has two factors, shown on the right, and the second one
+is not Cut-closed. The set $\mathbf a$ is deficient and not a flat. It lies between $\{a_1\}$ and $E$ (dashed). In every chain
+with three factors all factors are Cut-closed. So $M_2-\cl{M_2}$ is in $H_2$ and not in $H_1$.}
+\label{fig:closed}
+\end{figure}
+
+\Cref{fig:closed} shows the case $d=2$. The bound can be much smaller than the number of formulas.
+
+\begin{example}
+Let $E=\{a_1,\dots,a_n,b,c\}$ with $n\ge3$, and let $M$ be the $\cS$-closure of the theory given by $b\seq c$ and all $a_i,a_j\seq b$ and $a_i,a_j\seq a_k$ with $i\ne j$. If $X$ contains two of the $a_i$, then $\cl M(X)=E$, and $c\in M(X)$ iff $b\in X$ or $c\in X$. All other $X$ are
+flats, except those with $b\in X$ and $c\notin X$, and these are not deficient. So the deficient sets are the sets of at least two of the $a_i$. As in the proof of \cref{prop:sharp}, only the last factor of a chain of flats can fail to be Cut-closed, and then the chain is $\varnothing\subsetneq E$ or $\varnothing\subsetneq\{a_i\}\subsetneq E$. So $M-\cl M\in H_2$, and
+Cuts with two assumptions suffice, for every $n$.
+\end{example}
+
+
+
+\parthead{Part II. Calculi with connectives}
+
+\section{What Cut adds}\label{sec:adds}
+
+Together with Cut, $(\mathsf{SI})$ proves linearity \eqref{eq:LC}. Which rule must we add to $(\mathsf{SI})$ to obtain the same without Cut? More generally, what does Cut add to a set
+of structural rules? It adds a known completion of the rules. We show that this completion is the least one, and that its form is explained by splitting.
+
+\subsection{Hypersequent calculi}
+
+\emph{Formulas} are built from atoms with $\otimes,1,\bs,/,\wedge,\vee$. A \emph{context} is now either always a finite list or always a finite multiset of formulas. We write $\Gamma\Pi$ or $\Gamma,\Pi$ for
+concatenation or multiset union. For multisets $A\bs B$ and $B/A$ are identified. A \emph{sequent} $\Gamma\seq C$ has exactly one formula on the right, and $\Gamma$ may be empty. A \emph{hypersequent} is a finite
+multiset $\Gamma_1\seq C_1\mid\dots\mid\Gamma_n\seq C_n$ of sequents, its \emph{components}, with $n\ge1$ in derivations. It is read as a disjunction. We write $G$ for a possibly empty hypersequent.
+
+\begin{definition}\label{def:rule}
+A \emph{structural rule} has the form
+\begin{equation}\label{eq:rule}
+\frac{G\mid v_p\seq\rho(p)\quad(p\in P)}{G\mid z_1\seq\rho(1)\mid\dots\mid
+z_k\seq\rho(k)}
+\end{equation}
+where $P$ is a finite set and $k\ge1$. The $v_p$ and $z_j$ are lists, or multisets, of \emph{context variables}. The $\rho(p)$ and $\rho(j)$ are \emph{formula variables}. Every variable of a premise, also the variable $\rho(p)$, occurs in the
+conclusion. An \emph{instance} is obtained by putting contexts for the context variables, formulas for the formula variables, and a hypersequent for $G$. The components in $G$ are called \emph{side} components, the others \emph{active}.
+\end{definition}
+
+\begin{figure}[ht]
+\centering\small
+\renewcommand{\arraystretch}{2.6}
+\begin{tabular}{@{}c@{\quad\ }c@{\quad\ }c@{}}
+$A\seq A$ &
+$\dfrac{G}{G\mid\Gamma\seq C}\,\mathsf{EW}$ &
+$\dfrac{G\mid\Gamma\seq C\mid\Gamma\seq C}{G\mid\Gamma\seq C}\,\mathsf{EC}$\\
+$\dfrac{G\mid\Gamma\seq A\quad G\mid\Pi\seq B}{G\mid\Gamma\Pi\seq A\otimes B}$ &
+$\dfrac{G\mid\Pi AB\Sigma\seq C}{G\mid\Pi(A\otimes B)\Sigma\seq C}$ &
+$\seq1\qquad\dfrac{G\mid\Pi\Sigma\seq C}{G\mid\Pi1\Sigma\seq C}$\\
+$\dfrac{G\mid A\Gamma\seq B}{G\mid\Gamma\seq A\bs B}$ &
+$\dfrac{G\mid\Gamma\seq A\quad G\mid\Pi B\Sigma\seq C}{G\mid\Pi\Gamma(A\bs B)\Sigma\seq C}$ &
+$\dfrac{G\mid\Gamma\seq A\quad G\mid\Pi A\Sigma\seq C}{G\mid\Pi\Gamma\Sigma\seq C}\,\cut$\\
+$\dfrac{G\mid\Gamma\seq A\quad G\mid\Gamma\seq B}{G\mid\Gamma\seq A\wedge B}$ &
+$\dfrac{G\mid\Pi A_i\Sigma\seq C}{G\mid\Pi(A_1\wedge A_2)\Sigma\seq C}$ &
+$\dfrac{G\mid\Gamma\seq A_i}{G\mid\Gamma\seq A_1\vee A_2}$\\
+\multicolumn{3}{c}{$\dfrac{G\mid\Pi A\Sigma\seq C\quad G\mid\Pi B\Sigma\seq C}{G\mid\Pi(A\vee B)\Sigma\seq C}$}
+\end{tabular}
+\caption{The axioms and rules of $L(\cR)$ other than those in $\cR$, together with Cut. Here $i\in\{1,2\}$. The rules for $/$ are the mirror images of those for $\bs$.}
+\label{fig:rules}
+\end{figure}
+
+\begin{definition}\label{def:calculus}
+Let $\cR$ be a set of structural rules. The calculus $L(\cR)$ consists of the rules in \cref{fig:rules}, without Cut, and the rules in $\cR$. Let $\ax$ be a set of sequents.
+\begin{enumerate}
+\item A \emph{derivation from $\ax$} is a finite tree of hypersequents built by these rules, whose leaves are axioms or members of $\ax$. It is a derivation \emph{with Cut} if Cut may be used.
+\item \emph{Cut is admissible in $L(\cR)$ with axioms $\ax$} if every hypersequent with a derivation from $\ax$ with Cut has a derivation from $\ax$ in $L(\cR)$.
+\item A structural rule is \emph{derivable from $\cR$} if, for each of its instances, the conclusion can be derived from the premises by rules in $\cR$, $\mathsf{EW}$ and $\mathsf{EC}$ only.
+\item A set $\ax$ of \emph{atomic} sequents, that is, sequents of atoms, is \emph{Cut-closed} if $\Gamma\seq a$ and $\Pi a\Sigma\seq c$ in $\ax$ imply $\Pi\Gamma\Sigma\seq c$ in $\ax$.
+\item $L(\cR)$ \emph{admits Cut over atomic axioms} if Cut is admissible in $L(\cR)$ with axioms $\ax$ for every Cut-closed set $\ax$ of atomic sequents that contains the identities $a\seq a$.
+\end{enumerate}
+\end{definition}
+
+$L(\varnothing)$ is the hypersequent form of the full Lambek calculus \cite{GJKO}, or of its commutative version.
+
+\subsection{Completed rules}
+
+To trace a formula of the conclusion of \eqref{eq:rule} back to the premises, three things are needed. No context variable may occur twice in the conclusion. No formula variable may occur in two components. (Compare Belnap's
+condition for display logic \cite{Belnap}.) And there must be room for the side context of a Cut.
+
+\begin{definition}\label{def:renamed}
+The \emph{completed form} of \eqref{eq:rule} is obtained as follows.
+\begin{enumerate}
+\item Give the occurrences $o$ of each context variable $x$ in the conclusion
+different names $x_o$. Let $z_j'$ be the result for $z_j$.
+\item Give each component $j$ its own formula variable $c_j$ and its own context variables
+$l_j,r_j$. The conclusion is now $G\mid l_1z_1'r_1\seq c_1\mid\dots\mid l_kz_k'r_k\seq
+c_k$.
+\item Replace each premise $v_p\seq\rho(p)$ by all sequents $l_jv'r_j\seq c_j$ with
+$\rho(j)=\rho(p)$, where $v'$ results from $v_p$ by replacing every occurrence of each $x$ by
+one of the names $x_o$.
+\end{enumerate}
+We write $\Sr$ for the set of completed forms of the rules in $\cR$.
+\end{definition}
+
+In a completed rule no variable occurs twice in the conclusion. Each instance of a rule is an instance of its completed form: put equal contexts for all $x_o$, equal formulas for all $c_j$ with the same $\rho(j)$, and the empty context for $l_j,r_j$.
+
+\begin{example}
+For multisets the completed form of \emph{expansion}, from $\Gamma,x\seq C$ infer $\Gamma,x,x\seq C$, is \emph{mingle}: from $\Gamma,x_1\seq C$ and $\Gamma,x_2\seq C$ infer
+$\Gamma,x_1,x_2\seq C$ \cite{Terui}.
+\end{example}
+
+\begin{example}\label{ex:SI}
+Avron's rule $(\mathsf{SI})$ repeats the right side. For multisets the completed
+form is
+\[
+\frac{G\mid\Lambda_1,\Gamma,\Pi\seq C_1\qquad G\mid\Lambda_2,\Gamma,\Pi\seq
+C_2}{G\mid\Lambda_1,\Gamma\seq C_1\mid\Lambda_2,\Pi\seq C_2}
+\]
+With weakening the
+rule can be simplified to a form which Avron attributes to Mints. With weakening
+and contraction it is equivalent to \emph{communication}:
+\[
+\frac{G\mid\Gamma_1,\Gamma_2\seq C\qquad G\mid\Pi_1,\Pi_2\seq
+D}{G\mid\Gamma_1,\Pi_1\seq C\mid\Gamma_2,\Pi_2\seq D}\tag{$\mathsf{com}$}
+\]
+\end{example}
+
+\begin{theorem}\label{thm:cut}
+Let $\cR$ be a set of structural rules.
+\begin{enumerate}
+\item[(a)] $L(\cR)$ admits Cut over atomic axioms iff every rule in $\Sr$ is derivable from $\cR$.
+\item[(b)] $L(\Sr)$ admits Cut over atomic axioms. It derives without Cut exactly the hypersequents that $L(\cR)$ derives with Cut.
+\item[(c)] If all rules of $\cR$ are derivable from $\cR'$, and $L(\cR')$ admits Cut over atomic axioms, then all rules of $\Sr$ are derivable from $\cR'$.
+\end{enumerate}
+\end{theorem}
+
+So $\Sr$ is what Cut adds to $\cR$, and it is the least extension of $\cR$ that admits Cut over atomic axioms. For $(\mathsf{SI})$ with weakening and contraction it is communication.
+
+Much of this is known. For one component, naming the occurrences of a variable is Terui's \emph{ramification}, and his \emph{stretching} is implicit in our context variables. That the completion proves the same with Cut is \cite[Theorem~6.4]{Terui}.
+His criterion \cite[Theorem~5.6]{Terui} concerns provability without additional axioms. With arbitrary non-logical axioms, (a) for one component amounts to the criterion of Ciabattoni and Terui \cite[Corollary~5.39]{CT}, see \cref{sec:past}. For hypersequents Ciabattoni, Galatos and Terui
+show that completed rules admit Cut over atomic axioms \cite[Theorem~6.3]{CGT17}, and that a calculus that does so is equivalent to one with completed rules \cite[Theorem~7.1]{CGT17}. Here we ask whether the \emph{given} rules derive their own completed forms by structural steps alone. This makes the completion
+the least one in the order of structural derivability.
+
+\begin{lemma}\label{lem:encode}
+Let the variables $x_o,l_j,r_j,c_j$ of the completed form of \eqref{eq:rule} be distinct atoms. Let $\ax$ consist of the identities $a\seq a$ and the active components of the premises of the completed form, and let $Z$ be its conclusion with empty $G$.
+\begin{enumerate}
+\item[(a)] $\ax$ is Cut-closed.
+\item[(b)] $Z$ has a derivation from $\ax$ with Cut that uses, apart from the rules of $L(\varnothing)$, only the rule \eqref{eq:rule}.
+\item[(c)] If $Z$ has a derivation from $\ax$ in $L(\cR)$, then the completed form is derivable from $\cR$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The atoms $c_j$ occur on the left only in identities, and all other atoms occur on the right only in identities. So in every Cut one premise is an identity.
+
+(b) For a context variable $x$ and a formula variable $y$ of \eqref{eq:rule} let
+\begin{equation}\label{eq:cutformulas}
+A_x=\bigvee_o x_o,\qquad B_y=\bigwedge_{\rho(j)=y}l_j\bs c_j/r_j .
+\end{equation}
+Let $v_p(A)$ and $z_j(A)$ result from $v_p$ and $z_j$ by putting $A_x$ for each $x$. The sequent $v_p(A)\seq B_{\rho(p)}$ is derivable from the sequents $l_jv'r_j\seq c_j$ in $\ax$ with $\rho(j)=\rho(p)$ by the rules for $\vee$ on the left and for $\bs$, $/$ and $\wedge$ on the right. By \eqref{eq:rule}
+we get
+\[z_1(A)\seq B_{\rho(1)}\mid\dots\mid z_k(A)\seq B_{\rho(k)} .\]
+The sequents $x_o\seq A_x$ and $l_jB_{\rho(j)}r_j\seq c_j$ are derivable in $L(\varnothing)$. Cuts with them give $Z$.
+
+(c) All formulas in $Z$ are atoms. The premises of the rules for the connectives and of the rules in $\cR$ contain only subformulas of formulas in the conclusion. So the derivation uses only members of $\ax$, rules in $\cR$, $\mathsf{EW}$ and $\mathsf{EC}$. In these rules every
+formula on the left, or on the right, of a component of a premise occurs on the left, or on the right, of a component of the conclusion. So if the derivation contained an identity $a\seq a$, then $a$ would occur in $Z$ both on the left and on the right. There is no such $a$. So the derivation uses only the
+premises of the completed form. The derivation remains correct if a hypersequent $G$ is added everywhere and contexts and formulas are put for the atoms.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cut}]
+(b) The rules in $\Sr$ are \emph{analytic} in the sense of
+\cite[Definition~4.16]{CGT17}: no variable occurs twice in the conclusion, every variable of a premise occurs on the same side of the conclusion, and each component $j$ has its own $l_j$, $r_j$ and $c_j$. For such rules Cut is admissible over atomic axioms in the calculus
+$\mathrm{HFL}$, by \cite[Theorem~6.3]{CGT17}. For multisets we add exchange, which is analytic. $\mathrm{HFL}$ differs from $L(\varnothing)$ in that it has a constant $0$ and allows empty right sides. But if the conclusion of a Cut-free
+derivation from $\ax$ does not contain $0$, then $0$ does not occur in the derivation. Without the rules for $0$, a component with empty right side in a premise leads to one in the conclusion. So a Cut-free derivation of a
+hypersequent in our sense is a derivation in $L(\Sr)$. For the second claim note that every rule in $\cR$ is an instance of its completed form, and that by \cref{lem:encode}(b), after substitution, every rule in $\Sr$ can be derived in $L(\cR)$ with Cut.
+
+(c) By \cref{lem:encode}(b) the conclusion $Z$ of a rule in $\Sr$ is derivable from $\ax$ in $L(\cR')$ with Cut. By assumption it is derivable without Cut. Now apply \cref{lem:encode}(c) to $\cR'$.
+
+(a) If the rules in $\Sr$ are derivable from $\cR$, then $L(\cR)$ and $L(\Sr)$ derive the same hypersequents from $\ax$, with Cut and without. So (a) follows from (b). The converse is (c) with $\cR'=\cR$.
+\end{proof}
+
+In \eqref{eq:cutformulas} the disjunction separates the occurrences of a context variable, the conjunction separates repeated right sides, and the residuals supply the side contexts.
+
+\subsection{Completion and splitting}
+
+The completed form can be described without names, by an operation that generalises splitting.
+
+\begin{definition}\label{def:colour}
+Let $\El$ and $\Er$ be infinite disjoint sets of atoms. In this definition all sequents $v\seq c$ have $v$ over $\El$ and $c\in \Er$.
+\begin{enumerate}
+\item For a set $V$ of such sequents let $\der(V)$ be the set of all hypersequents that are derivable from $V$ by $\cR$, $\mathsf{EW}$ and $\mathsf{EC}$.
+\item A \emph{colouring} is a function $f$ on $\El\cup \Er$ with $f(\El)\subseteq \El$ and $f(\Er)\subseteq \Er$. It acts on sequents and hypersequents by replacing each atom $y$ by $f(y)$. We write $f^{-1}(\cdot)$ for inverse images under this action.
+\item $\cR$ \emph{respects colouring} if
+\begin{equation}\label{eq:colour}
+f^{-1}(\der(V))=\der(f^{-1}(V))\qquad\text{for all colourings $f$ and all }V.
+\end{equation}
+\item $\cR$ \emph{admits side contexts} if the following holds for any choice of contexts $l_c,r_c$ for all $c\in \Er$. If $Z\in\der(V)$, and $\hat Z$ and $\hat V$ result from $Z$ and $V$ by replacing each sequent $v\seq c$ by $l_cvr_c\seq c$, then
+$\hat Z\in\der(\hat V)$.
+\end{enumerate}
+\end{definition}
+
+The inclusion from right to left in \eqref{eq:colour} always holds. If $\El=E'\cup E''$ is a disjoint union of two copies of a set and $f$ identifies the copies, then $f^{-1}(w)$ corresponds to the set of all pairs $(u,v)$ with $u+v=w$. So $f^{-1}$ generalises splitting, and \eqref{eq:colour} is the form that ``respects splitting'' takes for several premises and components.
+
+\begin{proposition}\label{prop:colour}
+Every rule in $\Sr$ is derivable from $\cR$ iff $\cR$ respects colouring and admits side contexts.
+\end{proposition}
+
+For one component, respecting colourings of left sides corresponds to Terui's \emph{propagation} from variables to
+their disjunctions, which goes back to Girard's test for the naturality of structural rules \cite[Appendix~C.4]{GirardMeaning}. For hypersequents colourings of right sides matter as well. The rule $(\mathsf{SI})$ respects all colourings of left sides. What fails is
+\eqref{eq:colour} for a colouring that gives the two copies of $A$ different names. Without weakening $(\mathsf{SI})$ does not admit side contexts either.
+
+\Cref{prop:colour} is proved in \cref{app:colour}.
+
+\section{Communication: merge, then split}\label{sec:com}
+
+In \cref{ex:SI} communication arose as a completion. It is the characteristic rule of hypersequent calculi for G\"odel--Dummett logic and other fuzzy logics \cite{BaazZach,MOG}. We now show what is special about it. In this section contexts are multisets. In $(\mathsf{com})$ the contexts of
+the premises are merged, and the result is split in an arbitrary way into the two
+components of the conclusion (\cref{fig:comm}). Avron describes a whole class of rules in this way:
+components of different premises ``are shuffled and then split''
+\cite[Section~II]{Avron96}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},>={Stealth},y=.8cm]
+\node (g) at (0,2) {$\Gamma_1,\Gamma_2$};\node (d) at (0,0) {$\Pi_1,\Pi_2$};
+\node[draw,circle,inner sep=1.5pt] (m) at (1.5,1) {};
+\node[draw,circle,fill,inner sep=1.5pt] (s) at (4.2,1) {};
+\node (z1) at (5.8,2) {$\Gamma_1,\Pi_1$};\node (z2) at (5.8,0) {$\Gamma_2,\Pi_2$};
+\draw[->] (g)--(m);\draw[->] (d)--(m);
+\draw[->] (m)--node[above]{$\Gamma_1,\Gamma_2,\Pi_1,\Pi_2$}(s);
+\draw[->] (s)--(z1);\draw[->] (s)--(z2);
+\node at (1.5,.45) {merge};\node at (4.1,.45) {split};
+\end{tikzpicture}
+\caption{Communication as ``merge, then split''. As in \cref{fig:law}, the open circle merges and the filled circle splits.}
+\label{fig:comm}
+\end{figure}
+
+It matters that each formula goes to one side. For dual contexts, with the enhanced zones $D$ and $D'$, \eqref{eq:dual} gives the rule
+\[
+\frac{G\mid D,\Gamma_1,\Gamma_2\seq C\qquad G\mid D',\Pi_1,\Pi_2\seq C'}{G\mid D,D',\Gamma_1,\Pi_1\seq C\mid D,D',\Gamma_2,\Pi_2\seq C'}
+\]
+Here the enhanced formulas go to both components, and this part of the rule is only weakening. In G\"odel--Dummett logic all formulas admit weakening and contraction, so all are enhanced. The strength of communication is that it splits them as if they were linear.
+
+\subsection{Rules that respect merging and splitting}
+
+An instance of a rule \eqref{eq:rule} determines the family $g=(g_p)_{p\in P}$ of the contexts in its premises and the family $h=(h_j)_{j\le k}$ of the contexts in the components of its conclusion. We then write $g\to h$. Families are added componentwise, and $0$ is the family of empty contexts. So \cref{def:respects} applies to $\to$.
+
+If no context variable occurs twice in the conclusion, then the rule respects splitting: to split the conclusion, split the context that is put for
+each variable. In particular all rules in $\Sr$ respect splitting. Which of them also respect merging?
+
+\begin{proposition}\label{prop:graph}
+A rule in completed form respects merging iff each context variable occurs at most
+once in all premises together. In this case each component of the conclusion belongs to at most one premise.
+\end{proposition}
+
+\begin{proof}
+Let $x$ occur at least twice in the premises. Put a single formula $a$ for $x$ and $0$ for all other context variables, and let $g\to h$ be the resulting step. Then $g=g_1+g_2$ with $g_1,g_2\ne0$. In $h$ the formula $a$ occurs once. So if $h=h_1+h_2$, one of $h_1,h_2$ is $0$. But $g_i\to0$ is impossible for
+$g_i\ne0$, since every variable of a premise occurs in the conclusion. Conversely, let every
+variable occur at most once in the premises, and let $g+g'\to h$. The decomposition of the premises decomposes the context that is put for each variable that occurs in them. Put the contexts for the other variables in the first part. This decomposes $h$ as required. The last claim holds since the variable
+$l_j$ occurs in every premise that belongs to component $j$.
+\end{proof}
+
+For one-premise systems, \cref{cor:both} leaves only the trivial system and weakening. With several components there are more rules. Take a directed graph with the vertices $1,\dots,k$, and a context variable $y_{ij}$ for $i=j$ and for each arrow from $i$ to $j$. The rule
+\[
+\frac{G\mid\textstyle\sum_jy_{ij}\seq c_i\qquad(i=1,\dots,k)}{G\mid\sum_iy_{i1}\seq c_1\mid\dots\mid\sum_iy_{ik}\seq c_k}
+\]
+respects merging and splitting. A formula stays in its component, or travels along an arrow. Nothing is copied and nothing is lost. For $k=2$ and arrows in both directions this is $(\mathsf{com})$.
+
+\subsection{Communication and the strength of Cut}
+
+In \cref{sec:width} we asked how many assumptions the left premise of a Cut needs. We now show that with communication the answer is one,
+and that the right premise needs none besides the Cut formula.
+
+In this subsection formulas have no connectives, as in Part~I. Let $\hyp$ be a set of hypersequents
+containing the identities and closed under external weakening and contraction.
+Write $\W,\C$ for weakening and contraction within a component. Call the following a \emph{transitivity Cut}:
+\begin{equation}\label{eq:transcut}
+\frac{G\mid X\seq b\qquad G\mid b\seq c}{G\mid X\seq c}
+\qquad (|X|\le1).
+\end{equation}
+Here $X$ is empty or consists of one occurrence. Let $\tr(\hyp)$ be the closure of $\hyp$
+under \eqref{eq:transcut}, $\W$ and the external rules.
+
+\begin{theorem}\label{thm:comcut}
+\begin{enumerate}
+\item[(a)] If $\hyp$ is closed under $(\mathsf{SI})$ and $\W$, then $\tr(\hyp)$ is closed under
+$(\mathsf{SI})$, $\C$ and arbitrary Cut.
+\item[(b)] If $\hyp$ is closed under $(\mathsf{com})$, $\W$ and $\C$, then $\tr(\hyp)$ is closed
+under all the rules in (a) and under $(\mathsf{com})$.
+\end{enumerate}
+\end{theorem}
+
+Thus in (b) we can first close under the structural rules, including communication
+and internal contraction. From then on, transitivity Cuts, weakening and the external
+rules suffice. In (a) even the initial closure needs no internal contraction.
+
+\begin{proof}
+Both hypotheses give splitting in $\hyp$. In (b) apply communication to two copies
+of $G\mid X,Y\seq b$ to obtain $G\mid X,X\seq b\mid Y,Y\seq b$, and contract.
+
+A \emph{model} of $\hyp$ is a set of sequents containing at least one component of
+each member of $\hyp$. Every model contains an inclusion-minimal one, since
+hypersequents are finite and we can apply Zorn's lemma to descending chains.
+In a minimal model $M$, each $s\in M$ has a witness $G_s\mid s\in \hyp$ with no
+component of $G_s$ in $M$. Applying the rules to witnesses, using $\mathsf{EW}$
+to give them the same side components, shows that $M$ is closed under $\W$ and
+\[
+ (X,Y\seq b)\in M \quad\Longrightarrow\quad
+ (X\seq b)\in M\ \text{or}\ (Y\seq b)\in M.
+\]
+In (b) we also have
+\begin{equation}\label{eq:comM}
+ (X,Y\seq b),(X',Y'\seq c)\in M\quad\Longrightarrow\quad
+ (X,X'\seq b)\in M\ \text{or}\ (Y,Y'\seq c)\in M.
+\end{equation}
+
+Write $a\to_M b$ for $(a\seq b)\in M$ and $\to_M^*$ for its reflexive transitive
+closure. Put
+\[
+ (X\seq c)\in \overrightarrow{M}\quad\Longleftrightarrow\quad
+ \exists b\,\bigl((X\seq b)\in M\ \text{and}\ b\to_M^* c\bigr).
+\]
+Weakening, splitting and, in (b), \eqref{eq:comM} pass to $\overrightarrow{M}$ by applying them
+to the initial sequents and retaining the corresponding paths. Splitting and
+weakening give contraction. For Cut let $(X\seq b),(b,Y\seq c)\in \overrightarrow{M}$.
+Choose $(b,Y\seq a)\in M$ with $a\to_M^*c$. Splitting gives either
+$(Y\seq a)\in M$, in which case weakening suffices, or $(b\seq a)\in M$,
+in which case append $b\to_M a\to_M^*c$ to the path for $X\seq b$ and weaken.
+
+We claim
+\begin{equation}\label{eq:pathmodels}
+ Z\in \tr(\hyp)\quad\Longleftrightarrow\quad
+ \text{for every minimal model $M$ of $\hyp$, some component of $Z$ belongs to $\overrightarrow{M}$.}
+\end{equation}
+The forward direction follows by induction. Conversely, if $Z\notin \tr(\hyp)$, the
+complement of its set of components is a model of $\tr(\hyp)$ by $\mathsf{EW}$ and
+$\mathsf{EC}$. Choose a minimal model $M'$ of $\tr(\hyp)$ inside it. By the witness
+argument $M'$ is closed under $\W$ and \eqref{eq:transcut}. Choose a minimal
+model $M$ of $\hyp$ inside $M'$. Then $\overrightarrow{M}\subseteq M'$. Indeed, given
+$(X\seq b)\in M$, repeated splitting in $M$ gives $(X_0\seq b)\in M$
+for some $X_0\le X$ with $|X_0|\le1$. Follow the path from $b$ to $c$ in $M'$
+by \eqref{eq:transcut} with left side $X_0$, then weaken to $X$.
+Thus $\overrightarrow{M}$ misses $Z$. This proves \eqref{eq:pathmodels}. For each $M$, either
+a side component already belongs to $\overrightarrow{M}$ or the active premises do, so the
+closure properties of $\overrightarrow{M}$ give (a) and (b).
+\end{proof}
+
+
+
+\begin{example}[The bound in \eqref{eq:transcut} cannot be lowered to $0$]
+Take distinct $a,b,c$. Give $a$ the successor set $\{a,b\}$ and every other
+formula the set of all formulas. Let $\hyp$ consist of the hypersequents having a
+component $X\seq y$ in which a member of $X$ has successor $y$. This gives
+the identities, both weakenings and both contractions. It gives communication
+too: if both witnessing formulas change sides, the one with the larger successor
+set witnesses the other conclusion. Cuts in which the left premise has an empty left side add nothing,
+since the left premise must already have a witnessing side component.
+But $a\seq b$ and $b\seq c$ give $a\seq c$ by \eqref{eq:transcut}, and
+$a\seq c$ is absent from $\hyp$.
+\end{example}
+
+\paragraph{The Hopf subalgebra of theories determined by singletons.}
+On a finite set of formulas, for a minimal model $M$ without sequents with empty left side,
+splitting and weakening give
+\[
+ M(X)=\bigcup_{x\in X} M(\{x\}).
+\]
+The theories satisfying this identity in \cref{sec:width} are exactly
+reflexive directed graphs. Their product is disjoint union. A set $A$ is a flat
+iff no arrow leaves it, so both factors of the coproduct are induced subgraphs:
+$M(A\cup X)\setminus A=M(X)\setminus A$. Their span is therefore a connected
+graded Hopf subalgebra of $\mathcal H_{\cS}$. On it $M\mapsto\cl M$ is transitive
+closure. The graph describes an individual model in \eqref{eq:pathmodels}:
+the component witnessing $Z$ may vary with $M$.
+
+\section{Ordered contexts}\label{sec:lists}
+
+In this section contexts are lists, and there is no exchange rule. Merging two lists now means to interleave them.
+
+\begin{definition}
+Let $w=A_1\dots A_n$ be a list. For $J\subseteq\{1,\dots,n\}$ let $w_J$ be the list of the $A_i$ with $i\in J$, in the same order. If $u=w_J$ and $v=w_{J'}$, where $J'$ is the complement of $J$, we say that $w$ \emph{splits} into $u$ and $v$, and that $w$ is an \emph{interleaving} of $u$ and $v$.
+\end{definition}
+
+The bialgebra law \eqref{eq:law} fails for lists. Let
+\begin{equation}\label{eq:cycle}
+\Gamma=x\,y,\qquad \Pi=x'\,y',\qquad z_1=y\,x',\qquad z_2=y'\,x .
+\end{equation}
+If we first split $\Gamma$ and $\Pi$ and then merge the parts, we can get $z_1$ and $z_2$. But no interleaving of $\Gamma$ and $\Pi$ splits into $z_1$ and $z_2$. In such a list $x$ would be before $y$, $y$ before $x'$, $x'$ before $y'$, and $y'$ before $x$ (\cref{fig:com}).
+So the two sides of \cref{fig:law} give two different rules.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},>={Stealth}]
+\node (x) at (0,1.6) {$x$};\node (y) at (2.2,1.6) {$y$};
+\node (x') at (2.2,0) {$x'$};\node (y') at (0,0) {$y'$};
+\draw[->] (x)--node[above]{$\Gamma$}(y);
+\draw[->] (y)--node[right]{$z_1$}(x');
+\draw[->] (x')--node[below]{$\Pi$}(y');
+\draw[->] (y')--node[left]{$z_2$}(x);
+\end{tikzpicture}
+\caption{The cycle \eqref{eq:cycle}. An arrow means ``comes before'', and its
+label names the list that requires it. No single list satisfies all four.}
+\label{fig:com}
+\end{figure}
+
+\begin{definition}
+Consider rules of the form
+\[
+\frac{G\mid\Gamma\seq C\qquad G\mid\Pi\seq D}{G\mid z_1\seq C\mid z_2\seq D}
+\]
+\begin{itemize}
+\item[$(\mathsf{ms})$] \emph{Merge, then split:} some interleaving of $\Gamma$ and
+$\Pi$ splits into $z_1$ and $z_2$.
+\item[$(\mathsf{sm})$] \emph{Split, then merge:} $\Gamma$ splits into
+$\Gamma_1,\Gamma_2$ and $\Pi$ into $\Pi_1,\Pi_2$, and $z_i$ is an
+interleaving of $\Gamma_i$ and $\Pi_i$ for $i=1,2$.
+\item[$(\mathsf{int})$] $\Gamma=\Gamma_1\Lambda_1\Sigma_1$, $\;\Pi=\Gamma_2\Lambda_2\Sigma_2$, $\;z_1=\Gamma_1\Lambda_2\Sigma_1$, and $z_2=\Gamma_2\Lambda_1\Sigma_2$.
+\end{itemize}
+Each of these is a set of structural rules in the sense of \cref{def:rule}, one for each pattern of context variables. Let $\W$ be weakening at any place of a list.
+\end{definition}
+
+Every instance of $(\mathsf{ms})$ is one of $(\mathsf{sm})$, but not conversely, by \eqref{eq:cycle}. The rule $(\mathsf{int})$, which exchanges two segments, is the usual communication rule for lists \cite[Figure~4]{CGT17}.
+
+\begin{theorem}\label{thm:lists}
+\begin{enumerate}
+\item[(a)] Cut is admissible in $L(\mathsf{ms})$ and in $L(\W,\mathsf{ms})$.
+\item[(b)] Exchange is not derivable in $L(\W,\mathsf{ms})$: the sequent $y,x\seq
+x\otimes y$ is not provable.
+\item[(c)] Over $L(\varnothing)$, the rule $(\mathsf{sm})$ is equivalent to $(\mathsf{ms})$ together with exchange.
+\item[(d)] $(\mathsf{int})$ is an instance of $(\mathsf{ms})$, but $(\mathsf{ms})$ is
+not derivable in $L(\W,\mathsf{int})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of (a)]
+No variable is repeated in the conclusion of a rule in $(\mathsf{ms})$, and the two formula variables are different. Side contexts can be added: if
+$w$ is an interleaving of $\Gamma$ and $\Pi$ which splits into $z_1$ and $z_2$,
+then $l_1l_2wr_1r_2$ is an interleaving of $l_1\Gamma r_1$ and $l_2\Pi r_2$, and splits into
+$l_1z_1r_1$ and $l_2z_2r_2$. So the completed forms of the rules in $(\mathsf{ms})$ are again in $(\mathsf{ms})$. The same
+holds for $\W$. Apply \cref{thm:cut}.
+\end{proof}
+
+\begin{proof}[Proof of (c)]
+Let $l,x,y,r\seq C$ be given. Use it for both premises of $(\mathsf{sm})$. By \eqref{eq:cycle}, with side contexts, we get
+$l,y,x,r\seq C\mid l,y,x,r\seq C$, and $\mathsf{EC}$ gives $l,y,x,r\seq C$. Here the lists $l$ and $r$ of the first premise go to the first component, and those of the second premise to the second one. Every instance of $(\mathsf{ms})$ is one of
+$(\mathsf{sm})$. Conversely, let an instance of $(\mathsf{sm})$ be given. The list
+$\Gamma\Pi$ splits into $\Gamma_1\Pi_1$ and $\Gamma_2\Pi_2$. This is an
+instance of $(\mathsf{ms})$, and exchange leads from $\Gamma_i\Pi_i$ to $z_i$.
+\end{proof}
+
+Parts (b) and (d) are proved in \cref{app:chains}, by interpreting lists in linearly ordered monoids.
+
+So there is a communication rule for lists that does not derive exchange, strictly between
+$(\mathsf{int})$ and communication with exchange. The cycle \eqref{eq:cycle}, which
+breaks the bialgebra law, also derives exchange, and
+$(\mathsf{ms})$ excludes this cycle. The rule $(\mathsf{sm})$ admits Cut as well: its completed forms are again in $(\mathsf{sm})$.
+
+\section{Conclusion}
+
+A Cut merges two contexts, and to permute it with a structural rule one has to split a context. So for rules with one premise, and one formula on the right, the rules that can be moved above and below Cut are the homomorphisms for the product and for the coproduct of one bialgebra. If we ask what else
+splitting can be, the bialgebra law answers with three kinds of formulas. A formula can then be replaced only by formulas that can be split as freely, which is the side condition of Cut in calculi with two zones.
+
+A theory is a map of contexts that respects splitting, and Cut is composition. A theory is divided by putting a set of lemmas into the zone of enhanced formulas. This gives a Hopf algebra on which Cut acts as a homomorphism. The step of the coradical filtration in which the difference between a theory and its Cut closure lies bounds the number of assumptions that the left premises of Cuts need.
+
+For hypersequents the known completion of a set of rules is
+the least one, and it is exactly what Cut proves beyond them. Communication respects both the product and the coproduct. For lists the bialgebra law fails, and merging and splitting no longer commute. To merge first and then split is the form of communication that keeps the order.
+
+\appendix
+
+\section{Proofs for \texorpdfstring{\cref{sec:past}}{the section on moving rules}}\label{app:past}
+
+\subsection{Necessity in \texorpdfstring{\cref{thm:past}}{the first theorem}}
+
+\begin{lemma}\label{lem:subst}
+Let $\theta$ be a substitution and $M$ a theory such that $\theta(y)\step\theta(t)$ for all $t\seq y$ in $M$. Then
+$\theta(y)\step\theta(t)$ for all $t\seq y$ in $M^{*}$.
+\end{lemma}
+
+\begin{proof}
+By induction on the number of Cuts. Let $u+v\seq C$ result from $u\seq B$ and $B+v\seq C$. By the induction hypothesis
+$\theta(C)\step\theta(B)+\theta(v)$ and $\theta(B)\step\theta(u)$. Hence $\theta(C)\step\theta(u)+\theta(v)$.
+\end{proof}
+
+\begin{lemma}\label{lem:nec-a}
+Let $u,v\ne0$ be contexts, and let $b,c,d$ be distinct formulas that do not occur in $u+v$. Let $M_0$ be the theory given by
+$u\seq b$, $\;v\seq d$ and $b+d\seq c$, and let $M=\cS(M_0)$. If $t\seq c$ is in $M^{*}$ and $b,c,d$ do not occur in $t$, then
+$t=t_1+t_2$ for some $t_1,t_2$ with $u\step t_1$ and $v\step t_2$.
+\end{lemma}
+
+\begin{proof}
+Let $\theta(b)=u$, $\theta(d)=v$, $\theta(c)=u+v$, and $\theta(x)=x$ for all other $x$. For $s\seq y$ in $M_0$ we have $\theta(y)=\theta(s)$. So the
+assumption of \cref{lem:subst} holds for $M$, and
+\begin{equation}\label{eq:theta}
+\theta(y)\step\theta(s)\qquad\text{for all }s\seq y\text{ in }M^{*}.
+\end{equation}
+
+We prove the lemma by induction on the number of nodes of a Cut tree $T$ over $M$ with conclusion $t\seq c$. Since $c$ does not occur in
+$t$, $T$ is not a leaf. Let $T=[s\seq c;\dots]$. As $s\seq c$ is in $\cS(M_0)$, we have $y\step s$ with $y=b+d$ or $y=c$. Write
+\[s=m_1b+m_2d+m_3c+r,\qquad b,c,d\notin\supp(r).\]
+By the definition of $T$ there are contexts $\beta_i,\alpha_i,\gamma_i,\sigma$ with
+\[t=\sum_{i\le m_1}\beta_i+\sum_{i\le m_2}\alpha_i+\sum_{i\le m_3}\gamma_i+\sigma,\]
+such that $\beta_i\seq b$, $\alpha_i\seq d$ and $\gamma_i\seq c$ are conclusions of subtrees of $T$, and $\sigma$ is the sum of the left sides of
+the subtrees for the formulas of $r$. None of these contexts contains $b$, $c$ or $d$. So \eqref{eq:theta} gives
+\[u\step\beta_i,\qquad v\step\alpha_i,\qquad r\step\sigma,\]
+and the induction hypothesis gives $\gamma_i=\gamma_i^1+\gamma_i^2$ with $u\step\gamma_i^1$ and $v\step\gamma_i^2$. Let
+\[t_1=\sum_{i\le m_1}\beta_i+\sum_{i\le m_3}\gamma_i^1+\sigma,\qquad t_2=\sum_{i\le m_2}\alpha_i+\sum_{i\le m_3}\gamma_i^2 .\]
+Then $t=t_1+t_2$. Substitute in $y\step s$ the context $u$ for $b$ and $c$, and $0$ for $d$. In both cases for $y$ this gives
+$u\step(m_1+m_3)u+r\step t_1$. Now substitute $v$ for $d$ and $c$, and $0$ for $b$ and for the formulas of $r$. This gives
+$v\step(m_2+m_3)v\step t_2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:past}, necessity]
+(a) Let $\cS$ be movable above Cut, and let $u+v\step z$. If $u=0$, put $u'=0$ and $v'=z$, and similarly if $v=0$. Otherwise
+choose $b,c,d$ not in $u+v+z$, and let $M$ be as in \cref{lem:nec-a}. By two Cuts $u+v\seq c$ is in $M^{*}$. By assumption $M^{*}$ is
+$\cS$-closed, so $z\seq c$ is in $M^{*}$. \Cref{lem:nec-a} with $t=z$ gives $z=t_1+t_2$ with $u\step t_1$ and $v\step t_2$.
+
+(b) Let $\cS$ be movable below Cut, and let $v\step z_1+z_2$. We may assume $v\ne0$: otherwise add a new formula
+$e$ to $v$ and to $z_1$, and substitute $0$ for $e$ at the end. Let $z_1+z_2=x_1+\dots+x_n$. Choose distinct new formulas
+$y_1,\dots,y_n,c$. Let $M_0$ be the theory given by $v\seq c$ and $y_i\seq x_i$ for $i\le n$, and let $M=M_0^{*}$. In $\cS(M)$ we
+have $x_1+\dots+x_n\seq c$, and by assumption $\cS(M)$ is Cut-closed. So $y_1+\dots+y_n\seq c$ is in $\cS(M)$, and there is
+$s\seq c$ in $M$ with $s\step y_1+\dots+y_n$. By (4) $s=\sum_im_iy_i$ with $m_i\ge0$.
+
+Let $T$ be a Cut tree over $M_0$ with conclusion $s\seq c$ and without identities as nodes. It is not a leaf, and its first node is
+$v\seq c$. No formula of $v$ occurs in $s$, so its other nodes are of the form $y_i\seq x_i$, one for each formula occurrence in $v$, and $y_i\seq x_i$
+is used $m_i$ times. Hence $v=\sum_im_ix_i$. Substitute in $s\step y_1+\dots+y_n$ the formula $x_i$ for $y_i$, and $0$ for all
+$y_j$ with $j\ne i$. This gives $m_ix_i\step x_i$. Let $z_1=\sum_{i\in I}x_i$ and $z_2=\sum_{i\notin I}x_i$. Then $v_1=\sum_{i\in I}m_ix_i$ and
+$v_2=\sum_{i\notin I}m_ix_i$ satisfy $v=v_1+v_2$, $v_1\step z_1$ and $v_2\step z_2$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:multi}}{the theorem on several formulas}}
+
+Weakening can be moved below Cut: let $u\seq v+B$ and $B+u'\seq v'$ result by weakening from $s$ and $s'$ in the Cut-closed set $M$. If $B$ is not on the right of $s$, or not on the left of $s'$, then $u+u'\seq v+v'$ results by weakening from $s$, or from $s'$. Otherwise it
+results by weakening from the conclusion of a Cut of $s$ with $s'$.
+
+Conversely, let $\cS$ be a two-sided structural system that can be moved below Cut. Let
+\[N=\{m:(mx\mid0)\step(x\mid0)\},\qquad N'=\{m:(0\mid mx)\step(0\mid x)\}.\]
+By (3) these sets do not depend on $x$. We use sets $M=M_0^{*}$ where $M_0$ consists of the identities and a few other sequents. Cuts with identities change nothing. So each sequent of $M$ that is not an identity results from a number $k\ge1$ of copies of the other sequents of $M_0$ by $k-1$ Cuts.
+
+\begin{lemma}\label{lem:multi}
+\begin{enumerate}
+\item[(a)] If $(v\mid v')\step(x_1+\dots+x_n\mid x_1'+\dots+x_l')$, then $v=\sum_im_ix_i$ and $v'=\sum_jm_j'x_j'$ with $m_i\in N$ and $m_j'\in N'$.
+\item[(b)] $N=N'\subseteq\{0,1\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By (3) and (4) we may assume that no $x_i$ is equal to an $x_j'$. Let $y_i,y_j'$ be distinct new formulas, and let $M_0$ contain, besides the identities, $v\seq v'$, all $y_i\seq x_i$ and all $x_j'\seq y_j'$. In $\cS(M)$ we have $\sum x_i\seq\sum x_j'$, and by Cuts $\sum y_i\seq\sum y_j'$. So
+$(s\mid s')\step(\sum y_i\mid\sum y_j')$ for some $s\seq s'$ in $M$. By (4) $s$ is over the $y_i$ and $s'$ is over the $y_j'$. So $s\seq s'$ is not an identity and not one of the $y_i\seq x_i$ and $x_j'\seq y_j'$. These can be cut only with $v\seq v'$, and two copies of $v\seq v'$ are never connected. So
+$s\seq s'$ results from one copy of $v\seq v'$ by Cuts on all its formulas. Let $m_i$ and $m_j'$ be the numbers of copies of $y_i\seq x_i$ and $x_j'\seq y_j'$. Then
+\[v=\sum m_ix_i,\quad v'=\sum m_j'x_j',\quad s=\sum m_iy_i,\quad s'=\sum m_j'y_j'.\]
+Substituting $0$ for all new formulas but one gives $m_i\in N$ and $m_j'\in N'$.
+
+(b) We use distinct formulas $a,B,c,d,e$. The proof has three steps.
+\begin{enumerate}
+\item \emph{$0\in N$ iff $0\in N'$.} Let $0\in N$, and let $M_0$ contain $a\seq B+d$ and $e\seq c$. In $\cS(M)$ we have $B+e\seq c$, and by Cut $a+e\seq c+d$. By (4) this can only come from $e\seq c$, so $(e\mid c)\step(a+e\mid c+d)$. Substituting $0$ for $a$, $c$ and $e$ gives $0\in N'$. The converse is symmetric.
+\item \emph{If $m\ge2$, then $m\in N$ iff $m\in N'$.} Let $m\in N$, and let $M_0$ contain $a\seq B+d$ and $mB\seq c$. In $\cS(M)$ we have $B\seq c$, and by Cut $a\seq c+d$. It comes from some $s\seq s'$ in $M$ without $B$. If this results from $i$ copies of the first and $j$ copies of the second sequent, the number of $B$ on the right is
+$i-(i+j-1)=0$, so $j=1$. On the left it is $m-i=0$. So $s=ma$ and $s'=c+md$, and substituting $0$ for $a$ and $c$ in $(ma\mid c+md)\step(a\mid c+d)$ gives $m\in N'$. The converse is symmetric.
+\item \emph{$N$ contains no $m\ge2$.} Suppose it does. By step 2 $m\in N'$. Let $M_0$ contain $a\seq mB$ and $mB\seq c$. In $\cS(M)$ we have $a\seq B$ and $B\seq c$, and by Cut $a\seq c$. It comes from a sequent of $M$ without $B$ which is not an identity. But if a sequent results from $k\ge1$ copies of the two sequents, it contains $mk-2(k-1)=(m-2)k+2>0$ occurrences of $B$. This is a contradiction.\qedhere
+\end{enumerate}
+\end{proof}
+
+By the lemma $N=N'=\{1\}$, and then $\cS$ is trivial, or $N=N'=\{0,1\}$, and then $\cS$ is two-sided weakening. This proves \cref{thm:multi}.
+
+\section{Proof of \texorpdfstring{\cref{prop:colour}}{the proposition on colourings}}\label{app:colour}
+
+\begin{proof}
+Let every rule in $\Sr$ be derivable from $\cR$. Then $\cR$ and $\Sr$ derive the same hypersequents from $V$, so we may replace $\cR$ by $\Sr$. Let $f$ be a colouring and $f(Z')\in\der(V)$. We show $Z'\in\der(f^{-1}(V))$ by induction on the derivation of $f(Z')$. If $f(Z')$ is a sequent of $V$, then $Z'\in f^{-1}(V)$. For $\mathsf{EW}$ the claim is clear. If $f(Z')$ results from $G\mid s\mid s$ by
+$\mathsf{EC}$, then $Z'=G'\mid s'$ with $f(G')=G$ and $f(s')=s$, and the induction hypothesis applies to $G'\mid s'\mid s'$. Let the last step be an instance of a rule in $\Sr$. As no variable occurs twice in its conclusion, $Z'$ is the conclusion of an instance of the same rule, whose premises are mapped by $f$ to the
+given premises. Apply the induction hypothesis to them. So $\cR$ respects colouring. It admits side contexts, since in each instance of a rule in $\Sr$ we may replace the context for $l_j$ by its concatenation with $l_c$, and that for $r_j$ by its concatenation with $r_c$, where $c$ is the right side of component $j$.
+
+Conversely, let $\cR$ respect colouring and admit side contexts. Take a rule \eqref{eq:rule} with distinct atoms for its variables, from $\El$ for the context variables and from $\Er$ for the formula variables, and let $V$ be the set of its active premises. Let $x_o\in \El$ and $c_j\in \Er$ be further distinct atoms, and let $f$ be a colouring such that
+$f^{-1}(x)$ is the set of all $x_o$, for each $x$, and $f^{-1}(y)$ is the set of all $c_j$ with $\rho(j)=y$, for each $y$. Then $f^{-1}(V)$ is the set of premises of the completed rule without the side contexts, and the conclusion of the completed rule without side contexts is in $f^{-1}(\der(V))$. By \eqref{eq:colour} it is in
+$\der(f^{-1}(V))$. Now add side contexts for the $c_j$, and substitute.
+\end{proof}
+
+
+
+
+
+\section{Proof of \texorpdfstring{\cref{thm:lists}}{the theorem on lists}(b) and (d)}\label{app:chains}
+
+\begin{definition}
+A \emph{residuated chain} is a linearly ordered monoid $K$ whose unit $1$ is the greatest element, such that the product is monotone in both arguments, and for all $g,h$ the sets $\{k:gk\le h\}$ and $\{k:kg\le h\}$ have greatest elements $g\bs h$ and $h/g$. A \emph{valuation} assigns to each atom an element of $K$. It is
+extended to formulas by reading $\otimes,1,\bs,/$ as the operations of $K$, and $\wedge,\vee$ as minimum and maximum, and to lists by reading $\Gamma$ as the product of its formulas. We use the same letter for a list and its value. A hypersequent is \emph{valid} in $K$ if under every valuation $\Gamma\le C$ for some component $\Gamma\seq C$.
+\end{definition}
+
+All rules of $L(\W)$ and Cut preserve validity. As $1$ is the greatest element, $gh\le g$ and $gh\le h$. So a list is at most as large as each of its sublists.
+
+\begin{proof}[Proof of \cref{thm:lists}(b)]
+Let $K=\{0<p<q<1\}$ with unit $1$, zero $0$, and
+\[q\cdot q=q,\qquad q\cdot p=p,\qquad p\cdot q=p\cdot p=0.\]
+This product is associative and monotone. As $K$ is finite and $g0=0g=0$, it is a residuated chain. A list whose members have the values $p$ and $q$ has the value
+\begin{equation}\label{eq:values}
+1\text{ if it is empty},\quad q\text{ if it is }q\dots q,\quad p\text{ if it is }q\dots qp,\quad 0\text{ otherwise.}
+\end{equation}
+
+\emph{$(\mathsf{ms})$ preserves validity.} Suppose that for an instance and a valuation $\Gamma\le C$ and $\Pi\le D$, but $z_1>C$ and $z_2>D$. Then
+\begin{equation}\label{eq:zz}
+z_1>\Gamma,\qquad z_2>\Pi .
+\end{equation}
+So $z_1,z_2\ne0$, and no member of the lists has the value $0$. We may delete the members with value $1$, and assume that all members have the value $p$ or $q$.
+\begin{enumerate}
+\item $z_1$ and $z_2$ are not empty. If $z_2$ were empty, $\Gamma$ would be a sublist of $z_1$, and $z_1\le\Gamma$, against \eqref{eq:zz}. The same holds for $z_1$.
+\item By (1) and \eqref{eq:values} $z_1,z_2\in\{p,q\}$. So $\Gamma,\Pi\in\{0,p\}$ by \eqref{eq:zz}, and by \eqref{eq:values} $\Gamma$ and $\Pi$ each have a member with value $p$, while $z_1$ and $z_2$ each have at most one. So each of the four lists has exactly one.
+\item By (2) $z_1=z_2=p$, and both lists end in their member with value $p$. By \eqref{eq:zz} $\Gamma=\Pi=0$. Let $p_1$ and $p_2$ be the members of $\Gamma$ and $\Pi$ with value $p$. By \eqref{eq:values} there are $q_1$ after $p_1$ in $\Gamma$ and $q_2$ after $p_2$ in $\Pi$.
+\item Consider the interleaving $w$ of $\Gamma$ and $\Pi$. One of $z_1,z_2$ ends in $p_1$, and the other one in $p_2$. As $q_1$ is after $p_1$ in $w$, it is in the list that ends in $p_2$. So in $w$ the order is $p_1,q_1,p_2$. In the same way the order is $p_2,q_2,p_1$. This is a contradiction.
+\end{enumerate}
+
+\emph{Conclusion.} For $x=p$ and $y=q$ we have $yx=p>0=xy$. So $y,x\seq x\otimes y$ is not valid.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:lists}(d)]
+For $(\mathsf{int})$ use the interleaving
+$\Gamma_1\Gamma_2\Lambda_1\Lambda_2\Sigma_1\Sigma_2$. For the second claim consider the set of pairs
+$(a,b)$ of rational numbers with $a>0$, the product $(a,b)(a',b')=(aa',ab'+b)$, and
+the lexicographic order. This is a group with unit $(1,0)$, and multiplication on either side
+preserves the order. The elements $\le(1,0)$ form a residuated chain $K$, with $g\bs h=\min(1,g^{-1}h)$ and $h/g=\min(1,hg^{-1})$.
+
+\emph{In every residuated chain $(\mathsf{int})$ preserves validity.} Let $\Gamma_1\Lambda_1\Sigma_1\le C$ and $\Gamma_2\Lambda_2\Sigma_2\le D$. If $\Lambda_1\le\Lambda_2$,
+then $\Gamma_2\Lambda_1\Sigma_2\le\Gamma_2\Lambda_2\Sigma_2\le D$. Otherwise
+$\Gamma_1\Lambda_2\Sigma_1\le\Gamma_1\Lambda_1\Sigma_1\le C$.
+
+\emph{$(\mathsf{ms})$ does not preserve validity in $K$.} With the interleaving $e\,y\,x\,c$ it leads from $y,x\seq
+y\otimes x$ and $e,c\seq e\otimes c$ to
+\[x,c\seq y\otimes x\mid e,y\seq e\otimes c .\]
+Consider the valuation $y=(1,-1)$, $c=(1,-2)$, $e=(1,-1)$, $x=(\tfrac14,0)$. Then
+\[xc=(\tfrac14,-\tfrac12)>(\tfrac14,-1)=yx,\qquad ey=(1,-2)>(1,-3)=ec.\qedhere\]
+\end{proof}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{AguiarMahajan} M. Aguiar and S. Mahajan. \emph{Monoidal Functors, Species and Hopf Algebras}. CRM Monograph Series 29, American Mathematical Society, 2010.
+\bibitem{Avron91} A. Avron. Hypersequents, logical consequence and intermediate logics for concurrency. \emph{Annals of Mathematics and Artificial Intelligence} 4 (1991), 225--248.
+\bibitem{Avron96} A. Avron. The method of hypersequents in the proof theory of
+propositional non-classical logics. In W. Hodges et al. (eds.), \emph{Logic: From
+Foundations to Applications}, Oxford University Press, 1996, pp. 1--32.
+\bibitem{BaazZach} M. Baaz and R. Zach. Hypersequents and the proof theory of intuitionistic fuzzy logic. In \emph{Computer Science Logic (CSL 2000)}, LNCS 1862, Springer, 2000, pp. 187--201.
+\bibitem{Barber} A. Barber. Dual intuitionistic linear logic. Technical Report ECS-LFCS-96-347, University of Edinburgh, 1996.
+\bibitem{Belnap} N. D. Belnap. Display logic. \emph{Journal of Philosophical Logic} 11 (1982), 375--417.
+\bibitem{BertetMonjardet} K. Bertet and B. Monjardet. The multiple facets of the canonical direct unit implicational basis. \emph{Theoretical Computer Science} 411 (2010), 2155--2166.
+\bibitem{BCS} R. F. Blute, J. R. B. Cockett and R. A. G. Seely. Differential categories. \emph{Mathematical Structures in Computer Science} 16 (2006), 1049--1083.
+\bibitem{CGT08} A. Ciabattoni, N. Galatos and K. Terui. From axioms to analytic
+rules in nonclassical logics. In \emph{Proceedings of LICS 2008}, pp. 229--240.
+\bibitem{CGT12} A. Ciabattoni, N. Galatos and K. Terui. Algebraic proof theory for
+substructural logics: cut-elimination and completions. \emph{Annals of Pure and
+Applied Logic} 163 (2012), 266--290.
+\bibitem{CGT17} A. Ciabattoni, N. Galatos and K. Terui. Algebraic proof theory: hypersequents and hypercompletions. \emph{Annals of Pure and Applied Logic} 168 (2017), 693--737.
+\bibitem{CT} A. Ciabattoni and K. Terui. Towards a semantic characterization of
+cut-elimination. \emph{Studia Logica} 82 (2006), 95--119.
+\bibitem{CrapoSchmitt} H. Crapo and W. Schmitt. A free subalgebra of the algebra of matroids. \emph{European Journal of Combinatorics} 26 (2005), 1066--1085.
+\bibitem{CurienHerbelin} P.-L. Curien and H. Herbelin. The duality of computation. In \emph{Proceedings of ICFP 2000}, ACM, pp. 233--243.
+\bibitem{Dummett} M. Dummett. A propositional calculus with denumerable matrix. \emph{Journal of Symbolic Logic} 24 (1959), 97--106.
+\bibitem{GJKO} N. Galatos, P. Jipsen, T. Kowalski and H. Ono. \emph{Residuated Lattices: An Algebraic Glimpse at Substructural Logics}. Studies in Logic and the Foundations of Mathematics 151, Elsevier, 2007.
+\bibitem{GGP} A. V. Gheorghiu, T. Gu and D. J. Pym. Proof-theoretic semantics for intuitionistic multiplicative linear logic. \emph{Studia Logica}, 2024.
+\bibitem{Girard} J.-Y. Girard. Linear logic. \emph{Theoretical Computer Science} 50 (1987), 1--102.
+\bibitem{GirardMeaning} J.-Y. Girard. On the meaning of logical rules I: syntax versus semantics. In U. Berger and H. Schwichtenberg (eds.), \emph{Computational Logic}, Springer, 1999, pp. 215--272.
+\bibitem{Lamarche} F. Lamarche. On the algebra of structural contexts. \emph{Mathematical Structures in Computer Science}, 2003.
+\bibitem{LSR} D. R. Licata, M. Shulman and M. Riley. A fibrational framework for substructural and modal logics. In \emph{Formal Structures for Computation and Deduction (FSCD 2017)}, LIPIcs 84.
+\bibitem{MOG} G. Metcalfe, N. Olivetti and D. Gabbay. \emph{Proof Theory for Fuzzy Logics}. Applied Logic Series 36, Springer, 2009.
+\bibitem{MGL} F. E. Miranda-Perea, L. C. Gonz\'alez Huesca and P. S. Linares-Ar\'evalo. A dual-context sequent calculus for the constructive modal logic S4. \emph{Mathematical Structures in Computer Science} 32 (2022), 1205--1233.
+\bibitem{Pruiksma} K. Pruiksma and F. Pfenning. A message-passing interpretation of adjoint logic. \emph{Journal of Logical and Algebraic Methods in Programming} 120 (2021), 100637.
+\bibitem{Schmitt} W. R. Schmitt. Incidence Hopf algebras. \emph{Journal of Pure and Applied Algebra} 96 (1994),
+299--330.
+\bibitem{Sweedler} M. E. Sweedler. \emph{Hopf Algebras}. W. A. Benjamin, New York, 1969.
+\bibitem{Terui} K. Terui. Which structural rules admit cut elimination? An algebraic
+criterion. \emph{Journal of Symbolic Logic} 72 (2007), 738--754.
+\bibitem{Urquhart} A. Urquhart. Semantics for relevant logics. \emph{Journal of Symbolic Logic} 37 (1972), 159--169.
+\end{thebibliography}
+\end{document}
